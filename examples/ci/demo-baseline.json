@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "server": "demo",
+  "model": "scripted-ci",
+  "fault": null,
+  "runs": 2,
+  "skipped": 0,
+  "overall": 1.0,
+  "dimensions": {
+    "tool": {
+      "passed": 2,
+      "graded": 2,
+      "rate": 1.0
+    },
+    "arguments": {
+      "passed": 2,
+      "graded": 2,
+      "rate": 1.0
+    },
+    "calls": {
+      "passed": 2,
+      "graded": 2,
+      "rate": 1.0
+    },
+    "recovery": {
+      "passed": 0,
+      "graded": 0,
+      "rate": null
+    }
+  },
+  "flaky": []
+}
