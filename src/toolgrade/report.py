@@ -79,11 +79,11 @@ def build_report(
         version=REPORT_VERSION,
         server=_single_value(traces, "server"),
         model=_single_value(traces, "model"),
-        fault=_describe_fault(traces),
+        fault=describe_fault(traces),
         runs=runs,
         skipped=skipped,
         dimensions=dimensions,
-        flaky=tuple(_flaky_cases(by_case, names)),
+        flaky=tuple(flaky_cases(by_case, names)),
     )
 
 
@@ -150,7 +150,7 @@ def _single_value(traces: Sequence[Trace], key: str) -> str | None:
     return ", ".join(values) if values else None
 
 
-def _describe_fault(traces: Sequence[Trace]) -> str | None:
+def describe_fault(traces: Sequence[Trace]) -> str | None:
     faults = {
         (fault["mode"], fault.get("times"))
         for trace in traces
@@ -165,7 +165,7 @@ def _describe_fault(traces: Sequence[Trace]) -> str | None:
     return ", ".join(parts)
 
 
-def _flaky_cases(
+def flaky_cases(
     by_case: dict[int, list[dict[str, bool | None]]], dimensions: Sequence[str]
 ) -> list[str]:
     flaky = []

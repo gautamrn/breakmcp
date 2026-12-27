@@ -5,6 +5,7 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from toolgrade.report import describe_fault, flaky_cases
 from toolgrade.score import DIMENSIONS, Trace, score_trace
 from toolgrade.trace import TRACE_VERSION, trace_name
 
@@ -69,45 +70,15 @@ def format_scores(
         passed, graded = totals[name][True], totals[name][True] + totals[name][False]
         share = f"{passed} of {graded} passed ({passed / max(graded, 1):.0%})"
         lines.append(f"{name.capitalize()}: {share if graded else '-'}")
-    fault = _describe_fault(traces)
+    fault = describe_fault(traces)
     if fault:
         lines.append(f"Fault: {fault}")
     if skipped:
         lines.append(f"Failed runs skipped: {skipped}")
     if any(len(runs) > 1 for runs in by_case.values()):
-        lines.append(f"Changed between repeats: {_changed(by_case, dimensions)}")
+        changed = ", ".join(flaky_cases(by_case, dimensions)) or "none"
+        lines.append(f"Changed between repeats: {changed}")
     return "\n".join(lines)
-
-
-def _describe_fault(traces: Sequence[Trace]) -> str | None:
-    faults = {
-        (fault["mode"], fault.get("times"))
-        for trace in traces
-        if (fault := trace.get("fault")) is not None
-    }
-    if not faults:
-        return None
-    parts = [
-        f"{mode} (every call)" if times is None else f"{mode} (up to {times} per tool)"
-        for mode, times in sorted(faults, key=lambda item: (item[0], item[1] or 0))
-    ]
-    return ", ".join(parts)
-
-
-def _changed(
-    by_case: dict[int, list[dict[str, bool | None]]], dimensions: Sequence[str]
-) -> str:
-    """List the cases whose result differed between repeats, and where.
-
-    An average would hide these, but a case that passes only sometimes can't be
-    relied on.
-    """
-    changed = []
-    for number, runs in by_case.items():
-        names = [name for name in dimensions if len({run[name] for run in runs}) > 1]
-        if names:
-            changed.append(f"case {number} ({', '.join(names)})")
-    return ", ".join(changed) or "none"
 
 
 def _align(rows: Sequence[Sequence[str]], columns: int) -> list[str]:
