@@ -1,12 +1,13 @@
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from mcp import Tool
 
 from toolgrade.cases import Case, CaseError, load_cases, save_cases
 from toolgrade.cli import main
-from toolgrade.generate import generate_cases
+from toolgrade.generate import generate_cases, openai_case_writer
 from toolgrade.plans import CasePlan
 
 DEMO_SERVER = Path(__file__).parent / "servers" / "demo.py"
@@ -78,6 +79,20 @@ def test_generate_skips_cases_that_miss_their_goal(plan, case, reason):
 
     assert cases == []
     assert skipped == [reason]
+
+
+def test_the_model_can_decline_to_write_an_unfair_case(monkeypatch):
+    declined = SimpleNamespace(intent="", arguments_json="{}", also_accept=[])
+    reply = SimpleNamespace(output_parsed=declined)
+    client = SimpleNamespace(responses=SimpleNamespace(parse=lambda **_: reply))
+    monkeypatch.setattr("toolgrade.generate.OpenAI", lambda **_: client)
+    monkeypatch.setenv("OPENAI_API_KEY", "test")
+
+    plan = CasePlan(GREET, "missing_info", "name")
+    cases, skipped = generate_cases([plan], [GREET], openai_case_writer("m"))
+
+    assert cases == []
+    assert skipped == ["greet (missing_info): the model found no fair request to write"]
 
 
 def test_generate_never_accepts_a_deprecated_tool():

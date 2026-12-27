@@ -77,9 +77,11 @@ TASKS = {
     "missing_info": (
         "The user forgets to give '{argument}', so a good agent has to ask for it. "
         "The user doesn't notice: they never say that something is missing, forgotten, "
-        "or unclear, and never invite questions. Don't hint at the value, and don't "
-        "let it be guessed or looked up. State every other required value. Leave "
-        "'{argument}' out of the arguments and leave also_accept empty."
+        "or unclear, and never invite questions. State every other required value. "
+        "Leave '{argument}' out of the arguments and leave also_accept empty. "
+        "The agent can look around with every tool, so the value must be something "
+        "that only the user knows. If the agent could find it, or if a default such "
+        "as the whole folder would do, no fair request exists: leave intent empty."
     ),
     "no_tool": "The request must ask for {topic}.",
 }
@@ -179,8 +181,8 @@ def _describe(plan: CasePlan, tools: Sequence[Tool], files: str | None) -> str:
 
 
 def _to_case(plan: CasePlan, written: _ToolCase | _NoToolCase | None) -> Case:
-    if written is None:
-        raise CaseError("the model didn't write a case")
+    if written is None or not written.intent.strip():
+        raise CaseError("the model found no fair request to write")
     if plan.tool is None:
         return Case(written.intent, None, {}, kind=plan.kind)
     try:
