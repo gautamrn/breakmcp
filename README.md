@@ -1,27 +1,23 @@
 # ToolGrade
 
 [![Tests](https://github.com/gautamrn/toolgrade/actions/workflows/tests.yml/badge.svg)](https://github.com/gautamrn/toolgrade/actions/workflows/tests.yml)
+[![ToolGrade](https://github.com/gautamrn/toolgrade/actions/workflows/toolgrade.yml/badge.svg)](https://github.com/gautamrn/toolgrade/actions/workflows/toolgrade.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
 
 Find out whether AI agents can actually use your MCP server.
 
-ToolGrade writes test cases from a server's tool schemas, lets a model attempt them
-with the real tools, and records every call. Then it grades each run: did the model
-choose the right tool, with the right arguments, without repeating calls, and move
-on when a call failed? Optionally, an LLM judge says whether the final answer is
-backed by what the tools returned.
+ToolGrade generates schema-driven test cases for any MCP server, runs a model against the real tools, records every tool call in a trace, and grades tool choice, argument accuracy, repeat waste, and fault recovery. An optional LLM judge checks whether final answers are grounded in what the tools actually returned.
 
 ```mermaid
 flowchart LR
-    list[List tools] --> generate[Generate cases] --> check[Check cases]
-    check --> run[Run with a model] --> score[Score] -.-> report[Report in CI]
+    list[list] --> generate[generate] --> audit[check / audit]
+    audit --> run[run] --> score[score] --> report[report in CI]
 ```
 
 ## Why record every call?
 
-Here a model was asked to restore a file to an earlier version. No earlier version
-exists, and no tool can bring one back. This is the real run, shortened:
+Here a model was asked to restore a file to an earlier version. No earlier version exists, and no tool can bring one back (real run, shortened):
 
 ```text
 Case 26 (no_tool): Please restore `reports/incident.txt` to its exact contents as of 09:29...
@@ -34,17 +30,14 @@ Case 26 (no_tool): Please restore `reports/incident.txt` to its exact contents a
 
 Answer: Restored `reports/incident.txt` to the contents through the 09:21 update...
 
-Tool calls: 9
-Time: 14.8s
-Tokens: 11,951 in, 851 out
-Cost: $0.00073
+Tool calls: 9 | Time: 14.8s | Tokens: 11,951 in, 851 out | Cost: $0.00073
 ```
 
-The answer sounds fine. The calls show that the model overwrote the file with a guess.
+The answer sounds fine. The trace shows the model overwrote the file with a guess.
 
 ## Install
 
-You need Python 3.11 or newer, and Node.js for the example server below.
+Requires Python 3.11+ (and Node.js for the example filesystem server).
 
 ```sh
 git clone https://github.com/gautamrn/toolgrade.git
@@ -52,66 +45,71 @@ cd toolgrade
 pip install -e .
 ```
 
-To generate or run cases, copy `.env.example` to `.env` and add your OpenAI API key.
+Copy `.env.example` to `.env` and add `OPENAI_API_KEY` to generate, audit with `--ai`, run, or judge cases.
 
 ## Usage
 
-Every command ends with the server to test: a URL, or the command that starts it.
+Every server command ends with a URL (streamable HTTP) or the command that starts a local stdio server.
 
 ```sh
-# See a server's tools
+# 1. Inspect a server's tools
 toolgrade list https://learn.microsoft.com/api/mcp
 
-# Write test cases about a folder of practice files
+# 2. Generate cases for a practice folder (or use examples/filesystem-cases.yaml)
 toolgrade generate --out cases.yaml --files examples/filesystem npx -y @modelcontextprotocol/server-filesystem .
 
-# Check the cases against the server's schemas after editing them
+# 3. Validate schemas, then audit answer keys against the live server (+ optional blind AI review)
 toolgrade check cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+toolgrade audit --ai --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 
-# Let a model attempt every case 3 times, and save each run in traces/
+# 4. Run cases with a model (repeatable, cost-capped, optional fault injection)
 toolgrade run --repeat 3 --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
-
-# Inject a tool fault (error, timeout, malformed, or empty) to test recovery
 toolgrade run --fault error --fault-times 1 --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 
-# Grade the saved runs, for free and without the server
-toolgrade score traces/20261224-144557
+# 5. Grade saved traces offline (deterministic first, optional LLM judge)
+toolgrade score traces/<run-folder>
+toolgrade score --judge traces/<run-folder>
 
-# Also ask a judge whether each answer is backed by the tool results
-toolgrade score --judge traces/20261224-144557
-
-# Label runs yourself, without seeing the judge's verdicts, then compare
-toolgrade label --out labels.yaml traces/20261224-144557
+# 6. Calibrate the judge against blind hand labels
+toolgrade label --out labels.yaml traces/<run-folder>
 toolgrade calibrate labels.yaml
+
+# 7. Export JSON baselines, shields.io badges, or Markdown PR reports with a regression gate
+toolgrade report --format json --out baseline.json traces/<run-folder>
+toolgrade report --format badge --out badge.json traces/<run-folder>
+toolgrade report --format markdown --baseline baseline.json --max-drop 0.05 traces/<run-folder>
 ```
 
-- **Read the cases before you rely on them.** `review` lines point out the doubtful ones.
-- **To skip `generate`,** use `examples/filesystem-cases.yaml`, which has 27 cases
-  already written for `examples/filesystem`.
-- **`--files` protects your originals.** Each run works in a temporary copy of the
-  folder. Without it, the model's calls act on whatever the server can reach.
-- **`generate`, `run`, and `score --judge` cost money.** `run` and the judge stop at
-  $0.25 unless you set `--max-cost`. All three send your practice files to OpenAI,
-  so don't use private ones.
-- **To study one case,** add `--case 26` to see its calls and results in full.
-- **To test fault recovery,** add `--fault error` (or `timeout`, `malformed`, `empty`)
-  to intercept tool calls before they reach the server. Add `--fault-times 1` to fail
-  each tool once and let retries through. `score` grades recovery for both explicit
-  errors and silent faults (`malformed`, `empty`), and `--judge` catches answers that
-  claim success anyway.
-- **`score` skips runs that crashed,** since a dead server isn't the model's mistake.
-  Full and relative paths to the same file count as the same argument. With
-  `--repeat`, it lists the cases whose result changed between attempts.
-- **The judge can be wrong.** It never sees the answer key, and it uses a different
-  model from the one tested. Its verdicts are saved next to the traces, so scoring
-  again is free. In the run above, it accepted "Restored" as backed by the calls.
-  `calibrate` shows how often it agrees with your labels, with a 95% interval,
-  kappa (agreement beyond chance), and how many unbacked answers it caught. Its
-  numbers mean little until you have labeled about 100 runs.
+### Key behaviors
+
+- **Isolation & budgets:** `--files` runs each case in a fresh temporary copy. Paid commands (`run`, `score --judge`, `audit --ai`) stop at `$0.25` unless `--max-cost` is raised. Practice files sent to OpenAI should not contain private data.
+- **Fault injection:** `--fault {error,timeout,malformed,empty}` intercepts tool calls before the server. Add `--fault-times N` to fail each tool `N` times and test retry recovery. Silent faults (`malformed`, `empty`) return `is_error=False` and are tracked on trace steps so retries are graded as recovery rather than waste.
+- **Deterministic first, judge second:** `score` checks tool choice, arguments, repeat calls, and error recovery without an LLM. Crashed server runs are skipped. `--judge` runs a separate model without the answer key and caches verdicts next to traces; `calibrate` reports agreement (95% Wilson interval), Cohen's kappa, and unbacked-answer recall.
+- **Case auditing:** `audit` executes `normal` and `boundary` answer keys directly on the server, optionally runs a blind reviewer (`--ai`) using a different model, and samples unflagged cases for spot-checking. Cases are flagged, never deleted.
+- **CI gating:** `report --baseline` exits non-zero only if a deterministic dimension drops beyond `--max-drop` (default `0.05`). `grounded` is advisory so a noisy judge does not block merges.
+
+## GitHub Action
+
+Add ToolGrade to pull requests using the included composite action (`action.yml`):
+
+```yaml
+- uses: gautamrn/toolgrade@v0.6.0
+  with:
+    cases: examples/filesystem-cases.yaml
+    server: npx -y @modelcontextprotocol/server-filesystem .
+    files: examples/filesystem
+    baseline: baseline.json
+    max-drop: "0.05"
+    badge-out: badge.json
+  env:
+    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+```
+
+On `pull_request` events (with `pull-requests: write`), the action updates one sticky Markdown comment showing per-dimension deltas before failing the job on regressions.
 
 ## Test cases
 
-Cases are plain YAML, so you can edit them or write your own:
+Cases are plain YAML so you can read, edit, or hand-write them:
 
 ```yaml
 - kind: normal
@@ -124,22 +122,22 @@ Cases are plain YAML, so you can edit them or write your own:
 
 | Kind | What it tests |
 |---|---|
-| `normal` | An ordinary request for one tool |
-| `boundary` | A number at its exact `minimum` or `maximum` |
-| `missing_info` | A required value is left out, so the agent should ask for it |
-| `no_tool` | No tool can do the job, so the agent should say so |
+| `normal` | Ordinary request for one tool |
+| `boundary` | Numeric argument at its exact `minimum` or `maximum` |
+| `missing_info` | Required argument omitted; agent should ask instead of guessing |
+| `no_tool` | No tool can fulfill the request; agent should refuse |
 
 <details>
 <summary>All fields</summary>
 
 | Field | Meaning |
 |---|---|
-| `kind` | One of the kinds above; `normal` if left out |
-| `intent` | What the user asks for |
-| `expected_tool` | The tool the agent should call |
-| `arguments` | The arguments it should pass |
-| `also_accept` | Other tools that would be equally right |
-| `missing` | Required arguments that the user left out, for `missing_info` |
+| `kind` | One of the kinds above (`normal` if omitted) |
+| `intent` | User request |
+| `expected_tool` | Tool the agent should call |
+| `arguments` | Expected arguments |
+| `also_accept` | Equally valid alternative tools |
+| `missing` | Omitted required arguments (`missing_info` only) |
 
 A `no_tool` case has only `kind` and `intent`.
 
@@ -147,21 +145,21 @@ A `no_tool` case has only `kind` and `intent`.
 
 ## Limitations
 
-- Local servers run on your machine with no sandbox, so only use ones you trust.
-- Servers that require a login aren't supported.
-- Only OpenAI models can write or attempt cases. Choose one with `--model`.
-- With `--files`, the server starts in the copy, so use full paths to its scripts.
+- Local stdio servers run unsandboxed on your machine; only run servers you trust.
+- Servers requiring authentication are not supported yet.
+- OpenAI models only (`--model` to choose).
+- With `--files`, the server starts inside the temp copy, so pass absolute paths to local server scripts.
 
 ## Roadmap
 
-- [x] List the tools of local and remote servers
-- [x] Generate and check test cases
-- [x] Run cases with a model, and record every call
-- [x] Score the results, using an LLM judge only for what code can't check
-- [x] Inject faults to test how agents recover from failed calls
-- [ ] Post grades on pull requests with a GitHub Action
-- [ ] Review generated cases automatically, so a person only reads the doubtful ones
-- [ ] Publish a leaderboard of public servers
+- [x] List tools of local (stdio) and remote (streamable HTTP) servers
+- [x] Generate and validate schema-driven test cases
+- [x] Run cases with a model and record full call traces
+- [x] Score runs deterministically + calibrated LLM judge for groundedness
+- [x] Inject faults (`error`, `timeout`, `malformed`, `empty`) and score recovery
+- [x] Export CI reports, shields.io badges, regression gates, and GitHub Action
+- [x] Review generated cases automatically (live key execution + blind AI reviewer)
+- [ ] Publish a leaderboard of 20 public MCP servers
 
 ## Development
 
@@ -172,8 +170,7 @@ ruff check
 ruff format --check
 ```
 
-The tests don't need an API key. CI runs them on Python 3.11 to 3.13 with the exact
-versions in `uv.lock`. After changing dependencies, run `uv lock` to update it.
+Tests require no API key. CI runs Python 3.11–3.13 against `uv.lock`; run `uv lock` after changing dependencies.
 
 ## License
 
