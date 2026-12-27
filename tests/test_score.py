@@ -88,8 +88,11 @@ def test_full_and_relative_paths_to_the_same_file_match(path):
         {"path": "docs/deploy.md", "edits": [{"oldText": "8000", "newText": "8081"}]},
         {"path": "docs/setup.md"},
         {"path": "docs/setup.md", "edits": [], "dryRun": True},
-        {"path": "docs/setup.md", "edits": [{"oldText": "8000", "newText": "8081"}],
-         "dryRun": True},
+        {
+            "path": "docs/setup.md",
+            "edits": [{"oldText": "8000", "newText": "8081"}],
+            "dryRun": True,
+        },
         None,
     ],
 )

@@ -30,9 +30,11 @@ def test_the_copy_is_deleted_even_after_a_crash(folder):
 
 
 def test_a_missing_folder_is_reported(tmp_path):
-    with pytest.raises(SandboxError, match="could not copy"):
-        with fresh_copy(tmp_path / "nope"):
-            pass
+    with (
+        pytest.raises(SandboxError, match="could not copy"),
+        fresh_copy(tmp_path / "nope"),
+    ):
+        pass
     with pytest.raises(SandboxError, match="is not a folder"):
         describe_files(tmp_path / "nope")
 

@@ -103,9 +103,7 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         return budget.guard(openai_model(options.model, tools))
 
     def save(job: Job, run: Run) -> Path:
-        return save_trace(
-            run, job.case, job.number, job.repeat, options.model, traces
-        )
+        return save_trace(run, job.case, job.number, job.repeat, options.model, traces)
 
     # With many runs, the server's messages would bury the results.
     path = traces / "server.log"

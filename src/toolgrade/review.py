@@ -27,9 +27,10 @@ def _case_hints(case: Case) -> Iterator[str]:
     if re.match(r"ask (for|the user)\b", intent):
         yield "the request sounds like instructions, not something a user would say"
     # A name like "add" is also an ordinary word, but "read_file" is a giveaway.
-    if re.search(r"[^a-z]", case.expected_tool) and _normalize(
-        case.expected_tool
-    ) in intent:
+    if (
+        re.search(r"[^a-z]", case.expected_tool)
+        and _normalize(case.expected_tool) in intent
+    ):
         yield f"the request names the tool '{case.expected_tool}'"
 
     for path, value in _simple_values(case.arguments):
@@ -58,7 +59,9 @@ def _is_stated(value: str | float, intent: str) -> bool:
     if isinstance(value, float) and value.is_integer():
         value = int(value)
     # Whole numbers only, so 5 doesn't match the 5 in 50.
-    return re.search(rf"(?<![\w.]){re.escape(str(value))}(?!\w|\.\d)", intent) is not None
+    return (
+        re.search(rf"(?<![\w.]){re.escape(str(value))}(?!\w|\.\d)", intent) is not None
+    )
 
 
 def _normalize(text: str) -> str:

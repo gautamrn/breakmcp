@@ -160,7 +160,9 @@ def test_generate_command_needs_an_api_key(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
 
-    exit_code = main(["generate", "--out", "new.yaml", sys.executable, str(DEMO_SERVER)])
+    exit_code = main(
+        ["generate", "--out", "new.yaml", sys.executable, str(DEMO_SERVER)]
+    )
 
     assert exit_code == 1
     assert "OPENAI_API_KEY is not set" in capsys.readouterr().err

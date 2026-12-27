@@ -53,7 +53,7 @@ async def connect(
             try:
                 yield client, tools
             # The client would wrap this in a group, so raise it once that's closed.
-            except Exception as error:
+            except Exception as error:  # noqa: BLE001
                 caller_error = error
     # TimeoutError is a kind of OSError, so it has to be caught first.
     except TimeoutError as error:

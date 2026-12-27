@@ -50,7 +50,9 @@ def label_runs(folder: Path, path: Path, ask: Callable[[str], str] = input) -> i
         if (file := _trace_file(folder, trace)) not in labels
     ]
     # Seeing the verdict would sway the person, and the comparison would mean less.
-    print(f"{len(waiting)} runs to label. You see what the judge sees, not its verdict.")
+    print(
+        f"{len(waiting)} runs to label. You see what the judge sees, not its verdict."
+    )
     added = 0
     for file, trace in waiting:
         print(f"\n{'=' * 60}\n{file.name}\n\n{format_evidence(trace)}\n")

@@ -65,10 +65,11 @@ def test_only_answered_runs_are_judged_and_verdicts_are_reused(tmp_path):
     again = judge_runs(traces, tmp_path, FakeJudge(), "m", Budget(1, "gpt-6-luna"))
 
     assert judge.judged == [1, 2]
-    assert again == verdicts == {
+    assert verdicts == {
         "case-001-run-1": Verdict(True, "because"),
         "case-002-run-1": Verdict(False, "because"),
     }
+    assert again == verdicts
 
 
 def test_verdicts_from_older_instructions_are_redone(tmp_path):

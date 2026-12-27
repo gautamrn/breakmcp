@@ -15,7 +15,12 @@ CASES = [Case("Greet Priya.", "greet", {}), Case("Greet Leo.", "greet", {})]
 def test_every_case_is_attempted_once_before_any_is_repeated():
     jobs = plan_jobs(CASES, None, 2)
 
-    assert [(job.number, job.repeat) for job in jobs] == [(1, 1), (2, 1), (1, 2), (2, 2)]
+    assert [(job.number, job.repeat) for job in jobs] == [
+        (1, 1),
+        (2, 1),
+        (1, 2),
+        (2, 2),
+    ]
 
 
 def test_one_case_can_be_repeated():

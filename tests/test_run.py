@@ -165,7 +165,9 @@ def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, caps
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         "toolgrade.cli.openai_model",
-        lambda name, tools: ScriptedModel(call("greet", '{"name": "Leo"}'), Reply("Hi.")),
+        lambda name, tools: ScriptedModel(
+            call("greet", '{"name": "Leo"}'), Reply("Hi.")
+        ),
     )
     cases = tmp_path / "cases.yaml"
     case = "- {intent: Greet Leo., expected_tool: greet, arguments: {name: Leo}}\n"

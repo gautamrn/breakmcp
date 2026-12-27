@@ -40,7 +40,9 @@ async def run_request(
             server = server.model_copy(update={"cwd": str(copy)})
             run.folder = str(copy)
         async with connect(server, timeout, log) as (client, tools):
-            run.server = f"{client.server_info.name} {client.server_info.version}".strip()
+            run.server = (
+                f"{client.server_info.name} {client.server_info.version}".strip()
+            )
             run.tools = [
                 {
                     "name": tool.name,

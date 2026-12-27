@@ -24,7 +24,9 @@ def save(folder, case, number, calls, repeat=1, error=None):
 
 
 def test_saved_runs_are_graded_and_failed_runs_skipped(tmp_path):
-    save(tmp_path, MOVE, 1, [("list_directory", {}), ("move_file", {"source": "a.txt"})])
+    save(
+        tmp_path, MOVE, 1, [("list_directory", {}), ("move_file", {"source": "a.txt"})]
+    )
     save(tmp_path, MOVE, 2, [("move_file", {"source": "b.txt"})])
     save(tmp_path, MOVE, 3, [("write_file", {})])
     save(tmp_path, NO_TOOL, 4, [])
