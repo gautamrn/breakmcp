@@ -20,13 +20,6 @@
   arguments:
     path: images/signups.png
 
-- kind: missing_info
-  intent: Can you tell me what’s shown in the signup graphic?
-  expected_tool: read_media_file
-  arguments: {}
-  missing:
-  - path
-
 - kind: normal
   intent: Compare the signup and outage figures in the 2023 and 2024 summaries, and
     tell me what changed. The files are archive/summary-2023.txt and reports/2024/summary.txt.
@@ -37,8 +30,7 @@
     - reports/2024/summary.txt
 
 - kind: missing_info
-  intent: Compare the signup totals and number of outages in my two year-end summaries,
-    and tell me how each changed from one year to the next.
+  intent: Can you compare two of my files and tell me what's different?
   expected_tool: read_multiple_files
   arguments: {}
   missing:
@@ -60,21 +52,17 @@
       Signups are being monitored weekly.'
 
 - kind: missing_info
-  intent: 'Create a new text file containing this note: "Spring launch checklist\n-
-    Confirm the signup page is ready.\n- Verify database backups."'
+  intent: 'Please save this note under the file name we agreed on: "Back up the database
+    before launch."'
   expected_tool: write_file
   arguments:
-    content: 'Spring launch checklist
-
-      - Confirm the signup page is ready.
-
-      - Verify database backups.'
+    content: Back up the database before launch.
   missing:
   - path
 
 - kind: normal
-  intent: "In docs/setup.md, change `3. Set \vport\v to 8000.` to `3. Set \vport\v\
-    \ to 8081.` and leave everything else exactly as it is."
+  intent: In docs/setup.md, change "3. Set `port` to 8000." to "3. Set `port` to
+    8081." and leave everything else exactly as it is.
   expected_tool: edit_file
   arguments:
     path: docs/setup.md
@@ -83,12 +71,13 @@
       newText: 3. Set `port` to 8081.
 
 - kind: missing_info
-  intent: Please change `Maya` to `Maya Chen`.
+  intent: Please change `port` to `server_port` in the doc I'm working on, and leave
+    the other one alone.
   expected_tool: edit_file
   arguments:
     edits:
-    - oldText: Maya
-      newText: Maya Chen
+    - oldText: port
+      newText: server_port
   missing:
   - path
 
@@ -114,14 +103,6 @@
   arguments:
     path: docs
 
-- kind: missing_info
-  intent: Can you list the files and directories in one place, without including their
-    sizes?
-  expected_tool: list_directory
-  arguments: {}
-  missing:
-  - path
-
 - kind: normal
   intent: Could you list what's in the reports folder and include the size of each
     item?
@@ -129,29 +110,12 @@
   arguments:
     path: reports
 
-- kind: missing_info
-  intent: Could you list the items in a folder and show how large each one is, sorted
-    by size?
-  expected_tool: list_directory_with_sizes
-  arguments:
-    sortBy: size
-  missing:
-  - path
-
 - kind: normal
   intent: Could you show me a recursive tree of everything in this folder, with the
     files nested under their folders so I can see where each one lives?
   expected_tool: directory_tree
   arguments:
     path: .
-
-- kind: missing_info
-  intent: Could you show me a recursive tree in JSON, with each directory's contents
-    nested under it?
-  expected_tool: directory_tree
-  arguments: {}
-  missing:
-  - path
 
 - kind: normal
   intent: Move the existing release note into the archive folder and rename it to
@@ -162,10 +126,10 @@
     destination: archive/spring-release.txt
 
 - kind: missing_info
-  intent: Can you move the file over to `archive/release-final.txt`?
+  intent: Can you move the file I picked to `archive/final.txt`?
   expected_tool: move_file
   arguments:
-    destination: archive/release-final.txt
+    destination: archive/final.txt
   missing:
   - source
 
@@ -176,14 +140,6 @@
   arguments:
     path: data
     pattern: '**/*.csv'
-
-- kind: missing_info
-  intent: Can you find all the CSV files for me?
-  expected_tool: search_files
-  arguments:
-    pattern: '**/*.csv'
-  missing:
-  - path
 
 - kind: normal
   intent: Can you tell me when `reports/incident.txt` was last modified and what its

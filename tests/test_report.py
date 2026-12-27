@@ -10,7 +10,6 @@ from toolgrade.report import (
     REPORT_VERSION,
     DimensionSummary,
     Report,
-    badge_dict,
     build_report,
     format_badge,
     format_json,
@@ -105,12 +104,9 @@ def test_badge_matches_shields_io_endpoint_contract(passed, graded, message, col
         flaky=(),
     )
 
-    badge = badge_dict(report)
-
-    assert badge == {
+    assert json.loads(format_badge(report)) == {
         "schemaVersion": 1,
         "label": "ToolGrade",
         "message": message,
         "color": color,
     }
-    assert json.loads(format_badge(report)) == badge

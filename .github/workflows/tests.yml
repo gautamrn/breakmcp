@@ -36,3 +36,20 @@ jobs:
       - run: uv sync --locked --extra dev
       - run: uv run ruff check
       - run: uv run ruff format --check
+
+  # Uses this repo's own Action, so a broken Action or gate fails here.
+  action:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync --locked --extra dev
+      - run: uv run python tests/scripted_run.py ci-traces
+      - uses: ./
+        with:
+          traces: ci-traces
+          baseline: tests/cases/demo-baseline.json

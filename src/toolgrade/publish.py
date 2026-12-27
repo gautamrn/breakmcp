@@ -10,7 +10,7 @@ from toolgrade.gate import (
     check_regression,
     load_baseline,
 )
-from toolgrade.grades import ScoreError, format_scores, load_traces
+from toolgrade.grades import ScoreError, load_traces
 from toolgrade.judge import load_verdicts, verdicts_path
 from toolgrade.report import (
     DimensionSummary,
@@ -29,9 +29,9 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     if gate is None:
         heading = "## ToolGrade Report"
     elif gate.passed:
-        heading = "## ToolGrade Report — Passed"
+        heading = "## ToolGrade Report: Passed"
     else:
-        heading = "## ToolGrade Report — Regression Detected"
+        heading = "## ToolGrade Report: Regression Detected"
 
     meta = [f"**Runs:** {report.runs}"]
     if report.overall is not None:
@@ -43,29 +43,21 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     if report.fault:
         meta.append(f"**Fault:** `{report.fault}`")
 
-    lines = [COMMENT_MARKER, heading, "", " | ".join(meta), ""]
-    if gate is None:
-        lines += [
-            "| Dimension | Passed | Score |",
-            "| --- | --- | --- |",
-        ]
-        for name, summary in report.dimensions.items():
-            passed = f"{summary.passed}/{summary.graded}" if summary.graded else "-"
-            lines.append(f"| {name} | {passed} | {_pct(summary.rate)} |")
-    else:
-        lines += [
-            "| Dimension | Passed | Score | Baseline | Delta | Status |",
-            "| --- | --- | --- | --- | --- | --- |",
-        ]
-        for name, item in gate.deltas.items():
-            summary = report.dimensions.get(name, DimensionSummary(0, 0))
-            passed = f"{summary.passed}/{summary.graded}" if summary.graded else "-"
-            status = _status(item)
-            lines.append(
-                f"| {name} | {passed} | {_pct(item.current)} | "
-                f"{_pct(item.baseline)} | {_signed_pct(item.delta)} | {status} |"
-            )
+    columns = ["Dimension", "Passed", "Score"]
+    if gate:
+        columns += ["Baseline", "Delta", "Status"]
+    rows = [columns, ["---"] * len(columns)]
+    for name in gate.deltas if gate else report.dimensions:
+        summary = report.dimensions.get(name, DimensionSummary(0, 0))
+        passed = f"{summary.passed}/{summary.graded}" if summary.graded else "-"
+        row = [name, passed, _pct(summary.rate)]
+        if gate:
+            item = gate.deltas[name]
+            row += [_pct(item.baseline), _signed_pct(item.delta), _status(item)]
+        rows.append(row)
 
+    lines = [COMMENT_MARKER, heading, "", " | ".join(meta), ""]
+    lines += [f"| {' | '.join(row)} |" for row in rows]
     if gate and gate.failures:
         lines += ["", "### Regressions"]
         lines += [f"- {failure}" for failure in gate.failures]
@@ -97,12 +89,10 @@ def run_report(options: argparse.Namespace) -> int:
 
     if options.format == "json":
         output = format_json(report)
-    elif options.format == "markdown":
-        output = format_markdown(report, gate)
     elif options.format == "badge":
         output = format_badge(report)
     else:
-        output = format_scores(traces, grounded)
+        output = format_markdown(report, gate)
 
     if options.out:
         try:

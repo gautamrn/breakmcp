@@ -31,10 +31,12 @@ class DimensionDelta:
 class GateResult:
     """Outcome of checking a report against a baseline."""
 
-    passed: bool
-    max_drop: float
     deltas: dict[str, DimensionDelta]
     failures: tuple[str, ...]
+
+    @property
+    def passed(self) -> bool:
+        return not self.failures
 
 
 def load_baseline(path: Path) -> Report:
@@ -75,17 +77,13 @@ def check_regression(
     Non-deterministic dimensions (like the LLM judge `grounded`) are reported as
     advisory so flaky graders don't block merges.
     """
-    names = list(current.dimensions.keys())
-    for name in baseline.dimensions:
-        if name not in current.dimensions:
-            names.append(name)
-
     deltas: dict[str, DimensionDelta] = {}
     failures: list[str] = []
     # With nothing graded, nothing can drop, so a dead server would pass.
     if current.runs == 0:
         failures.append("no run finished, so nothing could be graded")
-    for name in names:
+    # A dict keeps the order and drops repeated names.
+    for name in {**current.dimensions, **baseline.dimensions}:
         cur_rate = current.dimensions[name].rate if name in current.dimensions else None
         base_rate = (
             baseline.dimensions[name].rate if name in baseline.dimensions else None
@@ -102,9 +100,4 @@ def check_regression(
         deltas[name] = DimensionDelta(
             name, cur_rate, base_rate, delta, regressed, advisory
         )
-    return GateResult(
-        passed=not failures,
-        max_drop=max_drop,
-        deltas=deltas,
-        failures=tuple(failures),
-    )
+    return GateResult(deltas, tuple(failures))
