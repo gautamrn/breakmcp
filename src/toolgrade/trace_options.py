@@ -56,8 +56,8 @@ def add_trace_commands(commands: Any) -> None:
     )
     report_parser.add_argument(
         "--format",
-        choices=("text", "json", "markdown", "badge"),
-        default="text",
+        choices=("markdown", "json", "badge"),
+        default="markdown",
         help="output format (default: %(default)s)",
     )
     report_parser.add_argument(

@@ -1,13 +1,12 @@
 """Grade a folder of traces and show the results."""
 
 import json
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from toolgrade.report import describe_fault, flaky_cases
-from toolgrade.score import DIMENSIONS, Trace, score_trace
-from toolgrade.trace import TRACE_VERSION, trace_name
+from toolgrade.report import build_report, grade_run
+from toolgrade.score import Trace
+from toolgrade.trace import TRACE_VERSION
 
 MARKS = {True: "pass", False: "FAIL", None: "-"}
 
@@ -41,43 +40,30 @@ def format_scores(
 
     `grounded` has the judge's verdict for each run it judged, by trace name.
     """
-    dimensions = DIMENSIONS if grounded is None else (*DIMENSIONS, "grounded")
-    header = ["CASE", "RUN", "KIND", *(name.upper() for name in dimensions)]
+    report = build_report(traces, grounded)
+    header = ["CASE", "RUN", "KIND", *(name.upper() for name in report.dimensions)]
     rows = [header]
-    totals = {name: Counter[bool | None]() for name in dimensions}
-    by_case: dict[int, list[dict[str, bool | None]]] = {}
-    skipped = 0
     for trace in traces:
-        number, repeat = str(trace["case_number"]), str(trace["repeat"])
-        start = [number, repeat, trace["case"]["kind"]]
+        start = [str(trace["case_number"]), str(trace["repeat"]), trace["case"]["kind"]]
         # A crash isn't a wrong choice, so failing the agent for it would be unfair.
         if trace["error"] is not None:
-            skipped += 1
             rows.append([*start, "skipped, the run failed"])
             continue
-        scores = score_trace(trace)
-        if grounded is not None:
-            name = trace_name(trace["case_number"], trace["repeat"])
-            scores["grounded"] = grounded.get(name)
-        for name, result in scores.items():
-            totals[name][result] += 1
-        by_case.setdefault(trace["case_number"], []).append(scores)
+        scores = grade_run(trace, grounded)
         rows.append([*start, *(MARKS[result] for result in scores.values())])
 
     lines = _align(rows, len(header))
     lines.append("- means the check doesn't apply, or code can't tell\n")
-    for name in dimensions:
-        passed, graded = totals[name][True], totals[name][True] + totals[name][False]
-        share = f"{passed} of {graded} passed ({passed / max(graded, 1):.0%})"
-        lines.append(f"{name.capitalize()}: {share if graded else '-'}")
-    fault = describe_fault(traces)
-    if fault:
-        lines.append(f"Fault: {fault}")
-    if skipped:
-        lines.append(f"Failed runs skipped: {skipped}")
-    if any(len(runs) > 1 for runs in by_case.values()):
-        changed = ", ".join(flaky_cases(by_case, dimensions)) or "none"
-        lines.append(f"Changed between repeats: {changed}")
+    for name, item in report.dimensions.items():
+        share = f"{item.passed} of {item.graded} passed ({item.rate or 0:.0%})"
+        lines.append(f"{name.capitalize()}: {share if item.graded else '-'}")
+    if report.fault:
+        lines.append(f"Fault: {report.fault}")
+    if report.skipped:
+        lines.append(f"Failed runs skipped: {report.skipped}")
+    finished = {t["case_number"] for t in traces if t["error"] is None}
+    if report.runs > len(finished):
+        lines.append(f"Changed between repeats: {', '.join(report.flaky) or 'none'}")
     return "\n".join(lines)
 
 
