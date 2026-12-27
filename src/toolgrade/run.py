@@ -12,6 +12,7 @@ from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.shared.exceptions import ConnectionClosedError
 
 from toolgrade.connect import ConnectError, Server, connect
+from toolgrade.faults import FaultPlan, FaultProxy
 from toolgrade.models import Model, ModelError, ToolCall, ToolResult
 from toolgrade.sandbox import SandboxError, fresh_copy
 from toolgrade.trace import Round, Run, Step
@@ -28,6 +29,7 @@ async def run_request(
     timeout: float,
     run: Run,
     log: TextIO | None = None,
+    fault: FaultPlan | None = None,
 ) -> None:
     """Attempt one request, recording it in `run` as it goes.
 
@@ -35,6 +37,7 @@ async def run_request(
     """
     if folder and not isinstance(server, StdioServerParameters):
         raise SandboxError("--files only works with a server that ToolGrade starts")
+    run.fault = fault
     with fresh_copy(folder) if folder else nullcontext() as copy:
         if copy and isinstance(server, StdioServerParameters):
             server = server.model_copy(update={"cwd": str(copy)})
@@ -51,13 +54,20 @@ async def run_request(
                 }
                 for tool in tools
             ]
-            await agent_loop(request, client, start_model(tools), timeout, run)
+            await agent_loop(request, client, start_model(tools), timeout, run, fault)
 
 
 async def agent_loop(
-    request: str, client: Client, model: Model, timeout: float, run: Run
+    request: str,
+    client: Client,
+    model: Model,
+    timeout: float,
+    run: Run,
+    fault: FaultPlan | None = None,
 ) -> None:
     """Make the calls the model asks for until it answers without asking for one."""
+    # Fresh proxy per run so fault counts never leak from one case to the next.
+    proxy = FaultProxy(lambda call: _send_to_server(client, call, timeout), fault)
     message: str | list[ToolResult] = request
     for _ in range(MAX_ROUNDS):
         start = time.perf_counter()
@@ -72,20 +82,35 @@ async def agent_loop(
         message = []
         for call in reply.calls:
             start = time.perf_counter()
-            result = await _call_tool(client, call, timeout)
-            round_.steps.append(Step(call, result, time.perf_counter() - start))
+            result, injected = await _call_tool(proxy, call)
+            elapsed = time.perf_counter() - start
+            round_.steps.append(Step(call, result, elapsed, fault=injected))
             message.append(result)
 
 
-async def _call_tool(client: Client, call: ToolCall, timeout: float) -> ToolResult:
-    """Make one call. The model is told about failures, so it can try to recover."""
+async def _call_tool(
+    proxy: FaultProxy, call: ToolCall
+) -> tuple[ToolResult, str | None]:
+    """Validate arguments before the proxy, so broken JSON isn't masked as a fault."""
+    error = _argument_error(call)
+    if error is not None:
+        return ToolResult(call.id, error, True), None
+    return await proxy(call)
+
+
+def _argument_error(call: ToolCall) -> str | None:
     try:
         arguments = json.loads(call.arguments)
     except json.JSONDecodeError as error:
-        return ToolResult(call.id, f"The arguments were not valid JSON: {error}", True)
+        return f"The arguments were not valid JSON: {error}"
     if not isinstance(arguments, dict):
-        return ToolResult(call.id, "The arguments were not a JSON object", True)
+        return "The arguments were not a JSON object"
+    return None
 
+
+async def _send_to_server(client: Client, call: ToolCall, timeout: float) -> ToolResult:
+    """Make one real MCP call. The model is told about errors so it can recover."""
+    arguments = json.loads(call.arguments)
     try:
         result = await client.call_tool(
             call.name, arguments, read_timeout_seconds=timeout

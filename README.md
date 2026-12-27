@@ -71,6 +71,9 @@ toolgrade check cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 # Let a model attempt every case 3 times, and save each run in traces/
 toolgrade run --repeat 3 --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 
+# Inject a tool fault (error, timeout, malformed, or empty) to test recovery
+toolgrade run --fault error --fault-times 1 --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+
 # Grade the saved runs, for free and without the server
 toolgrade score traces/20261224-144557
 
@@ -91,6 +94,9 @@ toolgrade calibrate labels.yaml
   $0.25 unless you set `--max-cost`. All three send your practice files to OpenAI,
   so don't use private ones.
 - **To study one case,** add `--case 26` to see its calls and results in full.
+- **To test fault recovery,** add `--fault error` (or `timeout`, `malformed`, `empty`)
+  to intercept tool calls before they reach the server. Add `--fault-times 1` to fail
+  each tool once and let retries through.
 - **`score` skips runs that crashed,** since a dead server isn't the model's mistake.
   Full and relative paths to the same file count as the same argument. With
   `--repeat`, it lists the cases whose result changed between attempts.

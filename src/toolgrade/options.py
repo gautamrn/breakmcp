@@ -5,6 +5,7 @@ from pathlib import Path
 
 from toolgrade import __version__
 from toolgrade.connect import DEFAULT_TIMEOUT
+from toolgrade.faults import FAULT_MODES
 from toolgrade.generate import DEFAULT_MODEL
 from toolgrade.judge import DEFAULT_JUDGE_MODEL
 
@@ -84,6 +85,17 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("traces"),
         metavar="FOLDER",
         help="where to save a recording of each run (default: %(default)s)",
+    )
+    run_parser.add_argument(
+        "--fault",
+        choices=FAULT_MODES,
+        help="inject a tool fault to test recovery",
+    )
+    run_parser.add_argument(
+        "--fault-times",
+        type=_whole_number,
+        metavar="N",
+        help="fault each tool N times instead of every call",
     )
     run_parser.add_argument("cases", type=Path, help="YAML file of test cases")
     _add_server_arguments(run_parser)

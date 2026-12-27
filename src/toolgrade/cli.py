@@ -16,6 +16,7 @@ from toolgrade.batch import Budget, BudgetError, Job, plan_jobs, run_batch
 from toolgrade.calibrate import format_calibration, pair_labels
 from toolgrade.cases import Case, CaseError, find_problems, load_cases, save_cases
 from toolgrade.connect import ConnectError, Server, fetch_tools
+from toolgrade.faults import FaultError, FaultPlan
 from toolgrade.generate import GenerateError, generate_cases, openai_case_writer
 from toolgrade.grades import ScoreError, format_scores, load_traces
 from toolgrade.introspect import build_catalog, format_catalog, is_deprecated
@@ -34,6 +35,7 @@ ERRORS = (
     BudgetError,
     CaseError,
     ConnectError,
+    FaultError,
     GenerateError,
     ModelError,
     SandboxError,
@@ -93,6 +95,9 @@ def write_cases(
 
 
 def run_cases(options: argparse.Namespace, server: Server) -> int:
+    if options.fault_times and not options.fault:
+        raise FaultError("--fault-times requires --fault")
+    fault = FaultPlan(options.fault, options.fault_times) if options.fault else None
     jobs = plan_jobs(load_cases(options.cases), options.case, options.repeat)
     budget = Budget(options.max_cost, options.model)
     load_dotenv(".env")
@@ -121,6 +126,7 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
                     options.timeout,
                     run,
                     log,
+                    fault,
                 )
             )
 

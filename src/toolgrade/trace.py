@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from toolgrade.cases import Case
+from toolgrade.faults import FaultPlan
 from toolgrade.models import Reply, ToolCall, ToolResult
 
 # Increase this when the format changes, so old traces can be recognized.
@@ -26,6 +27,8 @@ class Step:
     call: ToolCall
     result: ToolResult
     seconds: float
+    # Name of the injected fault, or None if the call reached the real server.
+    fault: str | None = None
 
 
 @dataclass
@@ -44,6 +47,7 @@ class Run:
     server: str = ""
     # Where the server worked. Full paths in the calls start with this.
     folder: str | None = None
+    fault: FaultPlan | None = None
     tools: list[dict[str, Any]] = field(default_factory=list)
     rounds: list[Round] = field(default_factory=list)
     # None if the model ran out of rounds, or if there was an error.
@@ -119,8 +123,9 @@ def format_run(run: Run) -> str:
     """Show each call, a short version of its result, and the final answer."""
     lines: list[str] = []
     for number, step in enumerate(run.steps, start=1):
+        tag = f" [fault: {step.fault}]" if step.fault else ""
         lines.append(
-            f"{number}. {step.call.name} {step.call.arguments} ({step.seconds:.1f}s)"
+            f"{number}. {step.call.name} {step.call.arguments} ({step.seconds:.1f}s){tag}"
         )
         shown = step.result.text
         if len(shown) > MAX_SHOWN_LENGTH:

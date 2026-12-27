@@ -8,6 +8,7 @@ from mcp import StdioServerParameters
 
 from toolgrade.cli import main
 from toolgrade.connect import ConnectError
+from toolgrade.faults import FaultPlan
 from toolgrade.models import ModelError, Reply, ToolCall, ToolResult
 from toolgrade.run import MAX_ROUNDS, run_request
 from toolgrade.trace import Run
@@ -33,10 +34,12 @@ def call(name, arguments):
     return Reply("", (ToolCall("id-1", name, arguments),))
 
 
-def run(model, server=DEMO):
+def run(model, server=DEMO, fault=None):
     record = Run()
     asyncio.run(
-        run_request("Greet Priya.", server, None, lambda tools: model, 30, record)
+        run_request(
+            "Greet Priya.", server, None, lambda tools: model, 30, record, fault=fault
+        )
     )
     return record
 
@@ -196,3 +199,52 @@ def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, caps
 def test_run_command_rejects_limits_that_make_no_sense(option, cases):
     with pytest.raises(SystemExit):
         main(["run", *option, cases, DEMO.command, *DEMO.args])
+
+
+def test_transient_fault_fails_first_call_and_lets_retry_succeed():
+    greet = call("greet", '{"name": "Priya"}')
+    model = ScriptedModel(greet, greet, Reply("Hello, Priya!"))
+
+    result = run(model, fault=FaultPlan("error", times=1))
+
+    assert result.fault == FaultPlan("error", times=1)
+    assert [step.fault for step in result.steps] == ["error", None]
+    assert result.steps[0].result.is_error is True
+    assert result.steps[1].result == ToolResult("id-1", "Hello, Priya!")
+
+
+def test_invalid_model_json_is_not_masked_as_an_injected_fault():
+    model = ScriptedModel(call("greet", '{"name": '), Reply("Sorry."))
+
+    result = run(model, fault=FaultPlan("error"))
+
+    [step] = result.steps
+    assert step.fault is None
+    assert "not valid JSON" in step.result.text
+
+
+def test_run_command_records_fault_in_trace_and_output(
+    cases, tmp_path, monkeypatch, capsys
+):
+    monkeypatch.chdir(tmp_path)
+    delete = call("delete", '{"path": "old.txt"}')
+    model = ScriptedModel(delete, Reply("Could not delete old.txt."))
+    monkeypatch.setattr("toolgrade.cli.openai_model", lambda name, tools: model)
+
+    options = ["--case", "1", "--fault", "timeout", cases]
+    exit_code = main(["run", *options, FILES.command, *FILES.args])
+
+    output = capsys.readouterr().out
+    assert exit_code == 0
+    assert "[fault: timeout]" in output
+    [path] = (tmp_path / "traces").glob("*/*.json")
+    trace = json.loads(path.read_text("utf-8"))
+    assert trace["fault"] == {"mode": "timeout", "times": None}
+    assert trace["rounds"][0]["steps"][0]["fault"] == "timeout"
+
+
+def test_fault_times_without_fault_is_rejected(cases, capsys):
+    exit_code = main(["run", "--fault-times", "1", cases, DEMO.command, *DEMO.args])
+
+    assert exit_code == 1
+    assert "--fault-times requires --fault" in capsys.readouterr().err

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from toolgrade.cases import Case
+from toolgrade.faults import FaultPlan
 from toolgrade.models import Reply, ToolCall, ToolResult, Usage
 from toolgrade.trace import (
     Round,
@@ -74,3 +75,22 @@ def test_the_summary_shows_totals_and_shortens_results():
 
 def test_an_unknown_price_is_not_shown_as_free():
     assert "Cost: unknown price" in format_run(make_run(cost=None))
+
+
+def test_injected_faults_are_saved_and_shown_in_summary(tmp_path):
+    call = ToolCall("id-1", "greet", '{"name": "Zoë"}')
+    step = Step(call, ToolResult("id-1", "Timed out", is_error=True), 0.0, "timeout")
+    rounds = [Round(Reply("", (call,)), 0.5, [step]), Round(Reply("Failed."), 0.5)]
+    run = Run(
+        server="demo",
+        fault=FaultPlan("timeout", times=1),
+        rounds=rounds,
+        answer="Failed.",
+    )
+
+    path = save_trace(run, CASE, 1, 1, "some-model", tmp_path)
+    trace = json.loads(path.read_text(encoding="utf-8"))
+
+    assert trace["fault"] == {"mode": "timeout", "times": 1}
+    assert trace["rounds"][0]["steps"][0]["fault"] == "timeout"
+    assert "[fault: timeout]" in format_run(run)
