@@ -1,0 +1,155 @@
+import json
+
+import pytest
+
+from toolgrade.cases import Case
+from toolgrade.cli import main
+from toolgrade.gate import (
+    COMMENT_MARKER,
+    GateError,
+    check_regression,
+    format_markdown,
+    load_baseline,
+)
+from toolgrade.models import Reply, ToolCall, ToolResult
+from toolgrade.report import REPORT_VERSION, DimensionSummary, Report, format_json
+from toolgrade.trace import Round, Run, Step, save_trace
+
+MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
+
+
+def make_report(dims, flaky=(), skipped=0, fault=None):
+    return Report(
+        version=REPORT_VERSION,
+        server="demo 1.0",
+        model="gpt-6-luna",
+        fault=fault,
+        runs=10,
+        skipped=skipped,
+        dimensions={name: DimensionSummary(p, g) for name, (p, g) in dims.items()},
+        flaky=flaky,
+    )
+
+
+def save_run(folder, number, calls):
+    tool_calls = [
+        ToolCall(str(i), name, json.dumps(args)) for i, (name, args) in enumerate(calls)
+    ]
+    steps = [Step(c, ToolResult(c.id, "ok"), 0.1) for c in tool_calls]
+    run = Run(
+        server="demo 1.0",
+        rounds=[Round(Reply("", tuple(tool_calls)), 0.1, steps)],
+        answer="Done.",
+    )
+    save_trace(run, MOVE, number, 1, "gpt-6-luna", folder)
+
+
+def test_gate_passes_within_tolerance_and_fails_on_real_drop():
+    baseline = make_report({"tool": (10, 10), "arguments": (10, 10)})
+    within = make_report({"tool": (19, 20), "arguments": (10, 10)})
+    dropped = make_report({"tool": (8, 10), "arguments": (10, 10)})
+
+    ok = check_regression(within, baseline, max_drop=0.05)
+    bad = check_regression(dropped, baseline, max_drop=0.05)
+
+    assert ok.passed is True
+    assert ok.failures == ()
+    assert bad.passed is False
+    assert "tool dropped 20% (100% -> 80%, max drop 5%)" in bad.failures[0]
+
+
+def test_grounded_judge_dimension_is_advisory_and_never_blocks_merge():
+    baseline = make_report({"tool": (10, 10), "grounded": (10, 10)})
+    current = make_report({"tool": (10, 10), "grounded": (5, 10)})
+
+    gate = check_regression(current, baseline, max_drop=0.05)
+
+    assert gate.passed is True
+    assert gate.deltas["grounded"].advisory is True
+    assert gate.deltas["grounded"].regressed is False
+
+
+def test_ungraded_dimensions_do_not_trigger_regression():
+    baseline = make_report({"tool": (10, 10), "recovery": (0, 0)})
+    current = make_report({"tool": (10, 10), "recovery": (1, 2)})
+
+    gate = check_regression(current, baseline, max_drop=0.05)
+
+    assert gate.passed is True
+    assert gate.deltas["recovery"].delta is None
+
+
+def test_baseline_roundtrip_and_invalid_files(tmp_path):
+    report = make_report({"tool": (9, 10), "calls": (10, 10)})
+    path = tmp_path / "baseline.json"
+    path.write_text(format_json(report), encoding="utf-8")
+
+    assert load_baseline(path) == report
+
+    bad_json = tmp_path / "bad.json"
+    bad_json.write_text("{", encoding="utf-8")
+    with pytest.raises(GateError, match="not valid JSON"):
+        load_baseline(bad_json)
+
+    wrong_version = tmp_path / "v99.json"
+    wrong_version.write_text(json.dumps({"version": 99}), encoding="utf-8")
+    with pytest.raises(GateError, match="not a baseline report"):
+        load_baseline(wrong_version)
+
+
+def test_markdown_includes_sticky_marker_deltas_and_regressions():
+    baseline = make_report({"tool": (10, 10), "grounded": (10, 10)})
+    current = make_report(
+        {"tool": (7, 10), "grounded": (8, 10)},
+        flaky=("case 2 (tool)",),
+        skipped=1,
+    )
+    gate = check_regression(current, baseline, max_drop=0.05)
+
+    md = format_markdown(current, gate)
+
+    assert md.startswith(COMMENT_MARKER)
+    assert "Regression Detected" in md
+    assert "| tool | 7/10 | 70% | 100% | -30% | FAIL |" in md
+    assert "| grounded | 8/10 | 80% | 100% | -20% | advisory |" in md
+    assert "### Regressions" in md
+    assert "Changed between repeats: case 2 (tool)" in md
+    assert "Failed runs skipped: 1" in md
+
+
+def test_report_cli_writes_baseline_badge_and_fails_gate_on_regression(
+    tmp_path, capsys
+):
+    good = tmp_path / "good"
+    bad = tmp_path / "bad"
+    good.mkdir()
+    bad.mkdir()
+    save_run(good, 1, [("move_file", {"source": "a.txt"})])
+    save_run(bad, 1, [("write_file", {})])
+
+    baseline = tmp_path / "baseline.json"
+    badge = tmp_path / "badge.json"
+    comment = tmp_path / "comment.md"
+
+    assert main(["report", "--format", "json", "--out", str(baseline), str(good)]) == 0
+    assert main(["report", "--format", "badge", "--out", str(badge), str(good)]) == 0
+    assert json.loads(badge.read_text("utf-8"))["message"] == "100%"
+
+    exit_code = main(
+        [
+            "report",
+            "--format",
+            "markdown",
+            "--baseline",
+            str(baseline),
+            "--max-drop",
+            "0.05",
+            "--out",
+            str(comment),
+            str(bad),
+        ]
+    )
+
+    assert exit_code == 1
+    assert "regression: tool dropped 100%" in capsys.readouterr().err
+    assert "Regression Detected" in comment.read_text("utf-8")

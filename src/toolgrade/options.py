@@ -4,8 +4,10 @@ import argparse
 from pathlib import Path
 
 from toolgrade import __version__
+from toolgrade.audit import DEFAULT_REVIEW_MODEL
 from toolgrade.connect import DEFAULT_TIMEOUT
 from toolgrade.faults import FAULT_MODES
+from toolgrade.gate import DEFAULT_MAX_DROP
 from toolgrade.generate import DEFAULT_MODEL
 from toolgrade.judge import DEFAULT_JUDGE_MODEL
 
@@ -141,6 +143,64 @@ def build_parser() -> argparse.ArgumentParser:
         help="OpenAI model whose verdicts to check (default: %(default)s)",
     )
     calibrate_parser.add_argument("labels", type=Path, help="YAML file of labels")
+
+    report_parser = commands.add_parser(
+        "report", help="format scores for CI, PR comments, and badges"
+    )
+    report_parser.add_argument(
+        "--format",
+        choices=("text", "json", "markdown", "badge"),
+        default="text",
+        help="output format (default: %(default)s)",
+    )
+    report_parser.add_argument(
+        "--out", type=Path, help="file to write instead of stdout"
+    )
+    report_parser.add_argument(
+        "--baseline", type=Path, help="saved JSON report to compare against"
+    )
+    report_parser.add_argument(
+        "--max-drop",
+        type=_fraction,
+        default=DEFAULT_MAX_DROP,
+        help="maximum allowed drop on deterministic checks (default: %(default)g)",
+    )
+    report_parser.add_argument(
+        "--judge-model", help="include saved verdicts from this judge model"
+    )
+    report_parser.add_argument(
+        "traces", type=Path, help="folder of traces to report on"
+    )
+
+    audit_parser = commands.add_parser(
+        "audit", help="flag broken or doubtful cases without deleting them"
+    )
+    audit_parser.add_argument(
+        "--files", type=Path, metavar="FOLDER", help="practice files folder"
+    )
+    audit_parser.add_argument(
+        "--ai", action="store_true", help="also run blind AI review on remaining cases"
+    )
+    audit_parser.add_argument(
+        "--reviewer-model",
+        default=DEFAULT_REVIEW_MODEL,
+        help="OpenAI model for blind review (default: %(default)s)",
+    )
+    audit_parser.add_argument(
+        "--max-cost",
+        type=_dollars,
+        default=0.25,
+        metavar="DOLLARS",
+        help="stop AI review once this much is spent (default: %(default)s)",
+    )
+    audit_parser.add_argument(
+        "--sample",
+        type=_fraction,
+        default=0.10,
+        help="fraction of unflagged cases to spot-check (default: %(default)g)",
+    )
+    audit_parser.add_argument("cases", type=Path, help="YAML file of test cases")
+    _add_server_arguments(audit_parser)
     return parser
 
 
@@ -176,3 +236,13 @@ def _dollars(text: str) -> float:
     if not amount > 0:
         raise argparse.ArgumentTypeError(f"'{text}' must be an amount above 0")
     return amount
+
+
+def _fraction(text: str) -> float:
+    try:
+        value = float(text)
+    except ValueError:
+        value = -1.0
+    if not 0.0 <= value <= 1.0:
+        raise argparse.ArgumentTypeError(f"'{text}' must be between 0 and 1")
+    return value

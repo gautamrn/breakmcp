@@ -12,11 +12,13 @@ from pathlib import Path
 from dotenv import load_dotenv
 from mcp import StdioServerParameters, Tool
 
+from toolgrade.audit import run_audit
 from toolgrade.batch import Budget, BudgetError, Job, plan_jobs, run_batch
 from toolgrade.calibrate import format_calibration, pair_labels
 from toolgrade.cases import Case, CaseError, find_problems, load_cases, save_cases
 from toolgrade.connect import ConnectError, Server, fetch_tools
 from toolgrade.faults import FaultError, FaultPlan
+from toolgrade.gate import GateError, run_report
 from toolgrade.generate import GenerateError, generate_cases, openai_case_writer
 from toolgrade.grades import ScoreError, format_scores, load_traces
 from toolgrade.introspect import build_catalog, format_catalog, is_deprecated
@@ -36,6 +38,7 @@ ERRORS = (
     CaseError,
     ConnectError,
     FaultError,
+    GateError,
     GenerateError,
     ModelError,
     SandboxError,
@@ -167,6 +170,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         if options.command == "score":
             return score_runs(options)
+        if options.command == "report":
+            return run_report(options)
         if options.command == "label":
             label_runs(options.traces, options.out)
             return 0
@@ -186,6 +191,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         if options.command == "check":
             return check_cases(options.cases, server, options.timeout)
+        if options.command == "audit":
+            return run_audit(options, server)
         if options.command == "generate":
             return write_cases(
                 options.out, options.model, options.files, server, options.timeout
