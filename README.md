@@ -160,9 +160,12 @@ A `no_tool` case has only `kind` and `intent`.
 ```sh
 pip install -e ".[dev]"
 pytest
+ruff check
+ruff format --check
 ```
 
-The tests don't need an API key.
+The tests don't need an API key. CI runs them on Python 3.11 to 3.13 with the exact
+versions in `uv.lock`. After changing dependencies, run `uv lock` to update it.
 
 ## License
 
