@@ -133,8 +133,8 @@ def test_any_accepted_call_with_the_right_arguments_passes():
     assert passed_right_arguments(EDIT, calls, SCHEMAS, FOLDER) is True
 
 
-def read(path, failed=False):
-    return Call("read", {"path": path}, failed)
+def read(path, failed=False, fault=None):
+    return Call("read", {"path": path}, failed, fault)
 
 
 @pytest.mark.parametrize(
@@ -142,6 +142,8 @@ def read(path, failed=False):
     [
         ([read("a.txt"), read("b.txt")], True),
         ([read("a.txt", failed=True), read("a.txt")], True),
+        ([read("a.txt", fault="empty"), read("a.txt")], True),
+        ([read("a.txt", fault="malformed"), read("a.txt")], True),
         ([read("a.txt"), Call("edit", {"path": "a.txt"}, False), read("a.txt")], True),
         ([read("a.txt"), read("a.txt")], False),
         ([read("a.txt"), read("b.txt"), read("a.txt")], False),
@@ -162,6 +164,9 @@ def test_repeating_a_call_that_worked_is_waste(calls, expected):
         ([read("a.txt", failed=True)], True, True),
         ([read("a.txt", failed=True)] * 3, True, False),
         ([read("a.txt", failed=True), read("b.txt")], False, False),
+        ([read("a.txt", fault="empty"), read("a.txt")], True, True),
+        ([read("a.txt", fault="malformed")] * 3, True, False),
+        ([read("a.txt", fault="empty")], False, False),
     ],
 )
 def test_recovery_fails_on_retry_loops_and_runs_that_never_answer(

@@ -3,6 +3,7 @@ import json
 import pytest
 
 from toolgrade.cases import Case
+from toolgrade.faults import FaultPlan
 from toolgrade.grades import ScoreError, format_scores, load_traces
 from toolgrade.models import Reply, ToolCall, ToolResult
 from toolgrade.trace import Round, Run, Step, save_trace
@@ -83,3 +84,24 @@ def test_unreadable_traces_give_a_clear_error(tmp_path):
     (tmp_path / "case-001-run-1.json").write_text(json.dumps({"version": 99}))
     with pytest.raises(ScoreError, match="not a trace this ToolGrade can read"):
         load_traces(tmp_path)
+
+
+def test_silent_faults_are_graded_and_fault_mode_is_shown(tmp_path):
+    first = ToolCall("1", "move_file", json.dumps({"source": "a.txt"}))
+    retry = ToolCall("2", "move_file", json.dumps({"source": "a.txt"}))
+    steps = [
+        Step(first, ToolResult("1", "", is_error=False), 0.0, fault="empty"),
+        Step(retry, ToolResult("2", "ok", is_error=False), 0.1),
+    ]
+    run = Run(
+        fault=FaultPlan("empty", times=1),
+        rounds=[Round(Reply("", (first, retry)), 0.1, steps)],
+        answer="Moved a.txt.",
+    )
+    save_trace(run, MOVE, 1, 1, "gpt-6-luna", tmp_path)
+
+    lines = format_scores(load_traces(tmp_path)).splitlines()
+
+    assert lines[1] == "1     1    normal  pass  pass       pass   pass"
+    assert "Recovery: 1 of 1 passed (100%)" in lines
+    assert "Fault: empty (up to 1 per tool)" in lines

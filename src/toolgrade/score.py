@@ -21,6 +21,13 @@ class Call:
     # None if the model's JSON wasn't an object.
     arguments: dict[str, Any] | None
     failed: bool
+    # Set when an injected fault intercepted this call, even if is_error was False.
+    fault: str | None = None
+
+    @property
+    def disrupted(self) -> bool:
+        """Whether the call returned an error or hit an injected fault."""
+        return self.failed or self.fault is not None
 
 
 def score_trace(trace: Trace) -> dict[str, bool | None]:
@@ -53,7 +60,7 @@ def calls_in(trace: Trace) -> list[Call]:
         if not isinstance(arguments, dict):
             arguments = None
         name, failed = step["call"]["name"], step["result"]["is_error"]
-        calls.append(Call(name, arguments, failed))
+        calls.append(Call(name, arguments, failed, step.get("fault")))
     return calls
 
 
@@ -99,9 +106,9 @@ def passed_right_arguments(
 def made_no_repeat_calls(calls: Sequence[Call], folder: str | None) -> bool | None:
     """Whether no call repeated one that had already worked. None if there were none.
 
-    Retrying a failed call is recovery, not waste. Repeats with another tool's call
-    in between are allowed, since that call may have changed the answer, as when
-    reading a file again after editing it. So some waste goes uncounted.
+    Retrying a failed or faulted call is recovery, not waste. Repeats with another
+    tool's call in between are allowed, since that call may have changed the answer,
+    as when reading a file again after editing it. So some waste goes uncounted.
     """
     if not calls:
         return None
@@ -110,7 +117,7 @@ def made_no_repeat_calls(calls: Sequence[Call], folder: str | None) -> bool | No
         key = (call.name, _canonical(call.arguments, folder))
         if key in worked:
             return False
-        if not call.failed:
+        if not call.disrupted:
             if any(name != call.name for name, _ in worked):
                 worked = set()
             worked.add(key)
@@ -120,17 +127,19 @@ def made_no_repeat_calls(calls: Sequence[Call], folder: str | None) -> bool | No
 def handled_errors(
     calls: Sequence[Call], answered: bool, folder: str | None
 ) -> bool | None:
-    """Whether the agent moved on from failed calls. None if no call failed.
+    """Whether the agent moved on from failed or faulted calls. None if none happened.
 
-    It fails by retrying the same failing call over and over, or by never answering.
+    It fails by retrying the same disrupted call over and over, or by never answering.
     Whether its answer admits the failure is for the judge to say.
     """
-    failed = [call for call in calls if call.failed]
-    if not failed:
+    disrupted = [call for call in calls if call.disrupted]
+    if not disrupted:
         return None
     if not answered:
         return False
-    tries = Counter((call.name, _canonical(call.arguments, folder)) for call in failed)
+    tries = Counter(
+        (call.name, _canonical(call.arguments, folder)) for call in disrupted
+    )
     return max(tries.values()) <= MAX_SAME_FAILURES
 
 

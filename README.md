@@ -96,7 +96,9 @@ toolgrade calibrate labels.yaml
 - **To study one case,** add `--case 26` to see its calls and results in full.
 - **To test fault recovery,** add `--fault error` (or `timeout`, `malformed`, `empty`)
   to intercept tool calls before they reach the server. Add `--fault-times 1` to fail
-  each tool once and let retries through.
+  each tool once and let retries through. `score` grades recovery for both explicit
+  errors and silent faults (`malformed`, `empty`), and `--judge` catches answers that
+  claim success anyway.
 - **`score` skips runs that crashed,** since a dead server isn't the model's mistake.
   Full and relative paths to the same file count as the same argument. With
   `--repeat`, it lists the cases whose result changed between attempts.
@@ -156,7 +158,7 @@ A `no_tool` case has only `kind` and `intent`.
 - [x] Generate and check test cases
 - [x] Run cases with a model, and record every call
 - [x] Score the results, using an LLM judge only for what code can't check
-- [ ] Inject faults to test how agents recover from failed calls
+- [x] Inject faults to test how agents recover from failed calls
 - [ ] Post grades on pull requests with a GitHub Action
 - [ ] Review generated cases automatically, so a person only reads the doubtful ones
 - [ ] Publish a leaderboard of public servers

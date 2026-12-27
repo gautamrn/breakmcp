@@ -69,11 +69,29 @@ def format_scores(
         passed, graded = totals[name][True], totals[name][True] + totals[name][False]
         share = f"{passed} of {graded} passed ({passed / max(graded, 1):.0%})"
         lines.append(f"{name.capitalize()}: {share if graded else '-'}")
+    fault = _describe_fault(traces)
+    if fault:
+        lines.append(f"Fault: {fault}")
     if skipped:
         lines.append(f"Failed runs skipped: {skipped}")
     if any(len(runs) > 1 for runs in by_case.values()):
         lines.append(f"Changed between repeats: {_changed(by_case, dimensions)}")
     return "\n".join(lines)
+
+
+def _describe_fault(traces: Sequence[Trace]) -> str | None:
+    faults = {
+        (fault["mode"], fault.get("times"))
+        for trace in traces
+        if (fault := trace.get("fault")) is not None
+    }
+    if not faults:
+        return None
+    parts = [
+        f"{mode} (every call)" if times is None else f"{mode} (up to {times} per tool)"
+        for mode, times in sorted(faults, key=lambda item: (item[0], item[1] or 0))
+    ]
+    return ", ".join(parts)
 
 
 def _changed(
