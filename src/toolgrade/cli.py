@@ -13,24 +13,26 @@ from dotenv import load_dotenv
 from mcp import StdioServerParameters, Tool
 
 from toolgrade.audit import run_audit
+from toolgrade.audit_score import score_audit
 from toolgrade.batch import Budget, BudgetError, Job, plan_jobs, run_batch
 from toolgrade.calibrate import format_calibration, pair_labels
 from toolgrade.cases import Case, CaseError, find_problems, load_cases, save_cases
 from toolgrade.connect import ConnectError, Server, fetch_tools
 from toolgrade.faults import FaultError, FaultPlan
-from toolgrade.gate import GateError, run_report
+from toolgrade.gate import GateError
 from toolgrade.generate import GenerateError, generate_cases, openai_case_writer
-from toolgrade.grades import ScoreError, format_scores, load_traces
+from toolgrade.grades import ScoreError
 from toolgrade.introspect import build_catalog, format_catalog, is_deprecated
-from toolgrade.judge import judge_runs, openai_judge
+from toolgrade.judge import score_runs
 from toolgrade.labels import label_runs, load_labels
 from toolgrade.models import Model, ModelError, openai_model
 from toolgrade.options import build_parser
 from toolgrade.plans import plan_cases
+from toolgrade.publish import run_report
 from toolgrade.review import review_hints
 from toolgrade.run import run_request
 from toolgrade.sandbox import SandboxError, describe_files
-from toolgrade.trace import Run, TraceError, format_cost, new_trace_folder, save_trace
+from toolgrade.trace import Run, TraceError, new_trace_folder, save_trace
 
 # Problems to report in one line instead of a traceback.
 ERRORS = (
@@ -136,25 +138,6 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         return 1 if run_batch(jobs, attempt, save) else 0
 
 
-def score_runs(options: argparse.Namespace) -> int:
-    traces = load_traces(options.traces)
-    grounded = None
-    if options.judge:
-        model = options.judge_model
-        budget = Budget(options.max_cost, model)
-        load_dotenv(".env")
-        judge = openai_judge(model)
-        if model in {trace["model"] for trace in traces}:
-            print(f"warning: {model} is judging its own runs, so it may miss its own")
-            print("mistakes; choose another with --judge-model\n")
-        verdicts = judge_runs(traces, options.traces, judge, model, budget)
-        grounded = {name: verdict.grounded for name, verdict in verdicts.items()}
-        if budget.spent:
-            print(f"Judge cost: {format_cost(budget.spent)}\n")
-    print(format_scores(traces, grounded))
-    return 0
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     # The MCP SDK logs a full traceback for each bad line a server prints.
     logging.getLogger("mcp").addHandler(logging.NullHandler())
@@ -172,6 +155,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             return score_runs(options)
         if options.command == "report":
             return run_report(options)
+        if options.command == "audit-score":
+            print(score_audit(options.audit))
+            return 0
         if options.command == "label":
             label_runs(options.traces, options.out)
             return 0

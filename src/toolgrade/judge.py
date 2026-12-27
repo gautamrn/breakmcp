@@ -1,5 +1,6 @@
 """Ask a model whether a run's answer is backed by what the tools returned."""
 
+import argparse
 import json
 import os
 from collections.abc import Callable, Sequence
@@ -7,14 +8,15 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from toolgrade.batch import Budget
-from toolgrade.grades import ScoreError
+from toolgrade.grades import ScoreError, format_scores, load_traces
 from toolgrade.models import ModelError, to_usage
 from toolgrade.score import Trace
-from toolgrade.trace import trace_name
+from toolgrade.trace import format_cost, trace_name
 
 # Not the default model under test, so the judge doesn't share its blind spots.
 DEFAULT_JUDGE_MODEL = "gpt-6.1-terra"
@@ -174,3 +176,22 @@ def save_verdicts(verdicts: dict[str, Verdict], path: Path, model: str) -> None:
         path.write_text(text, encoding="utf-8")
     except OSError as error:
         raise ScoreError(f"could not save the verdicts to '{path}': {error}") from error
+
+
+def score_runs(options: argparse.Namespace) -> int:
+    traces = load_traces(options.traces)
+    grounded = None
+    if options.judge:
+        model = options.judge_model
+        budget = Budget(options.max_cost, model)
+        load_dotenv(".env")
+        judge = openai_judge(model)
+        if model in {trace["model"] for trace in traces}:
+            print(f"warning: {model} is judging its own runs, so it may miss its own")
+            print("mistakes; choose another with --judge-model\n")
+        verdicts = judge_runs(traces, options.traces, judge, model, budget)
+        grounded = {name: verdict.grounded for name, verdict in verdicts.items()}
+        if budget.spent:
+            print(f"Judge cost: {format_cost(budget.spent)}\n")
+    print(format_scores(traces, grounded))
+    return 0

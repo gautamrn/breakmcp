@@ -98,7 +98,7 @@ def passed_right_arguments(
     if not tried:
         return None
     return any(
-        _same_arguments(case.arguments, call.arguments, schemas.get(call.name), folder)
+        same_arguments(case.arguments, call.arguments, schemas.get(call.name), folder)
         for call in tried
     )
 
@@ -143,7 +143,7 @@ def handled_errors(
     return max(tries.values()) <= MAX_SAME_FAILURES
 
 
-def _same_arguments(
+def same_arguments(
     expected: dict[str, Any],
     actual: dict[str, Any] | None,
     schema: dict[str, Any] | None,

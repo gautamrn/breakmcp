@@ -1,17 +1,17 @@
 import json
+from dataclasses import replace
 
 import pytest
 
 from toolgrade.cases import Case
 from toolgrade.cli import main
 from toolgrade.gate import (
-    COMMENT_MARKER,
     GateError,
     check_regression,
-    format_markdown,
     load_baseline,
 )
 from toolgrade.models import Reply, ToolCall, ToolResult
+from toolgrade.publish import COMMENT_MARKER, format_markdown
 from toolgrade.report import REPORT_VERSION, DimensionSummary, Report, format_json
 from toolgrade.trace import Round, Run, Step, save_trace
 
@@ -77,6 +77,16 @@ def test_ungraded_dimensions_do_not_trigger_regression():
 
     assert gate.passed is True
     assert gate.deltas["recovery"].delta is None
+
+
+def test_the_gate_fails_if_every_run_crashed():
+    baseline = make_report({"tool": (10, 10)})
+    crashed = replace(make_report({"tool": (0, 0)}, skipped=10), runs=0)
+
+    gate = check_regression(crashed, baseline)
+
+    assert gate.passed is False
+    assert gate.failures == ("no run finished, so nothing could be graded",)
 
 
 def test_baseline_roundtrip_and_invalid_files(tmp_path):

@@ -56,7 +56,7 @@ def load_cases(path: Path) -> list[Case]:
 def save_cases(cases: Sequence[Case], path: Path) -> None:
     """Write cases to a new YAML file. Raises CaseError if it already exists."""
     text = "\n".join(
-        yaml.safe_dump([_to_item(case)], sort_keys=False, allow_unicode=True)
+        yaml.safe_dump([to_item(case)], sort_keys=False, allow_unicode=True)
         for case in cases
     )
     try:
@@ -138,7 +138,7 @@ def _parse_names(item: dict, field: str) -> tuple[str, ...]:
     return tuple(names)
 
 
-def _to_item(case: Case) -> dict[str, Any]:
+def to_item(case: Case) -> dict[str, Any]:
     if case.expected_tool is None:
         return {"kind": case.kind, "intent": case.intent}
     item: dict[str, Any] = {

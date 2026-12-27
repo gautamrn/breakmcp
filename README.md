@@ -60,7 +60,8 @@ toolgrade generate --out cases.yaml --files examples/filesystem npx -y @modelcon
 
 # 3. Validate schemas, then audit answer keys against the live server (+ optional blind AI review)
 toolgrade check cases.yaml npx -y @modelcontextprotocol/server-filesystem .
-toolgrade audit --ai --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+toolgrade audit --ai --out audit.yaml --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+toolgrade audit-score audit.yaml  # after marking each case in audit.yaml by hand
 
 # 4. Run cases with a model (repeatable, cost-capped, optional fault injection)
 toolgrade run --repeat 3 --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
@@ -82,11 +83,11 @@ toolgrade report --format markdown --baseline baseline.json --max-drop 0.05 trac
 
 ### Key behaviors
 
-- **Isolation & budgets:** `--files` runs each case in a fresh temporary copy. Paid commands (`run`, `score --judge`, `audit --ai`) stop at `$0.25` unless `--max-cost` is raised. Practice files sent to OpenAI should not contain private data.
+- **Isolation & budgets:** `--files` runs each case in a fresh temporary copy. Paid commands (`run`, `score --judge`, `audit --ai`) stop at `$0.25` unless `--max-cost` is raised; `generate` has no limit. Practice files sent to OpenAI should not contain private data.
 - **Fault injection:** `--fault {error,timeout,malformed,empty}` intercepts tool calls before the server. Add `--fault-times N` to fail each tool `N` times and test retry recovery. Silent faults (`malformed`, `empty`) return `is_error=False` and are tracked on trace steps so retries are graded as recovery rather than waste.
 - **Deterministic first, judge second:** `score` checks tool choice, arguments, repeat calls, and error recovery without an LLM. Crashed server runs are skipped. `--judge` runs a separate model without the answer key and caches verdicts next to traces; `calibrate` reports agreement (95% Wilson interval), Cohen's kappa, and unbacked-answer recall.
-- **Case auditing:** `audit` executes `normal` and `boundary` answer keys directly on the server, optionally runs a blind reviewer (`--ai`) using a different model, and samples unflagged cases for spot-checking. Cases are flagged, never deleted.
-- **CI gating:** `report --baseline` exits non-zero only if a deterministic dimension drops beyond `--max-drop` (default `0.05`). `grounded` is advisory so a noisy judge does not block merges.
+- **Case auditing:** `audit` executes `normal` and `boundary` answer keys directly on the server, optionally runs a blind reviewer (`--ai`) using a different model, and picks a random sample of unflagged cases to read. Cases are flagged, never deleted. Cases the reviewer didn't reach are listed. `audit-score` estimates its miss rate from your marks.
+- **CI gating:** `report --baseline` exits non-zero only if a deterministic dimension drops beyond `--max-drop` (default `0.05`), or if no run finished. `grounded` is advisory so a noisy judge does not block merges.
 
 ## GitHub Action
 

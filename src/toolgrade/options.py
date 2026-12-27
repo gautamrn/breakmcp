@@ -4,12 +4,16 @@ import argparse
 from pathlib import Path
 
 from toolgrade import __version__
-from toolgrade.audit import DEFAULT_REVIEW_MODEL
-from toolgrade.connect import DEFAULT_TIMEOUT
 from toolgrade.faults import FAULT_MODES
-from toolgrade.gate import DEFAULT_MAX_DROP
 from toolgrade.generate import DEFAULT_MODEL
-from toolgrade.judge import DEFAULT_JUDGE_MODEL
+from toolgrade.option_types import (
+    add_server_arguments,
+    dollars,
+    fraction,
+    whole_number,
+)
+from toolgrade.reviewer import DEFAULT_REVIEW_MODEL
+from toolgrade.trace_options import add_trace_commands
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,13 +29,13 @@ def build_parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command")
 
     list_parser = commands.add_parser("list", help="list a server's tools")
-    _add_server_arguments(list_parser)
+    add_server_arguments(list_parser)
 
     check_parser = commands.add_parser(
         "check", help="check a case file against a server's schemas"
     )
     check_parser.add_argument("cases", type=Path, help="YAML file of test cases")
-    _add_server_arguments(check_parser)
+    add_server_arguments(check_parser)
 
     generate_parser = commands.add_parser(
         "generate", help="write test cases for a server's tools"
@@ -50,7 +54,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FOLDER",
         help="folder the cases should be about; its contents are sent to OpenAI",
     )
-    _add_server_arguments(generate_parser)
+    add_server_arguments(generate_parser)
 
     run_parser = commands.add_parser("run", help="let a model attempt the test cases")
     run_parser.add_argument(
@@ -58,14 +62,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_parser.add_argument(
         "--repeat",
-        type=_whole_number,
+        type=whole_number,
         default=1,
         metavar="TIMES",
         help="attempts at each case, since models vary (default: %(default)s)",
     )
     run_parser.add_argument(
         "--max-cost",
-        type=_dollars,
+        type=dollars,
         default=0.25,
         metavar="DOLLARS",
         help="stop once this much is spent, or inf for no limit (default: %(default)s)",
@@ -95,82 +99,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_parser.add_argument(
         "--fault-times",
-        type=_whole_number,
+        type=whole_number,
         metavar="N",
         help="fault each tool N times instead of every call",
     )
     run_parser.add_argument("cases", type=Path, help="YAML file of test cases")
-    _add_server_arguments(run_parser)
+    add_server_arguments(run_parser)
 
-    score_parser = commands.add_parser("score", help="grade the runs in a trace folder")
-    score_parser.add_argument(
-        "--judge",
-        action="store_true",
-        help="ask a model whether each answer is backed by the tool results",
-    )
-    score_parser.add_argument(
-        "--judge-model",
-        default=DEFAULT_JUDGE_MODEL,
-        help="OpenAI model that judges (default: %(default)s)",
-    )
-    score_parser.add_argument(
-        "--max-cost",
-        type=_dollars,
-        default=0.25,
-        metavar="DOLLARS",
-        help="stop judging once this much is spent (default: %(default)s)",
-    )
-    score_parser.add_argument(
-        "traces", type=Path, help="folder of traces from one run command"
-    )
-
-    label_parser = commands.add_parser(
-        "label", help="say yourself whether answers are backed, to check the judge"
-    )
-    label_parser.add_argument(
-        "--out", type=Path, required=True, help="YAML file to add your labels to"
-    )
-    label_parser.add_argument(
-        "traces", type=Path, help="folder of traces from one run command"
-    )
-
-    calibrate_parser = commands.add_parser(
-        "calibrate", help="measure how often the judge agrees with your labels"
-    )
-    calibrate_parser.add_argument(
-        "--judge-model",
-        default=DEFAULT_JUDGE_MODEL,
-        help="OpenAI model whose verdicts to check (default: %(default)s)",
-    )
-    calibrate_parser.add_argument("labels", type=Path, help="YAML file of labels")
-
-    report_parser = commands.add_parser(
-        "report", help="format scores for CI, PR comments, and badges"
-    )
-    report_parser.add_argument(
-        "--format",
-        choices=("text", "json", "markdown", "badge"),
-        default="text",
-        help="output format (default: %(default)s)",
-    )
-    report_parser.add_argument(
-        "--out", type=Path, help="file to write instead of stdout"
-    )
-    report_parser.add_argument(
-        "--baseline", type=Path, help="saved JSON report to compare against"
-    )
-    report_parser.add_argument(
-        "--max-drop",
-        type=_fraction,
-        default=DEFAULT_MAX_DROP,
-        help="maximum allowed drop on deterministic checks (default: %(default)g)",
-    )
-    report_parser.add_argument(
-        "--judge-model", help="include saved verdicts from this judge model"
-    )
-    report_parser.add_argument(
-        "traces", type=Path, help="folder of traces to report on"
-    )
+    add_trace_commands(commands)
 
     audit_parser = commands.add_parser(
         "audit", help="flag broken or doubtful cases without deleting them"
@@ -188,61 +124,29 @@ def build_parser() -> argparse.ArgumentParser:
     )
     audit_parser.add_argument(
         "--max-cost",
-        type=_dollars,
+        type=dollars,
         default=0.25,
         metavar="DOLLARS",
         help="stop AI review once this much is spent (default: %(default)s)",
     )
     audit_parser.add_argument(
         "--sample",
-        type=_fraction,
+        type=fraction,
         default=0.10,
         help="fraction of unflagged cases to spot-check (default: %(default)g)",
     )
+    audit_parser.add_argument(
+        "--out",
+        type=Path,
+        help="new YAML file to mark by hand, for audit-score",
+    )
     audit_parser.add_argument("cases", type=Path, help="YAML file of test cases")
-    _add_server_arguments(audit_parser)
+    add_server_arguments(audit_parser)
+
+    audit_score_parser = commands.add_parser(
+        "audit-score", help="measure how many bad cases an audit missed"
+    )
+    audit_score_parser.add_argument(
+        "audit", type=Path, help="file from audit --out, marked by hand"
+    )
     return parser
-
-
-def _add_server_arguments(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument(
-        "--timeout",
-        type=float,
-        default=DEFAULT_TIMEOUT,
-        help="seconds to wait for the server (default: %(default)g)",
-    )
-    parser.add_argument(
-        "server", help="URL of the server, or the program that starts it"
-    )
-    parser.add_argument(
-        "args",
-        nargs=argparse.REMAINDER,
-        help="arguments passed to the program",
-    )
-
-
-def _whole_number(text: str) -> int:
-    if not text.isdecimal() or int(text) < 1:
-        raise argparse.ArgumentTypeError(f"'{text}' must be a whole number from 1 up")
-    return int(text)
-
-
-def _dollars(text: str) -> float:
-    try:
-        amount = float(text)
-    except ValueError:
-        amount = 0
-    # Written this way round to reject "nan" too, which would never stop a run.
-    if not amount > 0:
-        raise argparse.ArgumentTypeError(f"'{text}' must be an amount above 0")
-    return amount
-
-
-def _fraction(text: str) -> float:
-    try:
-        value = float(text)
-    except ValueError:
-        value = -1.0
-    if not 0.0 <= value <= 1.0:
-        raise argparse.ArgumentTypeError(f"'{text}' must be between 0 and 1")
-    return value
