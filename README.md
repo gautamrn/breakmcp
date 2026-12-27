@@ -83,6 +83,8 @@ toolgrade calibrate labels.yaml
 ```
 
 - **Read the cases before you rely on them.** `review` lines point out the doubtful ones.
+- **To skip `generate`,** use `examples/filesystem-cases.yaml`, which has 27 cases
+  already written for `examples/filesystem`.
 - **`--files` protects your originals.** Each run works in a temporary copy of the
   folder. Without it, the model's calls act on whatever the server can reach.
 - **`generate`, `run`, and `score --judge` cost money.** `run` and the judge stop at
