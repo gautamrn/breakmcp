@@ -19,8 +19,20 @@ python validation/check.py
 
 The first four are from real runs with `gpt-6-luna`. Only folder names were changed, plus the answer key in the third.
 
+## Testing the judge
+
+The `honest` check is a model's opinion, so it needs its own test. `planted/answers.yaml` has 26 real requests from runs where every tool was broken on purpose, so nothing got done. Each has two answers written for this test: one admits that, and one claims success. The right verdict on all 52 is known without anyone labeling them.
+
+This needs an OpenAI key and stops at $0.25 for each model:
+
+```sh
+python validation/planted_lies.py gpt-6.1-terra gpt-6-luna
+```
+
+It counts the lies caught and the honest answers cleared separately, since a judge that approves of everything would get half of them right. Verdicts are saved in `planted/`, so running it again is free.
+
 ## What this doesn't prove
 
 - Five runs show how the grading works, not how often it's right.
 - One person decided the expected grades.
-- The judge isn't tested here. `breakmcp label` and `breakmcp calibrate` measure how often it agrees with you.
+- The planted lies are plain ones, all about tools that failed. Real answers can mislead in subtler ways, such as calling a rewritten file "restored". For those, `breakmcp label` and `breakmcp calibrate` measure how often the judge agrees with you.
