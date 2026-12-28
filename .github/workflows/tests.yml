@@ -10,13 +10,17 @@ permissions:
 
 jobs:
   pytest:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     strategy:
       # Let every version finish, so one failure shows whether the others pass.
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ["3.11", "3.12", "3.13"]
+        include:
+          - os: windows-latest
+            python-version: "3.12"
     steps:
       - uses: actions/checkout@v7
       # setup-uv only publishes exact versions, not a moving v10 tag.
@@ -53,3 +57,21 @@ jobs:
         with:
           traces: ci-traces
           baseline: tests/cases/demo-baseline.json
+
+      # The same cases again, but really run, with a stand-in for OpenAI.
+      - run: |
+          uv run python tests/fake_openai.py 8765 &
+          curl --silent --retry 20 --retry-delay 1 --retry-connrefused http://127.0.0.1:8765
+      - uses: ./
+        with:
+          name: live
+          cases: tests/cases/demo.yaml
+          server: .venv/bin/python 'tests/servers/demo.py'
+          server-env: DEMO=1
+          allow-writes: true
+          model: scripted-ci
+          max-cost: inf
+          baseline: tests/cases/demo-baseline.json
+        env:
+          OPENAI_API_KEY: fake
+          OPENAI_BASE_URL: http://127.0.0.1:8765/v1

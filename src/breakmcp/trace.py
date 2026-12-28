@@ -2,6 +2,7 @@
 
 import json
 import textwrap
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from itertools import count
@@ -11,6 +12,7 @@ from typing import Any
 from breakmcp.cases import Case
 from breakmcp.faults import FaultPlan
 from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.servers import hide
 
 # Increase this when the format changes, so old traces can be recognized.
 TRACE_VERSION = 1
@@ -110,8 +112,9 @@ def save_trace(
     model: str,
     folder: Path,
     settings: dict[str, Any] | None = None,
+    secrets: Sequence[str] = (),
 ) -> Path:
-    """Write a run to a JSON file in `folder`, and return its path."""
+    """Write a run to a JSON file in `folder`, without `secrets`. Returns its path."""
     now = datetime.now().astimezone()
     trace = {
         "version": TRACE_VERSION,
@@ -126,7 +129,7 @@ def save_trace(
     }
     path = folder / f"{trace_name(number, repeat)}.json"
     try:
-        text = json.dumps(trace, indent=2, ensure_ascii=False)
+        text = json.dumps(hide(trace, secrets), indent=2, ensure_ascii=False)
         path.write_text(text, encoding="utf-8")
     except OSError as error:
         raise TraceError(f"could not save the trace to '{path}': {error}") from error

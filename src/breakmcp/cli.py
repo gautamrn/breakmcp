@@ -7,14 +7,12 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from mcp import StdioServerParameters
-
 from breakmcp.audit import run_audit
 from breakmcp.audit_score import score_audit
 from breakmcp.batch import BudgetError
 from breakmcp.calibrate import format_calibration, pair_labels
 from breakmcp.cases import CaseError, find_problems, load_cases
-from breakmcp.connect import ConnectError, Server, fetch_tools
+from breakmcp.connect import ConnectError, fetch_tools
 from breakmcp.faults import FaultError
 from breakmcp.gate import GateError
 from breakmcp.generate import GenerateError
@@ -30,6 +28,7 @@ from breakmcp.review import review_hints
 from breakmcp.run_command import run_cases
 from breakmcp.safety import SafetyError
 from breakmcp.sandbox import SandboxError
+from breakmcp.servers import Server, ServerError, build_server, is_url
 from breakmcp.trace import TraceError
 
 # Problems to report in one line instead of a traceback.
@@ -44,6 +43,7 @@ ERRORS = (
     SafetyError,
     SandboxError,
     ScoreError,
+    ServerError,
     TraceError,
 )
 
@@ -95,13 +95,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(format_calibration(pairs, unjudged, model))
             return 0
 
-        server: Server
-        if options.server.startswith(("http://", "https://")):
-            if options.args:
-                parser.error("put options such as --timeout before the URL")
-            server = options.server
-        else:
-            server = StdioServerParameters(command=options.server, args=options.args)
+        if is_url(options.server) and options.args:
+            parser.error("put options such as --timeout before the URL")
+        server = build_server(options.server, options.args, options.env, options.header)
 
         if options.command == "check":
             return check_cases(options.cases, server, options.timeout)

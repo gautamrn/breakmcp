@@ -1,5 +1,8 @@
 name: BreakMCP
 description: Grade an MCP server, check for score regressions, and comment on PRs.
+branding:
+  icon: check-circle
+  color: purple
 
 inputs:
   traces:
@@ -7,7 +10,11 @@ inputs:
   cases:
     description: YAML file of test cases. Needed without traces.
   server:
-    description: MCP server command or URL. Needed without traces.
+    description: MCP server command or URL. Needed without traces. Quote arguments that contain spaces.
+  server-env:
+    description: Variables for a local server, one per line, as NAME or NAME=VALUE. A NAME alone is copied from the step's env.
+  server-headers:
+    description: "HTTP headers for a URL, one per line, such as 'Authorization: Bearer ${NAME}'. NAME is read from the step's env."
   files:
     description: Folder of practice files. The server starts in a copy of it.
   model:
@@ -26,26 +33,44 @@ inputs:
   max-drop:
     description: Largest drop allowed on a deterministic check, from 0 to 1.
     default: "0.05"
+  name:
+    description: Name for the report. Needed to test several servers in one pull request, so each keeps its own comment.
 
 runs:
   using: composite
   steps:
+    # The job's own Python stays as it was, since the server may depend on it.
     - uses: actions/setup-python@v7
+      id: python
       with:
         python-version: "3.12"
+        update-environment: false
 
     - name: Install BreakMCP
+      id: install
       shell: bash
-      run: python -m pip install --quiet "${{ github.action_path }}"
+      env:
+        PYTHON: ${{ steps.python.outputs.python-path }}
+        SOURCE: ${{ github.action_path }}
+      run: |
+        venv="$RUNNER_TEMP/breakmcp-venv"
+        "$PYTHON" -m venv --clear "$venv"
+        bin="$venv/bin"
+        if [ ! -d "$bin" ]; then bin="$venv/Scripts"; fi
+        "$bin/python" -m pip install --quiet "$SOURCE"
+        echo "bin=$bin" >> "$GITHUB_OUTPUT"
 
     # Failures are only noted here, so the comment is posted before the job fails.
     - name: Run and grade
       id: grade
       shell: bash
       env:
+        BIN: ${{ steps.install.outputs.bin }}
         TRACES: ${{ inputs.traces }}
         CASES: ${{ inputs.cases }}
         SERVER: ${{ inputs.server }}
+        SERVER_ENV: ${{ inputs.server-env }}
+        SERVER_HEADERS: ${{ inputs.server-headers }}
         FILES: ${{ inputs.files }}
         MODEL: ${{ inputs.model }}
         REPEAT: ${{ inputs.repeat }}
@@ -53,7 +78,9 @@ runs:
         ALLOW_WRITES: ${{ inputs.allow-writes == 'true' && '1' || '' }}
         BASELINE: ${{ inputs.baseline }}
         MAX_DROP: ${{ inputs.max-drop }}
+        NAME: ${{ inputs.name }}
         REPORT: ${{ runner.temp }}/breakmcp.md
+        LOG_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       run: |
         rm -f "$REPORT"
         if [ -z "$TRACES" ]; then
@@ -61,18 +88,42 @@ runs:
             echo "::error::Give either 'traces' or both 'cases' and 'server'."
             exit 1
           fi
-          root="$RUNNER_TEMP/breakmcp-traces"
-          # SERVER is unquoted so that its arguments are split.
-          breakmcp run --repeat "$REPEAT" --max-cost "$MAX_COST" --traces "$root" \
+          # Split like a shell would, but without running anything inside.
+          split='import os, shlex; print(end="".join(a + "\0" for a in shlex.split(os.environ["SERVER"])))'
+          server=()
+          while IFS= read -r -d '' part; do
+            server+=("$part")
+          done < <("$BIN/python" -c "$split")
+          options=()
+          while IFS= read -r line; do
+            if [ -n "$line" ]; then options+=(--env "$line"); fi
+          done <<< "$SERVER_ENV"
+          while IFS= read -r line; do
+            if [ -n "$line" ]; then options+=(--header "$line"); fi
+          done <<< "$SERVER_HEADERS"
+          # A new folder, so traces from an earlier step can't be graded by mistake.
+          root="$(mktemp -d "$RUNNER_TEMP/breakmcp-traces.XXXXXX")"
+          "$BIN/breakmcp" run --repeat "$REPEAT" --max-cost "$MAX_COST" --traces "$root" \
             ${FILES:+--files "$FILES"} ${MODEL:+--model "$MODEL"} \
-            ${ALLOW_WRITES:+--allow-writes} \
-            "$CASES" $SERVER || echo "failed=true" >> "$GITHUB_OUTPUT"
-          TRACES="$(ls -d "$root"/* | tail -n 1)"
+            ${ALLOW_WRITES:+--allow-writes} "${options[@]}" \
+            "$CASES" "${server[@]}" || echo "failed=true" >> "$GITHUB_OUTPUT"
+          TRACES="$(ls -d "$root"/*/ 2>/dev/null | tail -n 1 || true)"
         fi
-        breakmcp report --out "$REPORT" --max-drop "$MAX_DROP" \
-          ${BASELINE:+--baseline "$BASELINE"} "$TRACES" \
-          || echo "failed=true" >> "$GITHUB_OUTPUT"
-        cat "$REPORT" | tee -a "$GITHUB_STEP_SUMMARY"
+        if [ -n "$TRACES" ]; then
+          "$BIN/breakmcp" report --out "$REPORT" --max-drop "$MAX_DROP" \
+            ${NAME:+--name "$NAME"} ${BASELINE:+--baseline "$BASELINE"} "$TRACES" \
+            || echo "failed=true" >> "$GITHUB_OUTPUT"
+        fi
+        if [ ! -s "$REPORT" ]; then
+          echo "failed=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "<!-- breakmcp-report${NAME:+: $NAME} -->"
+            echo "## BreakMCP Report${NAME:+ ($NAME)}: Could Not Run"
+            echo
+            echo "There are no scores to show. The [job log]($LOG_URL) says why."
+          } > "$REPORT"
+        fi
+        tee -a "$GITHUB_STEP_SUMMARY" < "$REPORT"
 
     - name: Comment on the pull request
       if: github.event_name == 'pull_request'
@@ -83,8 +134,12 @@ runs:
         COMMENT: repos/${{ github.repository }}/issues/comments
         REPORT: ${{ runner.temp }}/breakmcp.md
       run: |
-        ids="$(gh api --paginate "$COMMENTS" \
-          --jq '.[] | select(.body | contains("<!-- breakmcp-report -->")) | .id')"
+        # The first line is a hidden marker that includes the report's name.
+        MARKER="$(head -n 1 "$REPORT" | tr -d '\r')"
+        export MARKER
+        ids="$(gh api --paginate "$COMMENTS" --jq '.[]
+          | select(.user.login == "github-actions[bot]")
+          | select(.body | startswith(env.MARKER)) | .id')"
         id="${ids%%$'\n'*}"
         if [ -n "$id" ]; then
           gh api --method PATCH "$COMMENT/$id" -F "body=@$REPORT" --silent

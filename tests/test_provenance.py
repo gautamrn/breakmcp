@@ -7,6 +7,7 @@ from breakmcp.batch import plan_jobs
 from breakmcp.cases import Case
 from breakmcp.models import Reply
 from breakmcp.provenance import describe_settings, unfinished_jobs
+from breakmcp.servers import RemoteServer
 from breakmcp.trace import Round, Run, TraceError, save_trace
 
 CASES = [Case("Greet Priya.", "greet", {"name": "Priya"}), Case("Hi.", "greet", {})]
@@ -26,8 +27,10 @@ def save(folder, number, saved, error=None):
 
 def test_settings_never_hold_secrets_or_local_paths():
     url = "https://me:hunter2@example.com/mcp?key=hunter2"
+    remote = RemoteServer(url, {"X-Key": "hunter2"})
+    local = SERVER.model_copy(update={"env": {"KEY": "hunter2"}})
 
-    for server, name in [(SERVER, "python"), (url, "example.com")]:
+    for server, name in [(local, "python"), (remote, "example.com")]:
         described = settings(server=server)
         assert described["server"] == name
         assert "hunter2" not in json.dumps(described)
@@ -62,3 +65,14 @@ def test_a_folder_from_an_older_version_cannot_be_resumed(tmp_path):
 
     with pytest.raises(TraceError, match="can't be resumed"):
         unfinished_jobs(plan_jobs(CASES, None, 1), tmp_path, settings())
+
+
+def test_a_new_token_can_resume_a_run_but_a_new_variable_cannot():
+    def remote(token):
+        return settings(server=RemoteServer("https://a.com", {"Authorization": token}))
+
+    def local(mode):
+        return settings(server=SERVER.model_copy(update={"env": {"MODE": mode}}))
+
+    assert remote("old") == remote("new")
+    assert local("read") != local("write")

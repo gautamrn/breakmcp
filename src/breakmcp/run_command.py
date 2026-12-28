@@ -3,7 +3,6 @@
 import argparse
 import asyncio
 from collections.abc import Sequence
-from contextlib import nullcontext
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -11,12 +10,13 @@ from mcp import Tool
 
 from breakmcp.batch import Budget, Job, plan_jobs, run_batch
 from breakmcp.cases import load_cases
-from breakmcp.connect import Server, fetch_tools
+from breakmcp.connect import fetch_tools
 from breakmcp.faults import FaultError, FaultPlan
 from breakmcp.models import Model, openai_model
 from breakmcp.provenance import describe_settings, unfinished_jobs
 from breakmcp.run import run_request
 from breakmcp.safety import guard_writes
+from breakmcp.servers import Server, hide_in_file, secrets_of
 from breakmcp.trace import Run, new_trace_folder, save_trace
 
 
@@ -44,33 +44,46 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         tools = asyncio.run(fetch_tools(server, options.timeout))
         guard_writes(tools, None, options.files, options.allow_writes)
     traces = options.resume or new_trace_folder(options.traces)
+    secrets = secrets_of(server)
 
     def start_model(tools: Sequence[Tool], instructions: str | None) -> Model:
         return budget.guard(openai_model(options.model, tools, instructions))
 
     def save(job: Job, run: Run) -> Path:
         return save_trace(
-            run, job.case, job.number, job.repeat, options.model, traces, settings
+            run,
+            job.case,
+            job.number,
+            job.repeat,
+            options.model,
+            traces,
+            settings,
+            secrets,
         )
 
     # With many runs, the server's messages would bury the results.
     path = traces / "server.log"
-    with path.open("a", encoding="utf-8") if len(jobs) > 1 else nullcontext() as log:
+    log = path.open("a", encoding="utf-8") if len(jobs) > 1 else None
 
-        def attempt(job: Job, run: Run) -> None:
-            # Only the request is passed on, so the model can't see the answer key.
-            request = job.case.intent
-            asyncio.run(
-                run_request(
-                    request,
-                    server,
-                    options.files,
-                    start_model,
-                    options.timeout,
-                    run,
-                    log,
-                    fault,
-                )
+    def attempt(job: Job, run: Run) -> None:
+        # Only the request is passed on, so the model can't see the answer key.
+        request = job.case.intent
+        asyncio.run(
+            run_request(
+                request,
+                server,
+                options.files,
+                start_model,
+                options.timeout,
+                run,
+                log,
+                fault,
             )
+        )
 
+    try:
         return 1 if run_batch(jobs, attempt, save) else 0
+    finally:
+        if log:
+            log.close()
+            hide_in_file(path, secrets)

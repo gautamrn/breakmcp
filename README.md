@@ -1,8 +1,8 @@
 # BreakMCP
 
 [![Tests](https://github.com/gautamrn/breakmcp/actions/workflows/tests.yml/badge.svg)](https://github.com/gautamrn/breakmcp/actions/workflows/tests.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](https://github.com/gautamrn/breakmcp/blob/main/pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-555555)](https://github.com/gautamrn/breakmcp/blob/main/LICENSE)
 
 Find out whether AI agents can actually use your MCP server.
 
@@ -50,6 +50,13 @@ Commands that need a server end with its URL, or with the command that starts it
 breakmcp list https://learn.microsoft.com/api/mcp
 breakmcp run --files examples/filesystem examples/filesystem-cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 breakmcp score traces/<run-folder>
+```
+
+If the server needs a key, add it to `.env` and name it. Put these options before the server:
+
+```sh
+breakmcp list --env GITHUB_TOKEN npx -y some-local-server
+breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.com/mcp
 ```
 
 | Command | What it does |
@@ -108,7 +115,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.7.0
+- uses: gautamrn/breakmcp@main
   with:
     cases: cases.yaml
     server: python server.py
@@ -117,18 +124,19 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-It keeps one comment on the pull request up to date with the scores, and fails the job if a check drops by more than `max-drop` (5% by default) or a run fails. [`action.yml`](action.yml) lists every input.
+It keeps one comment on the pull request up to date with the scores, and fails the job if a check drops by more than `max-drop` (5% by default) or a run fails. Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](https://github.com/gautamrn/breakmcp/blob/main/action.yml) lists every input.
 
 ## Good to know
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
 - `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
+- Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
 - `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 - Code can't recognize a refusal. For `no_tool` cases it only checks that nothing was changed, using the server's read-only marks. Without those marks, they get no `tool` grade.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - One changed result can fail the GitHub Action if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
-- Only OpenAI models are supported, and servers that need a login are not.
+- Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
 
 Next: a leaderboard of 20 public MCP servers.
 
@@ -145,4 +153,4 @@ Tests need no API key. Run `uv lock` after changing dependencies or the version.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/gautamrn/breakmcp/blob/main/LICENSE)

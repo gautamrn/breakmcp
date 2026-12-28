@@ -12,11 +12,11 @@ from mcp import StdioServerParameters
 from breakmcp import __version__
 from breakmcp.batch import Job
 from breakmcp.cases import Case
-from breakmcp.connect import Server, display_name
 from breakmcp.faults import FaultPlan
 from breakmcp.grades import load_traces
 from breakmcp.run import MAX_ROUNDS
 from breakmcp.sandbox import SandboxError
+from breakmcp.servers import Server, display_name
 from breakmcp.trace import TraceError
 
 
@@ -29,11 +29,18 @@ def describe_settings(
     fault: FaultPlan | None,
 ) -> dict[str, Any]:
     """Everything that could change a result, apart from the server's own code."""
-    command: Any = server
     name = display_name(server)
+    command: Any
     if isinstance(server, StdioServerParameters):
         command = [server.command, *server.args]
+        if server.env:
+            command.append(server.env)
         name = Path(server.command).name
+    else:
+        command = server.url
+        # Only the names, since login tokens may expire before a run is resumed.
+        if server.headers:
+            command = [server.url, *sorted(server.headers)]
     return {
         "breakmcp": __version__,
         "model": model,

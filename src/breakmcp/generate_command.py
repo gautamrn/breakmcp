@@ -7,12 +7,13 @@ from dotenv import load_dotenv
 
 from breakmcp.batch import Budget, BudgetError
 from breakmcp.cases import Case, CaseError, append_case, load_cases
-from breakmcp.connect import Server, fetch_tools
+from breakmcp.connect import fetch_tools
 from breakmcp.generate import GenerateError, generate_cases, openai_case_writer
 from breakmcp.introspect import is_deprecated
 from breakmcp.plans import plan_cases, remaining_plans
 from breakmcp.review import review_hints
 from breakmcp.sandbox import describe_files
+from breakmcp.servers import Server
 from breakmcp.trace import format_cost
 
 

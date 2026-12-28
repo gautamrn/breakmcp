@@ -24,14 +24,18 @@ from breakmcp.report import (
 COMMENT_MARKER = "<!-- breakmcp-report -->"
 
 
-def format_markdown(report: Report, gate: GateResult | None = None) -> str:
+def format_markdown(
+    report: Report, gate: GateResult | None = None, name: str | None = None
+) -> str:
     """Render a PR-ready Markdown report with optional baseline deltas."""
-    if gate is None:
-        heading = "## BreakMCP Report"
-    elif gate.passed:
-        heading = "## BreakMCP Report: Passed"
-    else:
-        heading = "## BreakMCP Report: Regression Detected"
+    marker = f"<!-- breakmcp-report: {name} -->" if name else COMMENT_MARKER
+    heading = f"## BreakMCP Report ({name})" if name else "## BreakMCP Report"
+    if gate and not gate.passed:
+        heading += ": Regression Detected"
+    elif report.skipped:
+        heading += ": Incomplete"
+    elif gate:
+        heading += ": Passed"
 
     meta = [f"**Runs:** {report.runs}"]
     if report.server:
@@ -45,16 +49,16 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     if gate:
         columns += ["Baseline", "Delta", "Status"]
     rows = [columns, ["---"] * len(columns)]
-    for name in gate.deltas if gate else report.dimensions:
-        summary = report.dimensions.get(name, DimensionSummary(0, 0))
+    for check in gate.deltas if gate else report.dimensions:
+        summary = report.dimensions.get(check, DimensionSummary(0, 0))
         passed = f"{summary.passed}/{summary.graded}" if summary.graded else "-"
-        row = [name, passed, _pct(summary.rate), _range(summary.interval)]
+        row = [check, passed, _pct(summary.rate), _range(summary.interval)]
         if gate:
-            item = gate.deltas[name]
+            item = gate.deltas[check]
             row += [_pct(item.baseline), _signed_pct(item.delta), _status(item)]
         rows.append(row)
 
-    lines = [COMMENT_MARKER, heading, "", " | ".join(meta), ""]
+    lines = [marker, heading, "", " | ".join(meta), ""]
     lines += [f"| {' | '.join(row)} |" for row in rows]
     if gate and gate.failures:
         lines += ["", "### Regressions"]
@@ -96,7 +100,7 @@ def run_report(options: argparse.Namespace) -> int:
     elif options.format == "badge":
         output = format_badge(report)
     else:
-        output = format_markdown(report, gate)
+        output = format_markdown(report, gate, options.name)
 
     if options.out:
         try:

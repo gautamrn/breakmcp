@@ -188,3 +188,24 @@ def test_report_cli_writes_baseline_badge_and_fails_gate_on_regression(
     assert exit_code == 1
     assert "regression: tool dropped 100%" in capsys.readouterr().err
     assert "Regression Detected" in comment.read_text("utf-8")
+
+
+def test_a_report_with_crashed_runs_never_says_passed():
+    report = make_report({"tool": (10, 10)}, skipped=1)
+
+    md = format_markdown(report, check_regression(report, report))
+
+    assert "## BreakMCP Report: Incomplete" in md
+    assert "Passed\n" not in md
+
+
+def test_named_reports_have_their_own_comment(tmp_path, capsys):
+    save_run(tmp_path, 1, [("move_file", {"source": "a.txt"})])
+
+    assert main(["report", "--name", "my server", str(tmp_path)]) == 0
+    marker, heading, *_ = capsys.readouterr().out.splitlines()
+    assert marker == "<!-- breakmcp-report: my server -->"
+    assert heading == "## BreakMCP Report (my server)"
+
+    with pytest.raises(SystemExit):
+        main(["report", "--name", "x --> y", str(tmp_path)])

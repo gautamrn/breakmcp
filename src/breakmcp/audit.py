@@ -18,11 +18,12 @@ from pydantic import ValidationError
 
 from breakmcp.batch import Budget
 from breakmcp.cases import Case, CaseError, load_cases, to_item
-from breakmcp.connect import Server, connect, fetch_tools
+from breakmcp.connect import connect, fetch_tools
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
 from breakmcp.safety import guard_writes
 from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
+from breakmcp.servers import Server
 from breakmcp.trace import format_cost
 
 HEADER = """\

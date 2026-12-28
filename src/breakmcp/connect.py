@@ -1,28 +1,46 @@
 """Connect to MCP servers."""
 
 import asyncio
+import re
 import sys
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any, TextIO
-from urllib.parse import urlsplit
 
 import httpx2
 from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.client import ClientMiddleware
 from mcp.client.stdio import stdio_client
+from mcp.client.streamable_http import streamable_http_client
 from pydantic import ValidationError
+
+from breakmcp.servers import RemoteServer, Server, display_name
 
 DEFAULT_TIMEOUT = 30.0
 
-# A command to start (stdio) or the URL of a running server (streamable HTTP).
-Server = StdioServerParameters | str
+# A key or some patience would fix these, so they say nothing about the agent.
+REFUSALS = {
+    401: "it needs a key or login; pass a key with --header",
+    403: "the key or login was refused",
+    429: "too many requests; try again later",
+    502: "the server is down",
+    503: "the server is down",
+    504: "the server is down",
+}
 
 CONNECTION_ERRORS = (MCPError, httpx2.TransportError, httpx2.InvalidURL)
 
 
 class ConnectError(Exception):
     """The server could not be reached or did not respond as an MCP server."""
+
+
+class UnavailableError(ConnectError):
+    """The server turned a request away, whatever the tool was."""
+
+
+class _Refused(httpx2.TransportError):
+    """Raised inside the SDK, which would hide the HTTP status otherwise."""
 
 
 async def fetch_tools(server: Server, timeout: float = DEFAULT_TIMEOUT) -> list[Tool]:
@@ -49,10 +67,12 @@ async def connect(
     that break the MCP rules are left out, and described in `invalid`.
     """
     name = display_name(server)
-    target = server
+    target: Any = server
     drop_invalid = _tool_filter([] if invalid is None else invalid)
     if log and isinstance(server, StdioServerParameters):
         target = stdio_client(server, errlog=log)
+    elif isinstance(server, RemoteServer):
+        target = _open_remote(server)
     caller_error: Exception | None = None
     try:
         async with (
@@ -79,17 +99,40 @@ async def connect(
     except TimeoutError as error:
         raise ConnectError(f"'{name}' did not respond within {timeout:g}s") from error
     except OSError as error:
-        raise ConnectError(f"could not start '{name}': {error.strerror}") from error
+        hint = "; if it's a URL, start it with https://" if _is_bare_url(name) else ""
+        raise ConnectError(
+            f"could not start '{name}': {error.strerror}{hint}"
+        ) from error
     except CONNECTION_ERRORS as error:
-        raise ConnectError(f"MCP connection to '{name}' failed: {error}") from error
+        raise _connect_error(name, error) from error
     except ExceptionGroup as group:
         _, unexpected = group.split(CONNECTION_ERRORS)
         if unexpected is not None:
             raise
-        reason = _first_error(group)
-        raise ConnectError(f"MCP connection to '{name}' failed: {reason}") from group
+        raise _connect_error(name, _first_error(group)) from group
     if caller_error is not None:
         raise caller_error
+
+
+@asynccontextmanager
+async def _open_remote(server: RemoteServer) -> AsyncIterator[Any]:
+    # A slow tool may take minutes to reply. Other limits stop the calls sooner.
+    async with (
+        httpx2.AsyncClient(
+            headers=dict(server.headers),
+            timeout=httpx2.Timeout(30, read=300),
+            event_hooks={"response": [_stop_if_refused]},
+        ) as http,
+        streamable_http_client(server.url, http_client=http) as streams,
+    ):
+        yield streams
+
+
+async def _stop_if_refused(response: httpx2.Response) -> None:
+    meaning = REFUSALS.get(response.status_code)
+    # Servers may refuse the SDK's optional GET request and still work.
+    if meaning and response.request.method == "POST":
+        raise _Refused(f"HTTP {response.status_code}, {meaning}")
 
 
 async def _list_all_tools(client: Client) -> list[Tool]:
@@ -135,11 +178,14 @@ def _tool_problem(tool: Any) -> str | None:
     return None
 
 
-def display_name(server: Server) -> str:
-    """Name a server in messages without leaking credentials from its URL."""
-    if isinstance(server, StdioServerParameters):
-        return server.command
-    return urlsplit(server).netloc.rpartition("@")[2]
+def _connect_error(name: str, error: Exception) -> ConnectError:
+    kind = UnavailableError if isinstance(error, _Refused) else ConnectError
+    return kind(f"MCP connection to '{name}' failed: {error}")
+
+
+def _is_bare_url(name: str) -> bool:
+    """Whether a command looks like example.com/mcp or localhost:8000/mcp."""
+    return bool(re.match(r"(localhost|[\w-]+(\.[\w-]+)+)(:\d+)?/", name))
 
 
 def _first_error(error: Exception) -> Exception:

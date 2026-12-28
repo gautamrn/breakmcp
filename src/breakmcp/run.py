@@ -12,10 +12,11 @@ from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.shared.exceptions import ConnectionClosedError
 from pydantic import ValidationError
 
-from breakmcp.connect import ConnectError, Server, connect
+from breakmcp.connect import ConnectError, connect
 from breakmcp.faults import FaultPlan, FaultProxy
 from breakmcp.models import Model, ModelError, ToolCall, ToolResult
 from breakmcp.sandbox import SandboxError, fresh_copy
+from breakmcp.servers import Server
 from breakmcp.trace import Round, Run, Step
 
 # Each round is a paid request, so a confused model can't be left to go on forever.

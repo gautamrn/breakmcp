@@ -1,6 +1,7 @@
 """Arguments that several commands share, and checks for their values."""
 
 import argparse
+import re
 
 from breakmcp.connect import DEFAULT_TIMEOUT
 
@@ -11,6 +12,22 @@ def add_server_arguments(parser: argparse.ArgumentParser) -> None:
         type=float,
         default=DEFAULT_TIMEOUT,
         help="seconds to wait for the server (default: %(default)g)",
+    )
+    parser.add_argument(
+        "--env",
+        action="append",
+        default=[],
+        metavar="NAME[=VALUE]",
+        help="variable for a local server; NAME alone is read from your "
+        "environment or .env (can be repeated)",
+    )
+    parser.add_argument(
+        "--header",
+        action="append",
+        default=[],
+        metavar="'NAME: VALUE'",
+        help="HTTP header for a URL, where ${NAME} is read from your environment "
+        "or .env (can be repeated)",
     )
     parser.add_argument(
         "server", help="URL of the server, or the program that starts it"
@@ -28,6 +45,15 @@ def add_write_option(parser: argparse.ArgumentParser) -> None:
         action="store_true",
         help="call tools that could change real data, without a copy from --files",
     )
+
+
+def report_name(text: str) -> str:
+    # It goes inside an HTML comment, which some symbols would end early.
+    if not re.fullmatch(r"\w+([ .-]\w+)*", text):
+        raise argparse.ArgumentTypeError(
+            f"'{text}' may only have letters, numbers, and single spaces, dots, or dashes"
+        )
+    return text
 
 
 def whole_number(text: str) -> int:

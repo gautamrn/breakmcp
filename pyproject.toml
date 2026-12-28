@@ -11,6 +11,17 @@ requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Gautam Nigam" }]
+keywords = ["mcp", "model-context-protocol", "ai-agents", "evals", "testing"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Testing",
+]
 dependencies = [
     "httpx2>=2.18,<3",
     "jsonschema>=4,<5",
@@ -25,11 +36,19 @@ dependencies = [
 # Ruff adds rules in minor versions, so a new one could fail CI on its own.
 dev = ["pytest>=8,<10", "ruff>=0.17,<0.18"]
 
+[project.urls]
+Repository = "https://github.com/gautamrn/breakmcp"
+Issues = "https://github.com/gautamrn/breakmcp/issues"
+
 [project.scripts]
 breakmcp = "breakmcp.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/breakmcp"]
+
+# Only what's listed is uploaded, so private files such as traces can't slip in.
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/examples"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

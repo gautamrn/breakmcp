@@ -5,7 +5,7 @@ from typing import Any
 
 from breakmcp.gate import DEFAULT_MAX_DROP
 from breakmcp.judge import DEFAULT_JUDGE_MODEL
-from breakmcp.option_types import dollars, fraction
+from breakmcp.option_types import dollars, fraction, report_name
 
 
 def add_trace_commands(commands: Any) -> None:
@@ -71,6 +71,11 @@ def add_trace_commands(commands: Any) -> None:
         type=fraction,
         default=DEFAULT_MAX_DROP,
         help="maximum allowed drop on deterministic checks (default: %(default)g)",
+    )
+    report_parser.add_argument(
+        "--name",
+        type=report_name,
+        help="name to show, so that several reports can share a pull request",
     )
     report_parser.add_argument(
         "--judge-model", help="include saved verdicts from this judge model"

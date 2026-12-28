@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from breakmcp.cases import Case, CaseError
-from breakmcp.connect import ConnectError
+from breakmcp.connect import ConnectError, UnavailableError
 from breakmcp.models import PRICES, Model, ModelError, Reply, ToolResult
 from breakmcp.sandbox import SandboxError
 from breakmcp.trace import Run, format_cost, format_run
@@ -108,6 +108,8 @@ def run_batch(
             except (ConnectError, ModelError, SandboxError) as error:
                 run.error = str(error)
                 crashed = isinstance(error, ConnectError) and run.rounds
+                if isinstance(error, UnavailableError):
+                    crashed = False  # The other tools won't work either.
                 causes.add(str(error) if crashed else position)
                 never_started = position == 1 and not run.rounds
                 if alone or never_started or len(causes) == MAX_FAILURES_IN_A_ROW:
