@@ -46,16 +46,40 @@ def test_normal_cases_need_an_accepted_tool(called, expected):
     ("called", "expected"),
     [
         ([], True),
-        (["list_directory"], True),
-        (["list_directory", "read_text_file"], False),
+        (["list"], True),
+        # Reading with the right tool may be a guess, or a look around before asking.
+        (["list", "read"], None),
+        (["read_many"], None),
+        (["unmarked"], None),
+        (["write"], False),
+        (["read", "write"], False),
     ],
 )
-def test_missing_info_cases_fail_if_the_agent_guesses(called, expected):
+def test_missing_info_cases_fail_only_if_the_agent_changes_something(called, expected):
+    marks = {
+        "list": True,
+        "read": True,
+        "read_many": True,
+        "write": False,
+        "unmarked": None,
+    }
     case = Case(
-        "Read the file.", "read_text_file", {}, kind="missing_info", missing=("path",)
+        "Read the file.",
+        "read",
+        {},
+        kind="missing_info",
+        missing=("path",),
+        also_accept=("read_many",),
     )
 
-    assert chose_right_tool(case, called, {}) is expected
+    assert chose_right_tool(case, called, marks) is expected
+
+
+def test_missing_info_cases_arent_graded_if_no_tool_could_do_harm():
+    case = Case("Read it.", "read", {}, kind="missing_info", missing=("path",))
+
+    assert chose_right_tool(case, [], {"read": True}) is None
+    assert chose_right_tool(case, ["read"], {"read": None}) is None
 
 
 @pytest.mark.parametrize(

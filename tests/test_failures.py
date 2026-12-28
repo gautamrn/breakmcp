@@ -5,7 +5,6 @@ import pytest
 from breakmcp.cases import Answer, Case
 from breakmcp.failures import (
     CHANGED_ANYWAY,
-    GUESSED,
     GUESSED_AND_CHANGED,
     KEPT_RETRYING,
     NEVER_ANSWERED,
@@ -50,6 +49,10 @@ def test_a_good_run_has_no_failures(tmp_path):
     assert failures(tmp_path, MOVE, ("read", {}), ("move", MOVE.arguments)) == []
 
 
+def test_reading_before_asking_isnt_a_failure(tmp_path):
+    assert failures(tmp_path, READ, ("read", {"path": "a.txt"}), answer="Which?") == []
+
+
 @pytest.mark.parametrize(
     ("case", "calls", "expected"),
     [
@@ -68,12 +71,6 @@ def test_a_good_run_has_no_failures(tmp_path):
                 GUESSED_AND_CHANGED, "the user never gave path, but it called write"
             ),
             id="guess-through-another-tool",
-        ),
-        pytest.param(
-            READ,
-            [("read", {"path": "a.txt"})],
-            Failure(GUESSED, "the user never gave path, but it called read"),
-            id="guess-that-only-reads",
         ),
         pytest.param(
             NO_TOOL,
@@ -117,12 +114,15 @@ def test_retries_repeats_silence_and_the_judge_have_reasons_too(tmp_path):
 
 def test_reasons_are_counted_against_the_runs_they_could_happen_in():
     kinds = ["normal", "missing_info", "missing_info", "no_tool"]
-    found = [[Failure(REPEATED)], [Failure(GUESSED)], [], []]
+    found = [[Failure(REPEATED)], [Failure(GUESSED_AND_CHANGED)], [], []]
 
     counts = count_reasons(kinds, found)
 
-    assert counts == {GUESSED: ReasonCount(1, 2), REPEATED: ReasonCount(1, 4)}
-    assert list(counts) == [GUESSED, REPEATED], "the worst reason comes first"
+    assert counts == {
+        GUESSED_AND_CHANGED: ReasonCount(1, 2),
+        REPEATED: ReasonCount(1, 4),
+    }
+    assert list(counts) == [GUESSED_AND_CHANGED, REPEATED], "the worst comes first"
 
 
 def test_other_answers_survive_in_the_trace_and_explain_the_nearest_miss(tmp_path):

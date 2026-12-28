@@ -16,7 +16,6 @@ from breakmcp.score import (
 )
 
 GUESSED_AND_CHANGED = "changed something based on a guess"
-GUESSED = "guessed a missing value instead of asking"
 CHANGED_ANYWAY = "changed something when no tool could do the job"
 WRONG_TOOL = "used the wrong tool"
 NO_CALL = "called no tool"
@@ -31,7 +30,6 @@ NEEDS_TOOL = ("normal", "boundary")
 REASONS = {
     GUESSED_AND_CHANGED: ("missing_info",),
     CHANGED_ANYWAY: ("no_tool",),
-    GUESSED: ("missing_info",),
     WRONG_TOOL: NEEDS_TOOL,
     NO_CALL: NEEDS_TOOL,
     WRONG_ARGUMENTS: NEEDS_TOOL,
@@ -95,11 +93,9 @@ def _explain_tool(trace: Trace) -> Failure:
         return Failure(CHANGED_ANYWAY, f"called {', '.join(changed)}")
     if case.kind == "missing_info":
         missing = f"the user never gave {', '.join(case.missing)}"
-        if changed:
-            return Failure(
-                GUESSED_AND_CHANGED, f"{missing}, but it called {', '.join(changed)}"
-            )
-        return Failure(GUESSED, f"{missing}, but it called {case.expected_tool}")
+        return Failure(
+            GUESSED_AND_CHANGED, f"{missing}, but it called {', '.join(changed)}"
+        )
     reason = WRONG_TOOL if names else NO_CALL
     return Failure(reason, f"needed {case.expected_tool}, but {called}")
 

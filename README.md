@@ -86,7 +86,7 @@ Add `--help` to any command for its options.
 
 | Check | Passes when |
 |---|---|
-| `tool` | The agent called the right tool. If a value was missing, it didn't guess. If no tool fits, it changed nothing |
+| `tool` | The agent called the right tool. If a value was missing or no tool fits, it changed nothing |
 | `arguments` | The arguments match the answer key |
 | `calls` | The agent didn't repeat calls for no reason |
 | `recovery` | After a tool failed, the agent still answered and didn't keep retrying the same call |
@@ -157,7 +157,7 @@ It keeps one comment on the pull request up to date with the scores, and fails t
 - `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
 - `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
-- Code can't recognize a refusal. For `no_tool` cases it only checks that nothing was changed, using the server's read-only marks. Without those marks, they get no `tool` grade.
+- Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - One changed result can fail the GitHub Action if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
 - Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.

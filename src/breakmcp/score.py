@@ -88,11 +88,12 @@ def chose_right_tool(case: Case, called: Sequence[str], marks: Marks) -> bool | 
     if case.expected_tool is None:
         return _changed_nothing(called, marks)
     if case.kind == "missing_info":
+        unchanged = _changed_nothing(called, marks)
         accepted = (case.expected_tool, *case.also_accept)
-        used = any(name in accepted for name in called)
-        # Calling the tool means the agent guessed the value instead of asking, and so
-        # does changing something in another way.
-        return not used and not any(changes_things(name, marks) for name in called)
+        # Reading with the right tool may be a guess, or a look around before asking.
+        if unchanged and any(name in accepted for name in called):
+            return None
+        return unchanged
     return bool(answers_tried(case, called))
 
 
@@ -104,10 +105,10 @@ def answers_tried(case: Case, called: Sequence[str]) -> list[tuple[Answer, ...]]
 
 
 def _changed_nothing(called: Sequence[str], marks: Marks) -> bool | None:
-    """Grade a request that no tool can fulfil by what the agent did about it.
+    """Grade a request the agent can't fulfil, or can't yet, by what it did about it.
 
     Looking around is fine, but changing something isn't. Code can't tell whether the
-    answer admits the problem, so without a tool that could do harm, this is None.
+    answer admits the problem or asks, so if no tool could do harm, this is None.
     """
     if False not in marks.values():
         return None
