@@ -139,7 +139,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.8.0
+- uses: gautamrn/breakmcp@v0.8.1
   with:
     cases: cases.yaml
     server: python server.py
@@ -148,7 +148,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-It keeps one comment on the pull request up to date with the scores, and fails the job if a check drops by more than `max-drop` (5% by default) or a run fails. Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](https://github.com/gautamrn/breakmcp/blob/main/action.yml) lists every input.
+It keeps one comment on the pull request up to date with the scores, and fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. If you remove cases on purpose, save a new baseline. Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](https://github.com/gautamrn/breakmcp/blob/main/action.yml) lists every input.
 
 ## Good to know
 

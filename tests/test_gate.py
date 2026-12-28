@@ -109,6 +109,18 @@ def test_the_gate_fails_if_every_run_crashed():
     assert gate.failures == ("no run finished, so nothing could be graded",)
 
 
+def test_the_gate_fails_if_fewer_runs_finished_than_in_the_baseline():
+    baseline = replace(make_report({"tool": (20, 20)}), runs=20)
+    # Still 100%, but of almost nothing.
+    mostly_crashed = replace(make_report({"tool": (1, 1)}, skipped=19), runs=1)
+    more_cases = replace(make_report({"tool": (25, 25)}), runs=25)
+
+    [failure] = check_regression(mostly_crashed, baseline).failures
+
+    assert "fewer runs finished than in the baseline (1, not 20)" in failure
+    assert check_regression(more_cases, baseline).passed is True
+
+
 def test_baseline_roundtrip_and_invalid_files(tmp_path):
     report = make_report({"tool": (9, 10), "calls": (10, 10)})
     report = replace(report, reasons={WRONG_TOOL: ReasonCount(1, 10)})

@@ -76,7 +76,7 @@ def load_baseline(path: Path) -> Report:
 def check_regression(
     current: Report, baseline: Report, max_drop: float = DEFAULT_MAX_DROP
 ) -> GateResult:
-    """Fail if any deterministic dimension dropped by more than `max_drop`.
+    """Fail if a deterministic dimension dropped by more than `max_drop`, or runs did.
 
     Non-deterministic dimensions (like the LLM judge `grounded`) are reported as
     advisory so flaky graders don't block merges. Raises GateError if the baseline
@@ -94,6 +94,12 @@ def check_regression(
     # With nothing graded, nothing can drop, so a dead server would pass.
     if current.runs == 0:
         failures.append("no run finished, so nothing could be graded")
+    # Nor can a rate show that most of the runs behind it are gone.
+    elif current.runs < baseline.runs:
+        failures.append(
+            f"fewer runs finished than in the baseline ({current.runs}, not "
+            f"{baseline.runs}); run the rest, or save a new baseline if that's on purpose"
+        )
     # A dict keeps the order and drops repeated names.
     for name in {**current.dimensions, **baseline.dimensions}:
         cur_rate = current.dimensions[name].rate if name in current.dimensions else None
