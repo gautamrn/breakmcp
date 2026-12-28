@@ -48,7 +48,7 @@ packages = ["src/breakmcp"]
 
 # Only what's listed is uploaded, so private files such as traces can't slip in.
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples"]
+include = ["/src", "/tests", "/examples", "/validation"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

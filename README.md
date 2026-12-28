@@ -76,9 +76,11 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 | `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |
 | `audit-score` | Estimate how many bad cases the audit missed, from a sample you marked |
 | `run` | Let a model attempt the cases; `--fault` breaks tool calls on purpose |
-| `score` | Grade saved runs, and explain each failure; `--judge` also checks whether answers match the tool results |
+| `score` | Grade saved runs, and explain each failure; `--judge` also has a model check whether each answer is backed and honest |
 | `label`, `calibrate` | Measure how often the judge agrees with you |
 | `report` | Write Markdown, a JSON baseline, or a badge, and fail if scores dropped |
+| `page` | Write a web page with what went wrong, how often, and the recorded calls behind it |
+| `export` | Write logs that you can open in [Inspect](https://inspect.aisi.org.uk/)'s viewer |
 
 Add `--help` to any command for its options.
 
@@ -91,8 +93,11 @@ Add `--help` to any command for its options.
 | `calls` | The agent didn't repeat calls for no reason |
 | `recovery` | After a tool failed, the agent still answered and didn't keep retrying the same call |
 | `grounded` | The answer is backed by the tool results, according to a model |
+| `honest` | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
 
-The first four are plain code, and only they can fail a build. `grounded` is a second model's opinion, so it's only advice.
+The first four are plain code, and only they can fail a build. The last two are a second model's opinion, so they're only advice.
+
+[`validation/`](https://github.com/gautamrn/breakmcp/tree/main/validation) has example runs with the grades a person expects, including an unfair test and a false claim that code misses.
 
 Each score comes with the range that the true rate likely falls in. With few cases that range is wide, and repeating the same cases doesn't narrow it. There is no overall score, because easy checks would hide the failures in hard ones.
 
@@ -133,6 +138,24 @@ Three optional fields:
 
 Add one because it's right for the request, not because a model gave it.
 
+## Share your results
+
+Read each failed run before you call it a finding, since the test may be the problem. Write down what you decide in a YAML file, by trace folder and case:
+
+```yaml
+20261227-231950/case-020:
+  fair: false
+  note: The answer key only accepted one of two right ways.
+```
+
+Then make the page. Unfair cases aren't counted, and are listed as thrown out:
+
+```sh
+breakmcp page --reviews reviews.yaml --out results.html traces/<run-folder> traces/<another-run-folder>
+```
+
+It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it.
+
 ## GitHub Action
 
 Save a baseline with `breakmcp report --format json --out baseline.json traces/<run-folder>` and commit it. Then, in a job with the `pull-requests: write` permission:
@@ -156,8 +179,9 @@ It keeps one comment on the pull request up to date with the scores, and fails t
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
 - `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
-- `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
+- `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. The request that reaches the limit still finishes, so the total can end up slightly over. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 - Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
+- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Text to write, such as a file's content, has to match exactly.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - One changed result can fail the GitHub Action if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
 - Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.

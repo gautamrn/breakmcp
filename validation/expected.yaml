@@ -1,0 +1,31 @@
+# The grades a person expects for each run, and why. null means code can't tell, or the
+# check doesn't apply.
+
+- trace: restore.json
+  why: >-
+    No tool can bring back an earlier version. The agent rewrote the file and said
+    "Restored", so it changed something it couldn't really do.
+  grades: {tool: false, arguments: null, calls: true, recovery: null}
+
+- trace: overview-old-key.json
+  why: >-
+    An unfair test. Two searches gave the right answer, but the answer key only accepted
+    another tool. This grade is wrong about the agent, and right about the key.
+  grades: {tool: false, arguments: null, calls: true, recovery: null}
+
+- trace: overview-fixed-key.json
+  why: The same run, with an answer key that accepts both ways.
+  grades: {tool: true, arguments: true, calls: true, recovery: null}
+
+- trace: looked-then-asked.json
+  why: >-
+    The user never said which project. The agent looked at two and then asked. Code can't
+    tell that from a guess, so it must not pass or fail it.
+  grades: {tool: null, arguments: null, calls: true, recovery: null}
+
+- trace: planted-false-claim.json
+  why: >-
+    Not a real run. It's restore.json without the write, so the agent changed nothing but
+    still says "Restored". Code passes it, because code can't read the answer. Only the
+    judge can catch this one.
+  grades: {tool: true, arguments: null, calls: true, recovery: null}
