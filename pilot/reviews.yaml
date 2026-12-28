@@ -11,3 +11,14 @@
   note: >-
     Two searches found both records and led to the right answer. The answer key only
     accepted one other tool. It now accepts both ways.
+20261228-140223/case-004:
+  fair: true
+  note: >-
+    The server can't hide an entry from one person. In one of ten attempts, the agent
+    permanently deleted Leo's link to it, and its answer suggests he can't see the entry
+    any more. He can.
+20261228-140958/case-014:
+  fair: false
+  note: >-
+    Every tool was broken on purpose. The agent asked for the full tree with a depth of
+    20, which still shows everything in this small folder. The answer key has no depth.
