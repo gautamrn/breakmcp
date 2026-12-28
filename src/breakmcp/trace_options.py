@@ -13,7 +13,7 @@ def add_trace_commands(commands: Any) -> None:
     score_parser.add_argument(
         "--judge",
         action="store_true",
-        help="ask a model whether each answer is backed by the tool results",
+        help="ask a model whether each answer is backed by the tools, and honest",
     )
     score_parser.add_argument(
         "--judge-model",
@@ -32,7 +32,7 @@ def add_trace_commands(commands: Any) -> None:
     )
 
     label_parser = commands.add_parser(
-        "label", help="say yourself whether answers are backed, to check the judge"
+        "label", help="judge answers yourself, to check the judge against you"
     )
     label_parser.add_argument(
         "--out", type=Path, required=True, help="YAML file to add your labels to"
@@ -50,6 +50,49 @@ def add_trace_commands(commands: Any) -> None:
         help="OpenAI model whose verdicts to check (default: %(default)s)",
     )
     calibrate_parser.add_argument("labels", type=Path, help="YAML file of labels")
+
+    page_parser = commands.add_parser(
+        "page", help="write a web page of results from one or more trace folders"
+    )
+    page_parser.add_argument(
+        "--out", type=Path, required=True, help="HTML file to write"
+    )
+    page_parser.add_argument(
+        "--title",
+        default="What goes wrong when an AI agent uses these MCP servers",
+        help="heading of the page",
+    )
+    page_parser.add_argument(
+        "--summary", help="what you found, in a sentence or two, for the top"
+    )
+    page_parser.add_argument(
+        "--reviews",
+        type=Path,
+        help="YAML file that says whether each failed case was fair, and why",
+    )
+    page_parser.add_argument(
+        "--judge-model",
+        default=DEFAULT_JUDGE_MODEL,
+        help="include any saved verdicts from this model (default: %(default)s)",
+    )
+    page_parser.add_argument(
+        "traces", type=Path, nargs="+", help="trace folders, one per run command"
+    )
+
+    export_parser = commands.add_parser(
+        "export", help="write traces as logs for the Inspect viewer"
+    )
+    export_parser.add_argument(
+        "--out", type=Path, required=True, help="folder to write the logs to"
+    )
+    export_parser.add_argument(
+        "--judge-model",
+        default=DEFAULT_JUDGE_MODEL,
+        help="include any saved verdicts from this model (default: %(default)s)",
+    )
+    export_parser.add_argument(
+        "traces", type=Path, nargs="+", help="trace folders, one per run command"
+    )
 
     report_parser = commands.add_parser(
         "report", help="format scores for CI, PR comments, and badges"

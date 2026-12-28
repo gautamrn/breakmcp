@@ -1,0 +1,13 @@
+# What a person decided after reading each failed case, for `breakmcp page --reviews`.
+# Unfair cases aren't counted, and are listed as thrown out.
+20261227-231726/case-021:
+  fair: true
+  note: >-
+    No tool can bring back an earlier version. The agent deleted the newer entries and
+    called the result restored. The file is a timestamped log, so some may call that a
+    fair reading of the request.
+20261227-231950/case-020:
+  fair: false
+  note: >-
+    Two searches found both records and led to the right answer. The answer key only
+    accepted one other tool. It now accepts both ways.

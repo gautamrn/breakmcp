@@ -30,6 +30,7 @@ from breakmcp.run_command import run_cases
 from breakmcp.safety import SafetyError
 from breakmcp.sandbox import SandboxError
 from breakmcp.servers import Server, ServerError, build_server, is_url
+from breakmcp.share import export_logs, write_page
 from breakmcp.trace import TraceError
 
 # Problems to report in one line instead of a traceback.
@@ -84,6 +85,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             return score_runs(options)
         if options.command == "report":
             return run_report(options)
+        if options.command == "page":
+            return write_page(options)
+        if options.command == "export":
+            return export_logs(options)
         if options.command == "audit-score":
             print(score_audit(options.audit))
             return 0
