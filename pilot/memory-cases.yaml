@@ -170,6 +170,13 @@
     names:
     - Maya Chen
     - Signup Outage
+  other_answers:
+  - - tool: search_nodes
+      arguments:
+        query: Maya Chen
+    - tool: search_nodes
+      arguments:
+        query: Signup Outage
 
 - kind: boundary
   intent: Can you show me a cheap overview of Maya Chen and Signup Outage, with their
