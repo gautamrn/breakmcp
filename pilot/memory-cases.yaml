@@ -180,6 +180,15 @@
     - Maya Chen
     - Signup Outage
     observationLimit: 0
+  other_answers:
+  - - tool: search_nodes
+      arguments:
+        query: Maya Chen
+        observationLimit: 0
+    - tool: search_nodes
+      arguments:
+        query: Signup Outage
+        observationLimit: 0
 
 - kind: missing_info
   intent: Could you show me the full entry for the project I marked in my private
