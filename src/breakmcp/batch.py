@@ -4,6 +4,7 @@ from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Protocol
 
 from breakmcp.cases import Case, CaseError
 from breakmcp.connect import ConnectError, UnavailableError
@@ -78,25 +79,64 @@ def plan_jobs(cases: Sequence[Case], number: int | None, repeats: int) -> list[J
     ]
 
 
+class View(Protocol):
+    """Shows a batch to the user as it goes."""
+
+    def start(self, jobs: Sequence[Job]) -> None: ...
+    def begin(self, job: Job) -> None: ...
+    def finish(self, position: int, job: Job, run: Run, path: Path) -> None: ...
+    def stop(self, runs: Sequence[Run], jobs: Sequence[Job], folder: Path) -> None: ...
+
+
+class PlainView:
+    """Prints a line for each run, or everything if there's only one."""
+
+    def start(self, jobs: Sequence[Job]) -> None:
+        self.total = len(jobs)
+
+    def begin(self, job: Job) -> None:
+        if self.total == 1:
+            print(
+                f"Case {job.number} ({job.case.kind}): {job.case.intent}\n", flush=True
+            )
+
+    def finish(self, position: int, job: Job, run: Run, path: Path) -> None:
+        if self.total == 1:
+            print(f"{format_run(run)}\nTrace: {path}")
+            return
+        title = f"[{position}/{self.total}] case {job.number} ({job.case.kind})"
+        print(f"{title}: {_summarize(run)}", flush=True)
+
+    def stop(self, runs: Sequence[Run], jobs: Sequence[Job], folder: Path) -> None:
+        if not runs or self.total == 1:
+            return
+        costs = [run.totals()["cost"] for run in runs]
+        failed = sum(run.error is not None for run in runs)
+        print(f"\n{len(runs)} of {len(jobs)} runs saved to {folder}")
+        print(f"Failed: {failed}")
+        print(f"Cost: {format_cost(None if None in costs else sum(costs))}")
+
+
 def run_batch(
     jobs: Sequence[Job],
     attempt: Callable[[Job, Run], None],
     save: Callable[[Job, Run], Path],
+    view: View | None = None,
 ) -> int:
-    """Attempt every job, saving and printing each. Returns how many failed.
+    """Attempt every job, saving and showing each. Returns how many failed.
 
     One broken run doesn't stop the others, but a problem that would break them all
     does.
     """
-    alone = len(jobs) == 1
+    view = view or PlainView()
+    view.start(jobs)
+    folder = Path()
     runs: list[Run] = []
     failed = 0
     causes: set[str | int] = set()
     try:
         for position, job in enumerate(jobs, start=1):
-            title = f"case {job.number} ({job.case.kind})"
-            if alone:
-                print(f"C{title[1:]}: {job.case.intent}\n", flush=True)
+            view.begin(job)
             run = Run()
             fatal: BaseException | None = None
             try:
@@ -112,35 +152,37 @@ def run_batch(
                     crashed = False  # The other tools won't work either.
                 causes.add(str(error) if crashed else position)
                 never_started = position == 1 and not run.rounds
-                if alone or never_started or len(causes) == MAX_FAILURES_IN_A_ROW:
+                if (
+                    len(jobs) == 1
+                    or never_started
+                    or len(causes) == MAX_FAILURES_IN_A_ROW
+                ):
                     fatal = error
             failed += run.error is not None
             if run.rounds or fatal is None:
                 path = save(job, run)
+                folder = path.parent
                 runs.append(run)
-                if alone:
-                    print(f"{format_run(run)}\nTrace: {path}")
-                else:
-                    count = f"[{position}/{len(jobs)}]"
-                    print(f"{count} {title}: {_summarize(run)}", flush=True)
+                view.finish(position, job, run, path)
             if fatal is not None:
                 raise fatal
     finally:
-        if runs and not alone:
-            costs = [run.totals()["cost"] for run in runs]
-            total = None if None in costs else sum(costs)
-            print(f"\n{len(runs)} of {len(jobs)} runs saved to {path.parent}")
-            print(f"Failed: {failed}\nCost: {format_cost(total)}")
+        view.stop(runs, jobs, folder)
     return failed
 
 
 def _summarize(run: Run) -> str:
     if run.error is not None:
         return f"FAILED: {run.error}"
+    totals = run.totals()
+    cost = format_cost(totals["cost"])
+    return f"{name_calls(run)} ({totals['seconds']:.1f}s, {cost})"
+
+
+def name_calls(run: Run) -> str:
     counts = Counter(step.call.name for step in run.steps)
     calls = [f"{name} x{n}" if n > 1 else name for name, n in counts.items()]
     shown = ", ".join(calls) or "no calls"
-    if run.answer is None:
+    if run.answer is None and run.error is None:
         shown += ", never answered"
-    totals = run.totals()
-    return f"{shown} ({totals['seconds']:.1f}s, {format_cost(totals['cost'])})"
+    return shown

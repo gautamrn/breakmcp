@@ -2,7 +2,7 @@ import runpy
 import shutil
 from pathlib import Path
 
-FOLDER = Path(__file__).parents[1] / "validation"
+FOLDER = Path(__file__).parents[1] / "research" / "validation"
 
 
 def test_every_grade_matches_what_a_person_expects():

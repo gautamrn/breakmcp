@@ -58,7 +58,7 @@ def test_only_unmistakable_tool_names_are_flagged():
 def test_instructions_posing_as_requests_are_flagged():
     cases = [
         Case("Ask for a listing without saying which folder.", "list", {}),
-        Case("Could you ask Leo for the notes?", "ask", {}),
+        Case("Could you ask John for the notes?", "ask", {}),
     ]
 
     assert review_hints(cases) == [

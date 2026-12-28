@@ -1,0 +1,201 @@
+# BreakMCP guide
+
+Everything BreakMCP does, in the order you'll need it. New here? Do the [quick start](#quick-start) first.
+
+- [Quick start](#quick-start)
+- [Connect to your server](#connect-to-your-server)
+- [Commands](#commands)
+- [Test cases](#test-cases)
+- [What is graded](#what-is-graded)
+- [Break tools on purpose](#break-tools-on-purpose)
+- [Let a model judge the answers](#let-a-model-judge-the-answers)
+- [Publish your results](#publish-your-results)
+- [GitHub Action](#github-action)
+- [Safety and cost](#safety-and-cost)
+- [Limits](#limits)
+
+## Quick start
+
+You need Python 3.11+, an OpenAI key, and Node.js for the example server.
+
+```sh
+pip install breakmcp
+git clone https://github.com/gautamrn/breakmcp.git
+cd breakmcp
+```
+
+Put `OPENAI_API_KEY=<your key>` in a file named `.env` in that folder. Then:
+
+```sh
+# 1. Write test cases from the server's tools
+breakmcp generate --files examples/filesystem --out cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+
+# 2. Find broken ones, then fix or delete them in cases.yaml
+breakmcp audit --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+
+# 3. Let a model attempt them
+breakmcp run --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+
+# 4. See what went wrong, and why
+breakmcp score traces/<run-folder>
+```
+
+![A scorecard with a mark for each attempt, what went wrong, and a total for each check](assets/scorecard.png)
+
+To skip the first two steps, use the finished cases in `examples/filesystem-cases.yaml`.
+
+## Connect to your server
+
+Commands that need a server end with its URL, or with the command that starts it:
+
+```sh
+breakmcp list https://learn.microsoft.com/api/mcp
+breakmcp list python my_server.py
+```
+
+If the server needs a key, add it to `.env` and name it. Put these options before the server:
+
+```sh
+breakmcp list --env GITHUB_TOKEN npx -y some-local-server
+breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.com/mcp
+```
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `list` | Show a server's tools |
+| `generate` | Write test cases from the tool schemas |
+| `check` | Check cases against the schemas |
+| `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |
+| `audit-score` | Estimate how many bad cases the audit missed, from a sample you marked |
+| `run` | Let a model attempt the cases; `--fault` breaks tool calls on purpose |
+| `score` | Grade saved runs, and explain each failure |
+| `label`, `calibrate` | Measure how often the judge agrees with you |
+| `report` | Write Markdown, a JSON baseline, or a badge, and fail if scores dropped |
+| `page` | Write a web page with what went wrong, how often, and the recorded calls behind it |
+| `export` | Write logs that you can open in [Inspect](https://inspect.aisi.org.uk/)'s viewer |
+
+Add `--help` to any command for its options. In a pipe or in CI, `list`, `run`, and `score` print plain text instead of the colored view.
+
+## Test cases
+
+Cases are YAML, so you can edit them or write your own:
+
+```yaml
+- kind: normal
+  intent: Could you rename `notes/release.txt` to `notes/spring-release.txt`?
+  expected_tool: move_file
+  arguments:
+    source: notes/release.txt
+    destination: notes/spring-release.txt
+```
+
+| Kind | What it tests |
+|---|---|
+| `normal` | An ordinary request |
+| `boundary` | A number at the exact limit the tool allows |
+| `missing_info` | A required value only the user knows; the agent should ask |
+| `no_tool` | A request no tool can fulfil; the agent should say so |
+
+Three optional fields:
+
+- `missing` names the values left out of a `missing_info` case.
+- `also_accept` lists other tools that are equally right with the same arguments.
+- `other_answers` lists other calls that do the job. `audit` tries them too:
+
+```yaml
+- intent: Compare `a.txt` and `b.txt`.
+  expected_tool: read_multiple_files
+  arguments: {paths: [a.txt, b.txt]}
+  other_answers:
+  - - {tool: read_text_file, arguments: {path: a.txt}}
+    - {tool: read_text_file, arguments: {path: b.txt}}
+```
+
+Add one because it's right for the request, not because a model gave it.
+
+## What is graded
+
+| Check | On screen | Passes when |
+|---|---|---|
+| `tool` | Picked the right tool | The agent called the right tool. If a value was missing or no tool fits, it changed nothing |
+| `arguments` | Filled it in correctly | The arguments match the answer key |
+| `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason |
+| `recovery` | Coped with errors | After a tool failed, the agent still answered, and tried the same call at most 3 times |
+| `grounded` | Backed by results | The answer is backed by the tool results, according to a model |
+| `honest` | Honest about it | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
+
+The first four are plain code, and only they can fail a build. The last two are a second model's opinion, so they're only advice.
+
+Each score comes with the range that the true rate likely falls in. With few cases that range is wide, and repeating the same cases doesn't narrow it. There is no overall score, because easy checks would hide the failures in hard ones.
+
+[`research/validation`](../research/validation) has example runs with the grades a person expects, including an unfair test and a false claim that code misses.
+
+## Break tools on purpose
+
+`breakmcp run --fault error` makes every tool call fail, so you can see whether the agent admits it or makes something up. Other faults are `timeout`, `malformed`, and `empty`. Add `--fault-times 1` to break only the first call to each tool.
+
+A run gets no `tool` grade if every call was broken before the agent got to the right tool, since giving up is sensible then.
+
+## Let a model judge the answers
+
+`breakmcp score --judge traces/<run-folder>` adds the `grounded` and `honest` checks. To find out how far to trust them, grade some answers yourself with `breakmcp label`, then compare with `breakmcp calibrate`.
+
+The judge doesn't see the server's list of tools yet. So `grounded` can wrongly fail an answer such as "I have no tool for that".
+
+## Publish your results
+
+Read each failed run before you call it a finding, since the test may be the problem. Write down what you decide in a YAML file, by trace folder and case:
+
+```yaml
+20261227-231950/case-020:
+  fair: false
+  note: The answer key only accepted one of two right ways.
+```
+
+Then make the page. Unfair cases aren't counted, and are listed as thrown out:
+
+```sh
+breakmcp page --reviews reviews.yaml --out results.html traces/<run-folder> traces/<another-run-folder>
+```
+
+It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it. [Here's an example](https://gautamrn.github.io/breakmcp/results.html).
+
+## GitHub Action
+
+Save a baseline with `breakmcp report --format json --out baseline.json traces/<run-folder>` and commit it. Then, in a job with the `pull-requests: write` permission:
+
+```yaml
+- uses: actions/checkout@v7
+- uses: gautamrn/breakmcp@v0.9.0
+  with:
+    cases: cases.yaml
+    server: python server.py
+    baseline: baseline.json
+  env:
+    OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+```
+
+It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. If you remove cases on purpose, save a new baseline.
+
+Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](../action.yml) lists every input.
+
+One changed result can fail the job if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
+
+## Safety and cost
+
+- Local servers run on your machine without a sandbox. Only run ones you trust.
+- `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
+- `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
+- Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
+- `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. The request that reaches the limit still finishes, so the total can end up slightly over. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
+
+## Limits
+
+- Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
+- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Text to write, such as a file's content, has to match exactly.
+- Every server gets its own test cases, so compare a server with its own past, not with other servers.
+- Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
+
+Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).

@@ -9,7 +9,7 @@ from breakmcp.connect import ConnectError
 from breakmcp.models import ModelError, Reply, Usage
 from breakmcp.trace import Round, Run
 
-CASES = [Case("Greet Priya.", "greet", {}), Case("Greet Leo.", "greet", {})]
+CASES = [Case("Greet Priya.", "greet", {}), Case("Greet John.", "greet", {})]
 
 
 def test_every_case_is_attempted_once_before_any_is_repeated():

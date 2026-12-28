@@ -29,6 +29,7 @@ from breakmcp.review import review_hints
 from breakmcp.run_command import run_cases
 from breakmcp.safety import SafetyError
 from breakmcp.sandbox import SandboxError
+from breakmcp.screen import show_catalog, show_welcome, terminal
 from breakmcp.servers import Server, ServerError, build_server, is_url
 from breakmcp.share import export_logs, write_page
 from breakmcp.trace import TraceError
@@ -52,6 +53,9 @@ ERRORS = (
 
 def list_tools(server: Server, timeout: float) -> int:
     tools = asyncio.run(fetch_tools(server, timeout))
+    if console := terminal():
+        show_catalog(console, build_catalog(tools))
+        return 0
     width = shutil.get_terminal_size().columns
     print(format_catalog(build_catalog(tools), width))
     return 0
@@ -78,7 +82,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     options = parser.parse_args(argv)
     if options.command is None:
-        parser.print_help()
+        if console := terminal():
+            show_welcome(console)
+        else:
+            parser.print_help()
         return 0
     try:
         if options.command == "score":

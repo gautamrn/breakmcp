@@ -14,6 +14,7 @@ from breakmcp.option_types import (
     whole_number,
 )
 from breakmcp.reviewer import DEFAULT_REVIEW_MODEL
+from breakmcp.screen import DOCS
 from breakmcp.trace_options import add_trace_commands
 
 
@@ -170,4 +171,6 @@ def build_parser() -> argparse.ArgumentParser:
     audit_score_parser.add_argument(
         "audit", type=Path, help="file from audit --out, marked by hand"
     )
+    for each in (parser, *commands.choices.values()):
+        each.epilog = f"Docs: {DOCS}"
     return parser

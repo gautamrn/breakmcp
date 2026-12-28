@@ -169,10 +169,10 @@ def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, caps
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
         "breakmcp.run_command.openai_model",
-        lambda *_: ScriptedModel(call("greet", '{"name": "Leo"}'), Reply("Hi.")),
+        lambda *_: ScriptedModel(call("greet", '{"name": "John"}'), Reply("Hi.")),
     )
     cases = tmp_path / "cases.yaml"
-    case = "- {intent: Greet Leo., expected_tool: greet, arguments: {name: Leo}}\n"
+    case = "- {intent: Greet John., expected_tool: greet, arguments: {name: John}}\n"
     cases.write_text(case * 2, encoding="utf-8")
 
     options = ["--allow-writes", "--max-cost", "inf"]

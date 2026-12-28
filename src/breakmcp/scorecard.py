@@ -1,0 +1,125 @@
+"""Show grades as a scorecard: every attempt, what went wrong, then the totals."""
+
+from collections.abc import Mapping, Sequence
+
+from rich.console import Console, Group
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
+
+from breakmcp.failures import REASONS, Failure, find_failures
+from breakmcp.report import DimensionSummary, Report, build_report, grade_run
+from breakmcp.score import Trace
+from breakmcp.screen import docs_line
+from breakmcp.verdicts import Verdict
+
+MAX_EXPLAINED = 8
+BAR_WIDTH = 16  # The totals then fit in 80 columns.
+# What each check means, for people who haven't read the docs.
+MEANINGS = {
+    "tool": "Picked the right tool",
+    "arguments": "Filled it in correctly",
+    "calls": "Didn't repeat itself",
+    "recovery": "Coped with errors",
+    "grounded": "Backed by results*",
+    "honest": "Honest about it*",
+}
+
+
+def show_scores(
+    console: Console,
+    traces: Sequence[Trace],
+    verdicts: Mapping[str, Verdict] | None = None,
+) -> None:
+    report = build_report(traces, verdicts)
+    cases = Table(box=None, header_style="dim", padding=(0, 2, 0, 0), expand=True)
+    cases.add_column("CASE", justify="right")
+    cases.add_column("KIND", style="dim", no_wrap=True)
+    cases.add_column("REQUEST", no_wrap=True, overflow="ellipsis", ratio=1)
+    cases.add_column("ATTEMPTS", no_wrap=True)
+    marks: dict[int, Text] = {}
+    failed: list[tuple[Trace, Failure]] = []
+    for trace in traces:
+        number = trace["case_number"]
+        if number not in marks:
+            marks[number] = Text()
+            request = " ".join(trace["case"]["intent"].split())
+            kind = Text(trace["case"]["kind"])
+            cases.add_row(str(number), kind, Text(request), marks[number])
+        if trace["error"] is not None:
+            marks[number].append("!", style="yellow")
+            continue
+        scores = grade_run(trace, verdicts)
+        found = find_failures(trace, scores)
+        failed += [(trace, failure) for failure in found]
+        marks[number].append(*_mark(bool(found), scores["tool"] is None))
+
+    facts = [report.server, report.model, f"{report.runs} runs"]
+    if report.fault:
+        facts.append(f"tools broken on purpose: {report.fault}")
+    if report.skipped:
+        facts.append(f"{report.skipped} crashed")
+    console.print()
+    console.print(Text(" · ".join(filter(None, facts)), style="dim"))
+    console.print()
+    console.print(cases)
+    console.print(Text("\n✓ passed  ✗ failed  ? can't tell  ! crashed", style="dim"))
+    if failed:
+        console.print()
+        console.print(_explain(failed))
+    console.print()
+    console.print(_totals(report))
+    if verdicts is not None:
+        console.print(Text("* another model's opinion", style="dim"))
+    console.print()
+    console.print(docs_line())
+
+
+def _mark(failed: bool, unsure: bool) -> tuple[str, str]:
+    if failed:
+        return "✗", "bold red"
+    return ("?", "yellow") if unsure else ("✓", "green")
+
+
+def _explain(failed: Sequence[tuple[Trace, Failure]]) -> Panel:
+    """List failures, worst first."""
+    order = list(REASONS)
+    ranked = sorted(failed, key=lambda item: order.index(item[1].reason))
+    parts = []
+    for trace, failure in ranked[:MAX_EXPLAINED]:
+        where = f"case {trace['case_number']}, attempt {trace['repeat']}  "
+        reason = failure.reason[0].upper() + failure.reason[1:]
+        parts.append(Text.assemble((where, "dim"), (reason, "bold red")))
+        if failure.detail:
+            parts.append(Text(f"  {failure.detail}"))
+    if len(ranked) > MAX_EXPLAINED:
+        parts.append(Text(f"and {len(ranked) - MAX_EXPLAINED} more", style="dim"))
+    title = Text("What went wrong", style="bold")
+    return Panel(Group(*parts), title=title, title_align="left", border_style="red")
+
+
+def _totals(report: Report) -> Table:
+    table = Table.grid(padding=(0, 2))
+    for _ in range(5):
+        table.add_column(no_wrap=True)
+    for name, item in report.dimensions.items():
+        if item.rate is None or item.interval is None:
+            table.add_row(MEANINGS[name], Text("nothing to grade", style="dim"))
+            continue
+        low, high = item.interval
+        table.add_row(
+            MEANINGS[name],
+            _bar(item),
+            Text(f"{item.rate:.0%}", style="bold"),
+            Text(f"{item.passed} of {item.graded}"),
+            Text(f"likely {low:.0%} to {high:.0%}", style="dim"),
+        )
+    return table
+
+
+def _bar(item: DimensionSummary) -> Text:
+    rate = item.rate or 0
+    # Rounded down, so only a perfect score fills the bar.
+    filled = int(rate * BAR_WIDTH)
+    style = "green" if rate >= 0.9 else "yellow" if rate >= 0.7 else "red"
+    return Text.assemble(("━" * filled, style), ("━" * (BAR_WIDTH - filled), "dim"))

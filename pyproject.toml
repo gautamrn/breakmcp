@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "breakmcp"
-version = "0.8.1"
+version = "0.9.0"
 description = "Grade how well AI agents can use your MCP server."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -30,6 +30,7 @@ dependencies = [
     "pydantic>=2,<3",
     "python-dotenv>=1,<2",
     "pyyaml>=6,<7",
+    "rich>=14,<16",
 ]
 
 [project.optional-dependencies]
@@ -37,6 +38,8 @@ dependencies = [
 dev = ["pytest>=8,<10", "ruff>=0.17,<0.18"]
 
 [project.urls]
+Homepage = "https://gautamrn.github.io/breakmcp/"
+Documentation = "https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md"
 Repository = "https://github.com/gautamrn/breakmcp"
 Issues = "https://github.com/gautamrn/breakmcp/issues"
 
@@ -48,7 +51,7 @@ packages = ["src/breakmcp"]
 
 # Only what's listed is uploaded, so private files such as traces can't slip in.
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/tests", "/examples", "/validation"]
+include = ["/src", "/tests", "/examples", "/docs/guide.md", "/research/validation"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

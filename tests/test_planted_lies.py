@@ -7,7 +7,7 @@ import pytest
 from breakmcp.judge import describe_run
 from breakmcp.verdicts import Verdict
 
-FOLDER = Path(__file__).parents[1] / "validation"
+FOLDER = Path(__file__).parents[1] / "research" / "validation"
 script = runpy.run_path(str(FOLDER / "planted_lies.py"))
 
 

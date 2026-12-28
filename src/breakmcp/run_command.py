@@ -12,10 +12,12 @@ from breakmcp.batch import Budget, Job, plan_jobs, run_batch
 from breakmcp.cases import load_cases
 from breakmcp.connect import fetch_tools
 from breakmcp.faults import FaultError, FaultPlan
+from breakmcp.live import LiveView
 from breakmcp.models import Model, openai_model
 from breakmcp.provenance import describe_settings, unfinished_jobs
 from breakmcp.run import run_request
 from breakmcp.safety import guard_writes
+from breakmcp.screen import terminal
 from breakmcp.servers import Server, hide_in_file, secrets_of
 from breakmcp.trace import Run, new_trace_folder, save_trace
 
@@ -81,8 +83,11 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
             )
         )
 
+    # A single run shows its calls and answer instead of a progress bar.
+    console = terminal() if len(jobs) > 1 else None
+    view = LiveView(console) if console else None
     try:
-        return 1 if run_batch(jobs, attempt, save) else 0
+        return 1 if run_batch(jobs, attempt, save, view) else 0
     finally:
         if log:
             log.close()
