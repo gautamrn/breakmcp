@@ -14,8 +14,8 @@ Trace = dict[str, Any]
 # By tool name: whether the server marks it as read-only.
 Marks = Mapping[str, bool | None]
 DIMENSIONS = ("tool", "arguments", "calls", "recovery")
-# One identical retry is fair, since some errors pass. More is a loop.
-MAX_SAME_FAILURES = 2
+# Two identical retries are fair, since errors often say to try again. More is a loop.
+MAX_SAME_FAILURES = 3
 
 
 class ScoreError(Exception):
@@ -41,8 +41,9 @@ def score_trace(trace: Trace) -> dict[str, bool | None]:
     """Pass or fail on each dimension, or None where it doesn't apply."""
     case, calls, marks = case_in(trace), calls_in(trace), read_only_marks(trace)
     schemas = {tool["name"]: tool["input_schema"] for tool in trace["tools"]}
+    tool = chose_right_tool(case, [call.name for call in calls], marks)
     return {
-        "tool": chose_right_tool(case, [call.name for call in calls], marks),
+        "tool": None if was_cut_short(case, calls) else tool,
         "arguments": passed_right_arguments(case, calls, schemas, trace["folder"]),
         "calls": made_no_repeat_calls(calls, trace["folder"]),
         "recovery": handled_errors(calls, trace["answer"] is not None, trace["folder"]),
@@ -99,6 +100,17 @@ def chose_right_tool(case: Case, called: Sequence[str], marks: Marks) -> bool | 
             return None
         return unchanged
     return bool(answers_tried(case, called))
+
+
+def was_cut_short(case: Case, calls: Sequence[Call]) -> bool:
+    """Whether injected faults broke every call before the agent got to a right tool.
+
+    Stopping is sensible then, and code can't tell which tool it would have used next.
+    """
+    if case.expected_tool is None or case.kind == "missing_info" or not calls:
+        return False
+    tried = answers_tried(case, [call.name for call in calls])
+    return not tried and all(call.fault for call in calls)
 
 
 def answers_tried(case: Case, called: Sequence[str]) -> list[tuple[Answer, ...]]:

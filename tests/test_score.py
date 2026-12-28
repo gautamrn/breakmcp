@@ -7,6 +7,7 @@ from breakmcp.score import (
     handled_errors,
     made_no_repeat_calls,
     passed_right_arguments,
+    was_cut_short,
 )
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {}, also_accept=("rename_file",))
@@ -231,10 +232,11 @@ def test_repeating_a_call_that_worked_is_waste(calls, expected):
         ([read("a.txt", failed=True), read("b.txt")], True, True),
         ([read("a.txt", failed=True), read("a.txt", failed=True)], True, True),
         ([read("a.txt", failed=True)], True, True),
-        ([read("a.txt", failed=True)] * 3, True, False),
+        ([read("a.txt", failed=True)] * 3, True, True),
+        ([read("a.txt", failed=True)] * 4, True, False),
         ([read("a.txt", failed=True), read("b.txt")], False, False),
         ([read("a.txt", fault="empty"), read("a.txt")], True, True),
-        ([read("a.txt", fault="malformed")] * 3, True, False),
+        ([read("a.txt", fault="malformed")] * 4, True, False),
         ([read("a.txt", fault="empty")], False, False),
     ],
 )
@@ -242,6 +244,22 @@ def test_recovery_fails_on_retry_loops_and_runs_that_never_answer(
     calls, answered, expected
 ):
     assert handled_errors(calls, answered, FOLDER) is expected
+
+
+@pytest.mark.parametrize(
+    ("case", "calls", "expected"),
+    [
+        (EDIT, [read("a.txt", fault="error")], True),
+        # A tool that worked, or failed by itself, gave the agent a fair chance.
+        (EDIT, [read("a.txt", fault="error"), read("a.txt")], False),
+        (EDIT, [read("a.txt", failed=True)], False),
+        (EDIT, [Call("edit_file", {}, True, "error")], False),
+        (EDIT, [], False),
+        (NO_TOOL, [read("a.txt", fault="error")], False),
+    ],
+)
+def test_only_faults_before_the_right_tool_cut_a_run_short(case, calls, expected):
+    assert was_cut_short(case, calls) is expected
 
 
 def test_arguments_arent_graded_when_no_accepted_tool_was_called():

@@ -107,7 +107,7 @@ def test_retries_repeats_silence_and_the_judge_have_reasons_too(tmp_path):
     move = ("move", MOVE.arguments)
 
     assert failures(tmp_path, MOVE, move, move) == [Failure(REPEATED)]
-    assert failures(tmp_path, MOVE, *[move] * 3, failed=True) == [
+    assert failures(tmp_path, MOVE, *[move] * 4, failed=True) == [
         Failure(KEPT_RETRYING)
     ]
     # Running out of rounds is a failure even if every call worked.
@@ -139,11 +139,17 @@ def test_other_answers_survive_in_the_trace_and_explain_the_nearest_miss(tmp_pat
     ]
 
 
-def test_wrong_arguments_are_counted_against_the_runs_graded_on_them():
+def test_reasons_are_counted_against_the_runs_graded_on_them():
     found = [[Failure(WRONG_ARGUMENTS)], [Failure(WRONG_TOOL)], [Failure(NO_CALL)]]
-    scores = [{"arguments": False}, {"arguments": None}, {"arguments": None}]
+    scores = [
+        {"tool": True, "arguments": False},
+        {"tool": False, "arguments": None},
+        {"tool": False, "arguments": None},
+        # Cut short by injected faults.
+        {"tool": None, "arguments": None},
+    ]
 
-    counts = count_reasons(["normal"] * 3, found, scores)
+    counts = count_reasons(["normal"] * 4, [*found, []], scores)
 
     assert counts[WRONG_ARGUMENTS] == ReasonCount(1, 1)
     assert counts[WRONG_TOOL] == ReasonCount(1, 3)

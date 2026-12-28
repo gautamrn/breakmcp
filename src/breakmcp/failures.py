@@ -40,10 +40,13 @@ REASONS = {
     REPEATED: KINDS,
     UNBACKED: KINDS,
 }
-# These can only happen in a run that got this grade. For one, nothing can be changed
-# on a server where every tool only reads.
+# These can only happen in a run that got this grade. For one, an agent can't keep
+# retrying a failed call if none failed.
 NEEDS_GRADE = {
     CHANGED_ANYWAY: "tool",
+    WRONG_TOOL: "tool",
+    NO_CALL: "tool",
+    KEPT_RETRYING: "recovery",
     WRONG_ARGUMENTS: "arguments",
     CLAIMED: "honest",
     UNBACKED: "grounded",
