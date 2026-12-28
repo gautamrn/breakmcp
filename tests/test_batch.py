@@ -6,7 +6,7 @@ import pytest
 from breakmcp.batch import Budget, BudgetError, plan_jobs, run_batch
 from breakmcp.cases import Case
 from breakmcp.connect import ConnectError
-from breakmcp.models import Reply, Usage
+from breakmcp.models import ModelError, Reply, Usage
 from breakmcp.trace import Round, Run
 
 CASES = [Case("Greet Priya.", "greet", {}), Case("Greet Leo.", "greet", {})]
@@ -98,15 +98,30 @@ def test_a_broken_run_does_not_stop_the_others(capsys):
             Batch(ConnectError("no"), None, replied=False), 0, id="never-started"
         ),
         pytest.param(
-            Batch(None, *[ConnectError("no")] * 3, None, None), 4, id="three-in-a-row"
+            Batch(None, *[ModelError("no")] * 3, None, None), 4, id="three-in-a-row"
         ),
         pytest.param(Batch(None, BudgetError("no"), None, None), 2, id="budget"),
         pytest.param(Batch(None, KeyboardInterrupt(), None, None), 2, id="ctrl-c"),
     ],
 )
 def test_a_problem_that_affects_every_run_stops_the_batch(batch, saved):
-    with pytest.raises((ConnectError, BudgetError, KeyboardInterrupt)):
+    with pytest.raises((ConnectError, ModelError, BudgetError, KeyboardInterrupt)):
         batch.run()
 
     assert len(batch.saved) == saved
     assert all(isinstance(run, Run) for run in batch.saved)
+
+
+def test_one_tool_that_keeps_crashing_does_not_stop_the_batch():
+    crash = ConnectError("the server stopped during 'crash'")
+    batch = Batch(None, *[crash] * 4, None)
+
+    assert batch.run() == 4
+    assert len(batch.saved) == 6
+
+
+def test_crashes_in_three_different_tools_do_stop_it():
+    crashes = [ConnectError(f"the server stopped during '{name}'") for name in "abc"]
+
+    with pytest.raises(ConnectError, match="'c'"):
+        Batch(None, *crashes, None, None).run()

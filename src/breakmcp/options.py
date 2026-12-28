@@ -8,6 +8,7 @@ from breakmcp.faults import FAULT_MODES
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.option_types import (
     add_server_arguments,
+    add_write_option,
     dollars,
     fraction,
     whole_number,
@@ -53,6 +54,18 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         metavar="FOLDER",
         help="folder the cases should be about; its contents are sent to OpenAI",
+    )
+    generate_parser.add_argument(
+        "--max-cost",
+        type=dollars,
+        default=0.25,
+        metavar="DOLLARS",
+        help="stop once this much is spent, or inf for no limit (default: %(default)s)",
+    )
+    generate_parser.add_argument(
+        "--resume",
+        action="store_true",
+        help="add the cases that an unfinished file still needs",
     )
     add_server_arguments(generate_parser)
 
@@ -103,6 +116,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="N",
         help="fault each tool N times instead of every call",
     )
+    run_parser.add_argument(
+        "--resume",
+        type=Path,
+        metavar="FOLDER",
+        help="finish an earlier run in its trace folder, with the same settings",
+    )
+    add_write_option(run_parser)
     run_parser.add_argument("cases", type=Path, help="YAML file of test cases")
     add_server_arguments(run_parser)
 
@@ -140,6 +160,7 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         help="new YAML file to mark by hand, for audit-score",
     )
+    add_write_option(audit_parser)
     audit_parser.add_argument("cases", type=Path, help="YAML file of test cases")
     add_server_arguments(audit_parser)
 

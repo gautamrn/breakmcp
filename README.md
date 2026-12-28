@@ -57,7 +57,7 @@ breakmcp score traces/<run-folder>
 | `list` | Show a server's tools |
 | `generate` | Write test cases from the tool schemas |
 | `check` | Check cases against the schemas |
-| `audit` | Try the answer keys on the real server; `--ai` adds a blind review by a second model |
+| `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |
 | `audit-score` | Estimate how many bad cases the audit missed, from a sample you marked |
 | `run` | Let a model attempt the cases; `--fault` breaks tool calls on purpose |
 | `score` | Grade saved runs; `--judge` also checks whether answers match the tool results |
@@ -121,7 +121,8 @@ It keeps one comment on the pull request up to date with the scores, and fails t
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
-- `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. `generate` has no limit.
+- `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
+- `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 - Code can't recognize a refusal, so `no_tool` cases get no `tool` grade. Read those answers yourself.
 - Only OpenAI models are supported, and servers that need a login are not.
 

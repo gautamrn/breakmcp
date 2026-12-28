@@ -55,6 +55,12 @@ def test_traces_are_kept_out_of_git(tmp_path):
     assert (tmp_path / "traces" / ".gitignore").read_text("utf-8") == "*\n"
 
 
+def test_commands_started_together_get_their_own_folders(tmp_path):
+    folders = {new_trace_folder(tmp_path) for _ in range(5)}
+
+    assert len(folders) == 5
+
+
 def test_a_trace_that_cannot_be_saved_is_reported(tmp_path):
     file = tmp_path / "traces"
     file.write_text("a file, not a folder", encoding="utf-8")

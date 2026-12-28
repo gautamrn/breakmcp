@@ -12,6 +12,7 @@ from breakmcp.sandbox import SandboxError
 from breakmcp.trace import Run, format_cost, format_run
 
 # This many failures in a row mean that something is down, so trying more is a waste.
+# Crashes in the same tool count once, since the server's other tools may work.
 MAX_FAILURES_IN_A_ROW = 3
 
 
@@ -30,16 +31,21 @@ class Budget:
             )
         self.limit = limit
         self.spent = 0.0
+        self.priced = model in PRICES
+
+    def check(self) -> None:
+        """Raise BudgetError if the limit has been spent."""
+        if self.spent >= self.limit:
+            raise BudgetError(
+                f"stopped at the spending limit of ${self.limit:g}; "
+                "raise it with --max-cost"
+            )
 
     def guard(self, model: Model) -> Model:
         """Check the limit before each request, so only the last can go over it."""
 
         async def send(message: str | Sequence[ToolResult]) -> Reply:
-            if self.spent >= self.limit:
-                raise BudgetError(
-                    f"stopped at the spending limit of ${self.limit:g}; "
-                    "raise it with --max-cost"
-                )
+            self.check()
             reply = await model(message)
             self.spent += reply.usage.cost or 0
             return reply
@@ -84,7 +90,8 @@ def run_batch(
     """
     alone = len(jobs) == 1
     runs: list[Run] = []
-    failed = in_a_row = 0
+    failed = 0
+    causes: set[str | int] = set()
     try:
         for position, job in enumerate(jobs, start=1):
             title = f"case {job.number} ({job.case.kind})"
@@ -94,15 +101,16 @@ def run_batch(
             fatal: BaseException | None = None
             try:
                 attempt(job, run)
-                in_a_row = 0
+                causes.clear()
             except (BudgetError, KeyboardInterrupt) as error:
                 run.error = str(error) or "interrupted"
                 fatal = error
             except (ConnectError, ModelError, SandboxError) as error:
                 run.error = str(error)
-                in_a_row += 1
+                crashed = isinstance(error, ConnectError) and run.rounds
+                causes.add(str(error) if crashed else position)
                 never_started = position == 1 and not run.rounds
-                if alone or never_started or in_a_row == MAX_FAILURES_IN_A_ROW:
+                if alone or never_started or len(causes) == MAX_FAILURES_IN_A_ROW:
                     fatal = error
             failed += run.error is not None
             if run.rounds or fatal is None:

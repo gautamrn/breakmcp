@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from mcp import Tool
 
-from breakmcp.cases import Case, CaseError, find_problems, load_cases, save_cases
+from breakmcp.cases import Case, CaseError, append_case, find_problems, load_cases
 from breakmcp.cli import main
 
 TESTS = Path(__file__).parent
@@ -78,7 +78,7 @@ def test_also_accept_loads_and_saves(tmp_path):
     path = tmp_path / "cases.yaml"
     case = Case("What is 5 plus 4?", "add", {"a": 5, "b": 4}, ("sum",))
 
-    save_cases([case], path)
+    append_case(case, path)
 
     assert "also_accept:\n  - sum" in path.read_text(encoding="utf-8")
     assert load_cases(path) == [case]
@@ -123,3 +123,34 @@ def test_check_command_fails_bad_cases(tmp_path, capsys):
 
     assert exit_code == 1
     assert "no tool named 'wave'" in capsys.readouterr().out
+
+
+def test_a_date_stays_text_as_it_would_in_json(tmp_path):
+    path = tmp_path / "cases.yaml"
+    path.write_text(
+        "- {intent: Hi, expected_tool: report, arguments: {day: 2026-12-27}}", "utf-8"
+    )
+
+    [case] = load_cases(path)
+
+    assert case.arguments == {"day": "2026-12-27"}
+
+
+def test_a_broken_reference_in_a_schema_is_a_problem_not_a_crash():
+    schema = {"type": "object", "properties": {"a": {"$ref": "#/$defs/gone"}}}
+    tool = Tool(name="add", input_schema=schema)
+
+    [problem] = find_problems([Case("Hi", "add", {"a": 5})], [tool])
+
+    assert "broken reference" in problem
+
+
+def test_arguments_that_only_an_alternative_defines_are_known():
+    by_id = {"properties": {"id": {"type": "integer"}}, "required": ["id"]}
+    by_name = {"properties": {"name": {"type": "string"}}, "required": ["name"]}
+    tool = Tool(name="find", input_schema={"type": "object", "oneOf": [by_id, by_name]})
+
+    assert find_problems([Case("Hi", "find", {"id": 5})], [tool]) == []
+    assert find_problems([Case("Hi", "find", {"id": 5, "x": 1})], [tool]) == [
+        "case 1: unknown argument 'x'"
+    ]

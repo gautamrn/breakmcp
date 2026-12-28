@@ -22,6 +22,14 @@ def add_server_arguments(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def add_write_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--allow-writes",
+        action="store_true",
+        help="call tools that could change real data, without a copy from --files",
+    )
+
+
 def whole_number(text: str) -> int:
     if not text.isdecimal() or int(text) < 1:
         raise argparse.ArgumentTypeError(f"'{text}' must be a whole number from 1 up")

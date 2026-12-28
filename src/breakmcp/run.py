@@ -10,6 +10,7 @@ from typing import TextIO
 import httpx2
 from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.shared.exceptions import ConnectionClosedError
+from pydantic import ValidationError
 
 from breakmcp.connect import ConnectError, Server, connect
 from breakmcp.faults import FaultPlan, FaultProxy
@@ -43,9 +44,8 @@ async def run_request(
             server = server.model_copy(update={"cwd": str(copy)})
             run.folder = str(copy)
         async with connect(server, timeout, log) as (client, tools):
-            run.server = (
-                f"{client.server_info.name} {client.server_info.version}".strip()
-            )
+            info = client.server_info
+            run.server = f"{info.name} {info.version}".strip() if info else "unnamed"
             run.tools = [
                 {
                     "name": tool.name,
@@ -120,6 +120,8 @@ async def _send_to_server(client: Client, call: ToolCall, timeout: float) -> Too
         raise ConnectError(f"the server stopped during '{call.name}'") from error
     except MCPError as error:
         return ToolResult(call.id, str(error), True)
+    except ValidationError:
+        return ToolResult(call.id, "The server sent an invalid result", True)
 
     texts: list[str] = []
     images: list[str] = []
@@ -130,4 +132,6 @@ async def _send_to_server(client: Client, call: ToolCall, timeout: float) -> Too
             images.append(f"data:{block.mime_type};base64,{block.data}")
         else:
             texts.append(block.model_dump_json(exclude_none=True))
+    if not texts and not images and result.structured_content is not None:
+        texts.append(json.dumps(result.structured_content, ensure_ascii=False))
     return ToolResult(call.id, "\n".join(texts), bool(result.is_error), tuple(images))

@@ -3,17 +3,27 @@
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import yaml
 from jsonschema import SchemaError
 from jsonschema.validators import validator_for
 from mcp import Tool
+from referencing.exceptions import Unresolvable
 
 from breakmcp.introspect import required_args
 
 KINDS = ("normal", "boundary", "missing_info", "no_tool")
 FIELDS = {"kind", "intent", "expected_tool", "arguments", "also_accept", "missing"}
+
+
+class _Loader(yaml.SafeLoader):
+    """Reads dates as text, since JSON arguments have no dates."""
+
+    yaml_implicit_resolvers: ClassVar = {
+        start: [item for item in items if item[0] != "tag:yaml.org,2002:timestamp"]
+        for start, items in yaml.SafeLoader.yaml_implicit_resolvers.items()
+    }
 
 
 class CaseError(Exception):
@@ -36,7 +46,7 @@ class Case:
 def load_cases(path: Path) -> list[Case]:
     """Read cases from a YAML file. Raises CaseError if the file is malformed."""
     try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+        data = yaml.load(path.read_text(encoding="utf-8"), _Loader)
     except OSError as error:
         raise CaseError(f"could not read '{path}': {error.strerror}") from error
     except (UnicodeDecodeError, yaml.YAMLError) as error:
@@ -53,15 +63,12 @@ def load_cases(path: Path) -> list[Case]:
     return cases
 
 
-def save_cases(cases: Sequence[Case], path: Path) -> None:
-    """Write cases to a new YAML file. Raises CaseError if it already exists."""
-    text = "\n".join(
-        yaml.safe_dump([to_item(case)], sort_keys=False, allow_unicode=True)
-        for case in cases
-    )
+def append_case(case: Case, path: Path) -> None:
+    """Add a case to the end of a YAML file, starting the file if there is none."""
+    text = yaml.safe_dump([to_item(case)], sort_keys=False, allow_unicode=True)
     try:
-        with path.open("x", encoding="utf-8") as file:
-            file.write(text)
+        with path.open("a", encoding="utf-8") as file:
+            file.write(f"\n{text}" if file.tell() else text)
     except OSError as error:
         raise CaseError(f"could not write '{path}': {error.strerror}") from error
 
@@ -162,7 +169,7 @@ def _argument_problems(case: Case, schema: dict[str, Any]) -> list[str]:
         return [f"the server's schema is invalid: {error.message}"]
 
     # JSON Schema allows extra arguments by default, but here they are likely typos.
-    known = schema.get("properties", {})
+    known = _known_arguments(schema)
     problems = [f"unknown argument '{n}'" for n in case.arguments if n not in known]
 
     required = required_args(schema)
@@ -175,7 +182,20 @@ def _argument_problems(case: Case, schema: dict[str, Any]) -> list[str]:
         still_required = [name for name in required if name not in case.missing]
         schema = {**schema, "required": still_required}
 
-    for error in validator(schema).iter_errors(case.arguments):
-        location = ".".join(str(part) for part in error.absolute_path)
-        problems.append(f"{location}: {error.message}" if location else error.message)
+    try:
+        for error in validator(schema).iter_errors(case.arguments):
+            where = ".".join(str(part) for part in error.absolute_path)
+            problems.append(f"{where}: {error.message}" if where else error.message)
+    except Unresolvable as error:
+        problems.append(f"the server's schema has a broken reference: {error}")
     return problems
+
+
+def _known_arguments(schema: dict[str, Any]) -> set[str]:
+    """Name every argument in a schema, including those in its alternatives."""
+    known = set(schema.get("properties", {}))
+    for key in ("allOf", "anyOf", "oneOf"):
+        for branch in schema.get(key, []):
+            if isinstance(branch, dict):
+                known |= _known_arguments(branch)
+    return known

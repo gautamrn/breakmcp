@@ -105,7 +105,7 @@ def cases(tmp_path):
 def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     model = ScriptedModel(call("delete", '{"path": "old.txt"}'), Reply("Deleted."))
-    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda name, tools: model)
     folder = tmp_path / "practice"
     folder.mkdir()
     (folder / "old.txt").touch()
@@ -127,10 +127,10 @@ def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys)
 
 def test_run_command_saves_a_run_that_fails(cases, tmp_path, monkeypatch, capsys):
     model = ScriptedModel(call("crash", "{}"))
-    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda name, tools: model)
 
-    options = ["--case", "1", "--traces", str(tmp_path / "saved"), cases]
-    exit_code = main(["run", *options, FILES.command, *FILES.args])
+    options = ["--allow-writes", "--case", "1", "--traces", str(tmp_path / "saved")]
+    exit_code = main(["run", *options, cases, FILES.command, *FILES.args])
 
     assert exit_code == 1
     assert "error: the server stopped during 'crash'" in capsys.readouterr().err
@@ -167,7 +167,7 @@ def test_a_cut_off_reply_ends_the_run():
 def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
-        "breakmcp.cli.openai_model",
+        "breakmcp.run_command.openai_model",
         lambda name, tools: ScriptedModel(
             call("greet", '{"name": "Leo"}'), Reply("Hi.")
         ),
@@ -176,8 +176,9 @@ def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, caps
     case = "- {intent: Greet Leo., expected_tool: greet, arguments: {name: Leo}}\n"
     cases.write_text(case * 2, encoding="utf-8")
 
-    options = ["--repeat", "2", "--max-cost", "inf", str(cases)]
-    exit_code = main(["run", *options, DEMO.command, *DEMO.args])
+    options = ["--allow-writes", "--max-cost", "inf"]
+    server = [str(cases), DEMO.command, *DEMO.args]
+    exit_code = main(["run", *options, "--repeat", "2", *server])
 
     output = capsys.readouterr().out
     assert exit_code == 0
@@ -191,6 +192,17 @@ def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, caps
         "case-002-run-2.json",
         "server.log",
     ]
+
+    # Resuming adds only what is missing, to the same folder.
+    [folder] = (tmp_path / "traces").glob("*/")
+    resume = ["run", *options, "--resume", str(folder)]
+    assert main([*resume, "--repeat", "3", *server]) == 0
+    output = capsys.readouterr().out
+    assert "4 of 6 runs are already done" in output
+    assert "2 of 2 runs saved" in output
+    assert len(list(folder.glob("case-*.json"))) == 6
+    assert main([*resume, "--model", "other", *server]) == 1
+    assert "this changed: model" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(
@@ -229,7 +241,7 @@ def test_run_command_records_fault_in_trace_and_output(
     monkeypatch.chdir(tmp_path)
     delete = call("delete", '{"path": "old.txt"}')
     model = ScriptedModel(delete, Reply("Could not delete old.txt."))
-    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda name, tools: model)
 
     options = ["--case", "1", "--fault", "timeout", cases]
     exit_code = main(["run", *options, FILES.command, *FILES.args])

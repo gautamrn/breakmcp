@@ -15,6 +15,9 @@ inputs:
   repeat:
     description: Attempts at each case.
     default: "1"
+  allow-writes:
+    description: Set to true if the server's tools may change real data.
+    default: "false"
   max-cost:
     description: Most to spend, in dollars.
     default: "0.25"
@@ -47,6 +50,7 @@ runs:
         MODEL: ${{ inputs.model }}
         REPEAT: ${{ inputs.repeat }}
         MAX_COST: ${{ inputs.max-cost }}
+        ALLOW_WRITES: ${{ inputs.allow-writes == 'true' && '1' || '' }}
         BASELINE: ${{ inputs.baseline }}
         MAX_DROP: ${{ inputs.max-drop }}
         REPORT: ${{ runner.temp }}/breakmcp.md
@@ -61,6 +65,7 @@ runs:
           # SERVER is unquoted so that its arguments are split.
           breakmcp run --repeat "$REPEAT" --max-cost "$MAX_COST" --traces "$root" \
             ${FILES:+--files "$FILES"} ${MODEL:+--model "$MODEL"} \
+            ${ALLOW_WRITES:+--allow-writes} \
             "$CASES" $SERVER || echo "failed=true" >> "$GITHUB_OUTPUT"
           TRACES="$(ls -d "$root"/* | tail -n 1)"
         fi

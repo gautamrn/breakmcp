@@ -9,8 +9,10 @@ from mcp import Tool
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
+from breakmcp.batch import Budget
 from breakmcp.cases import Case, CaseError, case_problems
 from breakmcp.introspect import is_deprecated
+from breakmcp.models import to_usage
 from breakmcp.plans import CasePlan
 
 DEFAULT_MODEL = "gpt-6-luna"
@@ -105,11 +107,16 @@ class _NoToolCase(BaseModel):
 
 
 def generate_cases(
-    plans: Sequence[CasePlan], tools: Sequence[Tool], write_case: CaseWriter
-) -> tuple[list[Case], list[str]]:
-    """Write each planned case. Returns the valid ones and why others were skipped."""
+    plans: Sequence[CasePlan],
+    tools: Sequence[Tool],
+    write_case: CaseWriter,
+    save: Callable[[Case], None],
+) -> list[str]:
+    """Write each planned case, and return why any were skipped.
+
+    Valid ones go to `save` right away, so an error later can't lose them.
+    """
     deprecated = {tool.name for tool in tools if is_deprecated(tool)}
-    cases: list[Case] = []
     skipped: list[str] = []
     for plan in plans:
         try:
@@ -128,11 +135,11 @@ def generate_cases(
             continue
         # An agent that ignores a deprecation warning made the wrong choice.
         accepted = tuple(name for name in case.also_accept if name not in deprecated)
-        cases.append(replace(case, also_accept=accepted))
-    return cases, skipped
+        save(replace(case, also_accept=accepted))
+    return skipped
 
 
-def openai_case_writer(model: str, files: str | None = None) -> CaseWriter:
+def openai_case_writer(model: str, files: str | None, budget: Budget) -> CaseWriter:
     """Return a writer that asks an OpenAI model for each case.
 
     `files` describes the folder the agent will work in, if it has one.
@@ -145,6 +152,7 @@ def openai_case_writer(model: str, files: str | None = None) -> CaseWriter:
         instructions = TOOL_INSTRUCTIONS if plan.tool else NO_TOOL_INSTRUCTIONS
         if files:
             instructions += FILES_INSTRUCTIONS
+        budget.check()
         try:
             response = client.responses.parse(
                 model=model,
@@ -156,7 +164,9 @@ def openai_case_writer(model: str, files: str | None = None) -> CaseWriter:
         except OpenAIError as error:
             raise GenerateError(f"OpenAI request failed: {error}") from error
         except ValidationError as error:
+            # The library doesn't say what this one cost, so it goes uncounted.
             raise CaseError("the model's reply was incomplete") from error
+        budget.spent += to_usage(model, response.usage).cost or 0
         return _to_case(plan, response.output_parsed)
 
     return write_case

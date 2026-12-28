@@ -44,7 +44,11 @@ def response(*output, text="", status="completed", tokens=(0, 0, 0, 0)):
         input_tokens=total, input_tokens_details=details, output_tokens=output_tokens
     )
     return SimpleNamespace(
-        output=list(output), output_text=text, status=status, usage=usage
+        output=list(output),
+        output_text=text,
+        status=status,
+        usage=usage,
+        model="some-model-2026-12-01",
     )
 
 
@@ -64,6 +68,7 @@ def test_a_conversation_keeps_its_history_and_sends_images(openai):
 
     assert first.calls == (ToolCall("id-1", "look", "{}"),)
     assert (second.text, second.calls) == ("A cat.", ())
+    assert second.model == "some-model-2026-12-01"
     assert openai.tools[0]["name"] == "look"
     question, call, result = openai.inputs[1]
     assert question == {"role": "user", "content": "What is in the photo?"}

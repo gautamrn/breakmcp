@@ -1,11 +1,12 @@
 """Decide which test cases a server needs, using only its schemas."""
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
 from mcp import Tool
 
+from breakmcp.cases import Case
 from breakmcp.introspect import is_deprecated, required_args
 
 # Some libraries add these limits to every integer, so they aren't real boundaries.
@@ -45,6 +46,28 @@ def plan_cases(tools: Iterable[Tool]) -> list[CasePlan]:
             plans.append(CasePlan(tool, "missing_info", required[0]))
     plans += [CasePlan(None, "no_tool", topic=topic) for topic in NO_TOOL_TOPICS]
     return plans
+
+
+def remaining_plans(plans: Sequence[CasePlan], cases: Sequence[Case]) -> list[CasePlan]:
+    """Leave out the plans that `cases` already cover."""
+    unused = list(cases)
+    remaining = []
+    for plan in plans:
+        match = next((case for case in unused if _covers(case, plan)), None)
+        if match is None:
+            remaining.append(plan)
+        else:
+            unused.remove(match)
+    return remaining
+
+
+def _covers(case: Case, plan: CasePlan) -> bool:
+    tool = plan.tool.name if plan.tool else None
+    if (case.kind, case.expected_tool) != (plan.kind, tool):
+        return False
+    if plan.kind == "boundary":
+        return case.arguments.get(plan.argument) == plan.value
+    return plan.kind != "missing_info" or plan.argument in case.missing
 
 
 def _number_limits(schema: dict[str, Any]) -> list[tuple[str, float]]:

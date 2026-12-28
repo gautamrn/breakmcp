@@ -1,38 +1,36 @@
 """Command-line entry point for BreakMCP."""
 
-import argparse
 import asyncio
 import logging
 import shutil
 import sys
 from collections.abc import Sequence
-from contextlib import nullcontext
 from pathlib import Path
 
-from dotenv import load_dotenv
-from mcp import StdioServerParameters, Tool
+from mcp import StdioServerParameters
 
 from breakmcp.audit import run_audit
 from breakmcp.audit_score import score_audit
-from breakmcp.batch import Budget, BudgetError, Job, plan_jobs, run_batch
+from breakmcp.batch import BudgetError
 from breakmcp.calibrate import format_calibration, pair_labels
-from breakmcp.cases import Case, CaseError, find_problems, load_cases, save_cases
+from breakmcp.cases import CaseError, find_problems, load_cases
 from breakmcp.connect import ConnectError, Server, fetch_tools
-from breakmcp.faults import FaultError, FaultPlan
+from breakmcp.faults import FaultError
 from breakmcp.gate import GateError
-from breakmcp.generate import GenerateError, generate_cases, openai_case_writer
+from breakmcp.generate import GenerateError
+from breakmcp.generate_command import write_cases
 from breakmcp.grades import ScoreError
-from breakmcp.introspect import build_catalog, format_catalog, is_deprecated
+from breakmcp.introspect import build_catalog, format_catalog
 from breakmcp.judge import score_runs
 from breakmcp.labels import label_runs, load_labels
-from breakmcp.models import Model, ModelError, openai_model
+from breakmcp.models import ModelError
 from breakmcp.options import build_parser
-from breakmcp.plans import plan_cases
 from breakmcp.publish import run_report
 from breakmcp.review import review_hints
-from breakmcp.run import run_request
-from breakmcp.sandbox import SandboxError, describe_files
-from breakmcp.trace import Run, TraceError, new_trace_folder, save_trace
+from breakmcp.run_command import run_cases
+from breakmcp.safety import SafetyError
+from breakmcp.sandbox import SandboxError
+from breakmcp.trace import TraceError
 
 # Problems to report in one line instead of a traceback.
 ERRORS = (
@@ -43,6 +41,7 @@ ERRORS = (
     GateError,
     GenerateError,
     ModelError,
+    SafetyError,
     SandboxError,
     ScoreError,
     TraceError,
@@ -61,81 +60,10 @@ def check_cases(path: Path, server: Server, timeout: float) -> int:
     problems = find_problems(cases, asyncio.run(fetch_tools(server, timeout)))
     for problem in problems:
         print(f"problem in {problem}")
-    print_review_hints(cases)
-    print(f"{len(cases)} cases checked, {len(problems)} problems found")
-    return 1 if problems else 0
-
-
-def print_review_hints(cases: Sequence[Case]) -> None:
     for hint in review_hints(cases):
         print(f"review {hint}")
-
-
-def write_cases(
-    path: Path, model: str, folder: Path | None, server: Server, timeout: float
-) -> int:
-    # Check everything that's free before making paid API calls.
-    if path.exists():
-        raise CaseError(f"'{path}' already exists; choose another name")
-    files = describe_files(folder) if folder else None
-    load_dotenv(".env")
-    writer = openai_case_writer(model, files)
-    tools = asyncio.run(fetch_tools(server, timeout))
-
-    plans = plan_cases(tools)
-
-    for tool in tools:
-        if is_deprecated(tool):
-            print(f"not testing {tool.name}: its description says it's deprecated")
-    print(f"Writing {len(plans)} cases with {model}...")
-    cases, skipped = generate_cases(plans, tools, writer)
-    for reason in skipped:
-        print(f"skipped {reason}")
-    if not cases:
-        raise GenerateError("no valid cases were generated")
-    save_cases(cases, path)
-    print_review_hints(cases)
-    print(f"{len(cases)} cases saved to {path}, {len(skipped)} skipped")
-    return 0
-
-
-def run_cases(options: argparse.Namespace, server: Server) -> int:
-    if options.fault_times and not options.fault:
-        raise FaultError("--fault-times requires --fault")
-    fault = FaultPlan(options.fault, options.fault_times) if options.fault else None
-    jobs = plan_jobs(load_cases(options.cases), options.case, options.repeat)
-    budget = Budget(options.max_cost, options.model)
-    load_dotenv(".env")
-    openai_model(options.model, [])  # Fails now if there's no API key.
-    traces = new_trace_folder(options.traces)
-
-    def start_model(tools: Sequence[Tool]) -> Model:
-        return budget.guard(openai_model(options.model, tools))
-
-    def save(job: Job, run: Run) -> Path:
-        return save_trace(run, job.case, job.number, job.repeat, options.model, traces)
-
-    # With many runs, the server's messages would bury the results.
-    path = traces / "server.log"
-    with path.open("w", encoding="utf-8") if len(jobs) > 1 else nullcontext() as log:
-
-        def attempt(job: Job, run: Run) -> None:
-            # Only the request is passed on, so the model can't see the answer key.
-            request = job.case.intent
-            asyncio.run(
-                run_request(
-                    request,
-                    server,
-                    options.files,
-                    start_model,
-                    options.timeout,
-                    run,
-                    log,
-                    fault,
-                )
-            )
-
-        return 1 if run_batch(jobs, attempt, save) else 0
+    print(f"{len(cases)} cases checked, {len(problems)} problems found")
+    return 1 if problems else 0
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -180,9 +108,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if options.command == "audit":
             return run_audit(options, server)
         if options.command == "generate":
-            return write_cases(
-                options.out, options.model, options.files, server, options.timeout
-            )
+            return write_cases(options, server)
         if options.command == "run":
             return run_cases(options, server)
         return list_tools(server, options.timeout)

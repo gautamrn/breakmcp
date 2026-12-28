@@ -14,12 +14,14 @@ from pathlib import Path
 import yaml
 from dotenv import load_dotenv
 from mcp import Client, MCPError, StdioServerParameters
+from pydantic import ValidationError
 
 from breakmcp.batch import Budget
 from breakmcp.cases import Case, CaseError, load_cases, to_item
 from breakmcp.connect import Server, connect, fetch_tools
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
+from breakmcp.safety import guard_writes
 from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
 from breakmcp.trace import format_cost
 
@@ -45,9 +47,11 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
             print(f"warning: {model} writes cases by default, so it may miss its own")
             print("mistakes; choose another with --reviewer-model\n")
 
+    tools = asyncio.run(fetch_tools(server, options.timeout))
+    called = {case.expected_tool for case in cases if _has_key(case)}
+    guard_writes(tools, called, options.files, options.allow_writes)
     flags = asyncio.run(verify_keys(cases, server, options.files, options.timeout))
     if options.ai:
-        tools = asyncio.run(fetch_tools(server, options.timeout))
         files = describe_files(options.files) if options.files else None
         skip = {flag.number for flag in flags}
         review = review_cases(cases, tools, files, reviewer, budget, skip)
@@ -87,7 +91,7 @@ async def verify_keys(
         raise SandboxError("--files only works with a server that BreakMCP starts")
     flags: list[CaseFlag] = []
     for number, case in enumerate(cases, start=1):
-        if case.expected_tool is None or case.missing:
+        if not _has_key(case):
             continue
         with fresh_copy(folder) if folder else nullcontext() as copy:
             target = server
@@ -100,6 +104,11 @@ async def verify_keys(
     return flags
 
 
+def _has_key(case: Case) -> bool:
+    """Whether the right answer is a call, and not to ask or refuse."""
+    return case.expected_tool is not None and not case.missing
+
+
 async def _try_key(client: Client, tool: str, case: Case, timeout: float) -> str | None:
     try:
         result = await client.call_tool(
@@ -107,6 +116,8 @@ async def _try_key(client: Client, tool: str, case: Case, timeout: float) -> str
         )
     except MCPError as error:
         return f"the answer key's call to '{tool}' failed: {error}"
+    except ValidationError:
+        return f"the answer key's call to '{tool}' got an invalid result"
     if not result.is_error:
         return None
     text = " ".join(block.text for block in result.content if block.type == "text")

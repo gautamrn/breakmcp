@@ -4,6 +4,7 @@ import json
 import textwrap
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
+from itertools import count
 from pathlib import Path
 from typing import Any
 
@@ -74,9 +75,17 @@ class Run:
 
 def new_trace_folder(parent: Path) -> Path:
     """Make a folder in `parent` for the traces of one command."""
-    folder = parent / f"{datetime.now():%Y%m%d-%H%M%S}"
+    name = f"{datetime.now():%Y%m%d-%H%M%S}"
+    folder = parent / name
     try:
-        folder.mkdir(parents=True)
+        parent.mkdir(parents=True, exist_ok=True)
+        # Commands started in the same second each need their own folder.
+        for number in count(2):
+            try:
+                folder.mkdir()
+                break
+            except FileExistsError:
+                folder = parent / f"{name}-{number}"
         # Traces hold whatever the tools returned, so keep them out of git.
         ignore = parent / ".gitignore"
         if not ignore.exists():
@@ -92,14 +101,21 @@ def trace_name(number: int, repeat: int) -> str:
 
 
 def save_trace(
-    run: Run, case: Case, number: int, repeat: int, model: str, folder: Path
+    run: Run,
+    case: Case,
+    number: int,
+    repeat: int,
+    model: str,
+    folder: Path,
+    settings: dict[str, Any] | None = None,
 ) -> Path:
-    """Write a run to a new JSON file in `folder`, and return its path."""
+    """Write a run to a JSON file in `folder`, and return its path."""
     now = datetime.now().astimezone()
     trace = {
         "version": TRACE_VERSION,
         "saved_at": now.isoformat(timespec="seconds"),
         "model": model,
+        "settings": settings,
         "case_number": number,
         "repeat": repeat,
         "case": asdict(case),

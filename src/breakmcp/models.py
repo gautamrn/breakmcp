@@ -64,6 +64,8 @@ class Reply:
     usage: Usage = Usage()
     # The reply hit the length limit. It still has to be paid for.
     cut_off: bool = False
+    # The exact model that replied, since a name can point to newer ones later.
+    model: str | None = None
 
 
 # Sends the user's request, or the results of the last calls, and returns the reply.
@@ -114,7 +116,7 @@ def openai_model(name: str, tools: Sequence[Tool]) -> Model:
         )
         usage = to_usage(name, response.usage)
         cut_off = response.status == "incomplete"
-        return Reply(response.output_text, calls, usage, cut_off)
+        return Reply(response.output_text, calls, usage, cut_off, response.model)
 
     return send
 

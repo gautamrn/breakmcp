@@ -1,0 +1,76 @@
+"""The `run` command: let a model attempt every case, and save what happened."""
+
+import argparse
+import asyncio
+from collections.abc import Sequence
+from contextlib import nullcontext
+from pathlib import Path
+
+from dotenv import load_dotenv
+from mcp import Tool
+
+from breakmcp.batch import Budget, Job, plan_jobs, run_batch
+from breakmcp.cases import load_cases
+from breakmcp.connect import Server, fetch_tools
+from breakmcp.faults import FaultError, FaultPlan
+from breakmcp.models import Model, openai_model
+from breakmcp.provenance import describe_settings, unfinished_jobs
+from breakmcp.run import run_request
+from breakmcp.safety import guard_writes
+from breakmcp.trace import Run, new_trace_folder, save_trace
+
+
+def run_cases(options: argparse.Namespace, server: Server) -> int:
+    # Check everything that's free before making paid API calls.
+    if options.fault_times and not options.fault:
+        raise FaultError("--fault-times requires --fault")
+    fault = FaultPlan(options.fault, options.fault_times) if options.fault else None
+    cases = load_cases(options.cases)
+    jobs = plan_jobs(cases, options.case, options.repeat)
+    budget = Budget(options.max_cost, options.model)
+    load_dotenv(".env")
+    openai_model(options.model, [])  # Fails now if there's no API key.
+    settings = describe_settings(
+        options.model, cases, server, options.files, options.timeout, fault
+    )
+    if options.resume:
+        planned = len(jobs)
+        jobs = unfinished_jobs(jobs, options.resume, settings)
+        print(f"{planned - len(jobs)} of {planned} runs are already done")
+        if not jobs:
+            return 0
+    # If every call gets a fault, none of them reaches the server.
+    if fault is None or fault.times is not None:
+        tools = asyncio.run(fetch_tools(server, options.timeout))
+        guard_writes(tools, None, options.files, options.allow_writes)
+    traces = options.resume or new_trace_folder(options.traces)
+
+    def start_model(tools: Sequence[Tool]) -> Model:
+        return budget.guard(openai_model(options.model, tools))
+
+    def save(job: Job, run: Run) -> Path:
+        return save_trace(
+            run, job.case, job.number, job.repeat, options.model, traces, settings
+        )
+
+    # With many runs, the server's messages would bury the results.
+    path = traces / "server.log"
+    with path.open("a", encoding="utf-8") if len(jobs) > 1 else nullcontext() as log:
+
+        def attempt(job: Job, run: Run) -> None:
+            # Only the request is passed on, so the model can't see the answer key.
+            request = job.case.intent
+            asyncio.run(
+                run_request(
+                    request,
+                    server,
+                    options.files,
+                    start_model,
+                    options.timeout,
+                    run,
+                    log,
+                    fault,
+                )
+            )
+
+        return 1 if run_batch(jobs, attempt, save) else 0
