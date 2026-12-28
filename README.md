@@ -46,7 +46,7 @@ The answer sounds fine. The trace shows that the model deleted the newer entries
 Requires Python 3.11+.
 
 ```sh
-pip install git+https://github.com/gautamrn/breakmcp@v0.8.0
+pip install breakmcp
 ```
 
 To use a model, put `OPENAI_API_KEY=<your key>` in a file named `.env` in the folder you work in.
