@@ -122,6 +122,17 @@ def test_full_and_relative_paths_to_the_same_file_match(path):
     assert passed_right_arguments(EDIT, edit(arguments), SCHEMAS, FOLDER) is True
 
 
+@pytest.mark.parametrize("name", ["content", "newText"])
+def test_text_to_write_must_match_exactly_even_if_it_looks_like_a_path(name):
+    case = Case("Write it.", "write", {"path": "a.txt", "to": [{name: "hello"}]})
+
+    def write(path, text):
+        return [Call("write", {"path": path, "to": [{name: text}]}, False)]
+
+    assert passed_right_arguments(case, write("./a.txt", "hello"), {}, None) is True
+    assert passed_right_arguments(case, write("a.txt", "./hello/"), {}, None) is False
+
+
 @pytest.mark.parametrize(
     "arguments",
     [

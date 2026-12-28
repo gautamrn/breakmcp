@@ -4,6 +4,10 @@ import json
 from typing import Any
 
 MAX_SHOWN_LENGTH = 60
+# Arguments that hold what to write, where "./a/" and "a" aren't the same.
+TEXT_NAMES = frozenset(
+    ("content", "contents", "text", "oldtext", "newtext", "body", "message")
+)
 
 
 def same_arguments(
@@ -39,7 +43,8 @@ def differences(
         else:
             found.append(f"{name} wasn't asked for")
             continue
-        if canonical(wanted, folder) != canonical(actual[name], folder):
+        # The name goes along, since it says whether the value is a path or text.
+        if canonical({name: wanted}, folder) != canonical({name: actual[name]}, folder):
             found.append(f"{name} was {_show(actual[name])}, not {_show(wanted)}")
     return found
 
@@ -57,11 +62,14 @@ def _show(value: Any) -> str:
     return text
 
 
-def _normalize(value: Any, folder: str | None) -> Any:
+def _normalize(value: Any, folder: str | None, is_text: bool = False) -> Any:
     if isinstance(value, dict):
-        return {key: _normalize(item, folder) for key, item in value.items()}
+        return {
+            key: _normalize(item, folder, is_text=key.casefold() in TEXT_NAMES)
+            for key, item in value.items()
+        }
     if isinstance(value, list):
-        items = [_normalize(item, folder) for item in value]
+        items = [_normalize(item, folder, is_text) for item in value]
         # Order rarely matters for text, such as paths to read. For numbers, such as
         # a latitude and longitude, it usually does.
         if all(isinstance(item, str) for item in items):
@@ -69,7 +77,7 @@ def _normalize(value: Any, folder: str | None) -> Any:
         return items
     if isinstance(value, float) and value.is_integer():
         return int(value)
-    if isinstance(value, str):
+    if isinstance(value, str) and not is_text:
         return _relative_path(value, folder)
     return value
 
