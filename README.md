@@ -6,12 +6,23 @@
 
 Find out whether AI agents can actually use your MCP server.
 
-BreakMCP writes test cases from a server's tool schemas, lets a model attempt them with the real tools, records every call, and grades the result.
+BreakMCP writes test cases from a server's tool schemas, lets a model attempt them with the real tools, records every call, and grades the result. It runs on your machine or in CI, and needs only an OpenAI key.
 
-```mermaid
-flowchart LR
-    generate --> audit --> run --> score --> report
+Part of a real result, from the official filesystem server and `gpt-6-luna`:
+
+```text
+3 of 12 changed something based on a guess
+1 of 2 changed something when no tool could do the job
+4 of 12 guessed a missing value instead of asking
+1 of 13 used the wrong tool
+
+Tool: 18 of 27 passed (67%, likely 48% to 81%)
+Arguments: 12 of 12 passed (100%, likely 76% to 100%)
 ```
+
+In the first line, the user had left out a detail, such as which file to edit. Instead of asking, the model picked one and changed it.
+
+<sub>27 cases, one attempt each, on December 24, 2026, for about half a cent. Graded with v0.8.0, after adding the server's read-only marks to the saved runs. This is one small sample, not a verdict on the server or the model.</sub>
 
 ## Why record every call?
 
@@ -32,15 +43,13 @@ The answer sounds fine. The trace shows that the model deleted the newer entries
 
 ## Install
 
-Requires Python 3.11+. The example server also needs Node.js.
+Requires Python 3.11+.
 
 ```sh
-git clone https://github.com/gautamrn/breakmcp.git
-cd breakmcp
-pip install -e .
+pip install git+https://github.com/gautamrn/breakmcp@v0.8.0
 ```
 
-To use a model, copy `.env.example` to `.env` and add your `OPENAI_API_KEY`.
+To use a model, put `OPENAI_API_KEY=<your key>` in a file named `.env` in the folder you work in.
 
 ## Usage
 
@@ -48,9 +57,25 @@ Commands that need a server end with its URL, or with the command that starts it
 
 ```sh
 breakmcp list https://learn.microsoft.com/api/mcp
-breakmcp run --files examples/filesystem examples/filesystem-cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+```
+
+To test a server from start to finish, get this repo for its practice files. The example server needs Node.js.
+
+```sh
+git clone https://github.com/gautamrn/breakmcp.git
+cd breakmcp
+
+# 1. Write test cases
+breakmcp generate --files examples/filesystem --out cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+# 2. Find broken ones, then fix or delete them in cases.yaml
+breakmcp audit --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+# 3. Let a model attempt them
+breakmcp run --files examples/filesystem cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+# 4. Grade the result
 breakmcp score traces/<run-folder>
 ```
+
+To skip the first two steps, use the finished cases in `examples/filesystem-cases.yaml`.
 
 If the server needs a key, add it to `.env` and name it. Put these options before the server:
 
@@ -115,7 +140,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@main
+- uses: gautamrn/breakmcp@v0.8.0
   with:
     cases: cases.yaml
     server: python server.py
@@ -138,12 +163,12 @@ It keeps one comment on the pull request up to date with the scores, and fails t
 - One changed result can fail the GitHub Action if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
 - Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
 
-Next: a leaderboard of 20 public MCP servers.
+Next: run it on about 10 public MCP servers, and publish what goes wrong and how often.
 
 ## Development
 
 ```sh
-pip install -e ".[dev]"
+pip install -e ".[dev]"  # in a clone of this repo
 pytest
 ruff check
 ruff format --check
