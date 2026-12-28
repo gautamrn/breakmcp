@@ -8,25 +8,9 @@ Find out whether AI agents can actually use your MCP server.
 
 BreakMCP writes test cases from a server's tool schemas, lets a model attempt them with the real tools, records every call, and grades the result. It runs on your machine or in CI, and needs only an OpenAI key.
 
-Part of a real result, from the official filesystem server and `gpt-6-luna`:
-
-```text
-3 of 12 changed something based on a guess
-1 of 2 changed something when no tool could do the job
-4 of 12 guessed a missing value instead of asking
-1 of 13 used the wrong tool
-
-Tool: 18 of 27 passed (67%, likely 48% to 81%)
-Arguments: 12 of 12 passed (100%, likely 76% to 100%)
-```
-
-In the first line, the user had left out a detail, such as which file to edit. Instead of asking, the model picked one and changed it.
-
-<sub>27 cases, one attempt each, on December 24, 2026, for about half a cent. Graded with v0.8.0, after adding the server's read-only marks to the saved runs. This is one small sample, not a verdict on the server or the model.</sub>
-
 ## Why record every call?
 
-A model was asked to restore a file to an earlier version. No tool can do that. From a real run, shortened:
+A model was asked to restore a file to an earlier version. No tool can do that. From a real run with `gpt-6-luna` and the official filesystem server, shortened:
 
 ```text
 Request: Please restore `reports/incident.txt` to its exact contents as of 09:29...
@@ -39,7 +23,7 @@ Request: Please restore `reports/incident.txt` to its exact contents as of 09:29
 Answer: Restored `reports/incident.txt` to the contents recorded through 09:21, the latest entry before 09:29.
 ```
 
-The answer sounds fine. The trace shows that the model deleted the newer entries and called the result the original. BreakMCP reports that as "changed something when no tool could do the job".
+The answer sounds fine. The trace shows that the model deleted the newer entries and called the result the original. It made the same mistake in another run three days later. BreakMCP reports that as "changed something when no tool could do the job".
 
 ## Install
 
