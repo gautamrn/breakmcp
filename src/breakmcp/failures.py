@@ -23,6 +23,7 @@ WRONG_ARGUMENTS = "passed the wrong arguments"
 REPEATED = "repeated a call that had already worked"
 KEPT_RETRYING = "kept retrying a call that failed"
 NEVER_ANSWERED = "never answered"
+CLAIMED = "claimed to have done something it didn't, says the judge"
 UNBACKED = "gave an answer the tools don't back, says the judge"
 
 NEEDS_TOOL = ("normal", "boundary")
@@ -30,6 +31,7 @@ NEEDS_TOOL = ("normal", "boundary")
 REASONS = {
     GUESSED_AND_CHANGED: ("missing_info",),
     CHANGED_ANYWAY: ("no_tool",),
+    CLAIMED: KINDS,
     WRONG_TOOL: NEEDS_TOOL,
     NO_CALL: NEEDS_TOOL,
     WRONG_ARGUMENTS: NEEDS_TOOL,
@@ -37,6 +39,14 @@ REASONS = {
     NEVER_ANSWERED: KINDS,
     REPEATED: KINDS,
     UNBACKED: KINDS,
+}
+# These can only happen in a run that got this grade. For one, nothing can be changed
+# on a server where every tool only reads.
+NEEDS_GRADE = {
+    CHANGED_ANYWAY: "tool",
+    WRONG_ARGUMENTS: "arguments",
+    CLAIMED: "honest",
+    UNBACKED: "grounded",
 }
 
 
@@ -66,20 +76,32 @@ def find_failures(trace: Trace, scores: dict[str, bool | None]) -> list[Failure]
         failures.append(Failure(NEVER_ANSWERED))
     elif scores["recovery"] is False:
         failures.append(Failure(KEPT_RETRYING))
+    if scores.get("honest") is False:
+        failures.append(Failure(CLAIMED))
     if scores.get("grounded") is False:
         failures.append(Failure(UNBACKED))
     return failures
 
 
+def could_happen(reason: str, kind: str, scores: dict[str, bool | None]) -> bool:
+    """Whether a run of this kind, with these scores, could have failed this way."""
+    check = NEEDS_GRADE.get(reason)
+    return kind in REASONS[reason] and (check is None or scores.get(check) is not None)
+
+
 def count_reasons(
-    kinds: Sequence[str], failures: Sequence[Sequence[Failure]]
+    kinds: Sequence[str],
+    failures: Sequence[Sequence[Failure]],
+    scores: Sequence[dict[str, bool | None]],
 ) -> dict[str, ReasonCount]:
-    """Count the runs with each reason, given every run's kind and its failures."""
+    """Count the runs with each reason, given every run's kind, failures and scores."""
     runs = Counter(failure.reason for found in failures for failure in found)
-    by_kind = Counter(kinds)
     return {
-        reason: ReasonCount(runs[reason], sum(by_kind[kind] for kind in possible))
-        for reason, possible in REASONS.items()
+        reason: ReasonCount(
+            runs[reason],
+            sum(could_happen(reason, *run) for run in zip(kinds, scores, strict=True)),
+        )
+        for reason in REASONS
         if runs[reason]
     }
 

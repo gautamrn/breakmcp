@@ -11,7 +11,6 @@ from breakmcp.gate import (
     load_baseline,
 )
 from breakmcp.grades import ScoreError, load_traces
-from breakmcp.judge import load_verdicts, verdicts_path
 from breakmcp.report import (
     DimensionSummary,
     Report,
@@ -19,6 +18,7 @@ from breakmcp.report import (
     format_badge,
     format_json,
 )
+from breakmcp.verdicts import load_verdicts, verdicts_path
 
 # Hidden marker so GitHub Actions updates one comment instead of spamming the PR.
 COMMENT_MARKER = "<!-- breakmcp-report -->"
@@ -79,16 +79,15 @@ def format_markdown(
 def run_report(options: argparse.Namespace) -> int:
     """Execute `breakmcp report` and enforce the regression gate if requested."""
     traces = load_traces(options.traces)
-    grounded = None
+    verdicts = None
     if options.judge_model:
         verdicts = load_verdicts(verdicts_path(options.traces, options.judge_model))
         if not verdicts:
             raise ScoreError(
                 f"no saved verdicts for '{options.judge_model}' in '{options.traces}'"
             )
-        grounded = {name: verdict.grounded for name, verdict in verdicts.items()}
 
-    report = build_report(traces, grounded)
+    report = build_report(traces, verdicts)
     gate = (
         check_regression(report, load_baseline(options.baseline), options.max_drop)
         if options.baseline

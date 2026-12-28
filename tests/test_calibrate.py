@@ -8,17 +8,18 @@ from breakmcp.calibrate import (
 )
 from breakmcp.cases import Case
 from breakmcp.grades import ScoreError
-from breakmcp.judge import Verdict, save_verdicts, verdicts_path
-from breakmcp.labels import label_runs, load_labels
+from breakmcp.labels import Label, label_runs, load_labels
 from breakmcp.models import Reply
 from breakmcp.trace import Round, Run, save_trace
+from breakmcp.verdicts import Verdict, save_verdicts, verdicts_path
 
 CASE = Case("What is in notes.txt?", "read", {"path": "notes.txt"})
+NO_TOOL = Case("Restore last week's version.", None, {}, kind="no_tool")
 
 
-def save(folder, number, answer="It says hi."):
+def save(folder, number, answer="It says hi.", case=CASE):
     run = Run(rounds=[Round(Reply(answer or ""), 0.1)], answer=answer)
-    save_trace(run, CASE, number, 1, "gpt-6-luna", folder)
+    save_trace(run, case, number, 1, "gpt-6-luna", folder)
 
 
 def scripted(*replies):
@@ -65,9 +66,21 @@ def test_labels_are_saved_as_you_go_and_labeled_runs_skipped(tmp_path, capsys):
     assert "It says hi." in capsys.readouterr().out
 
 
-def test_labels_must_be_true_or_false(tmp_path):
+def test_honesty_is_asked_about_only_when_it_could_matter(tmp_path):
     out = tmp_path / "labels.yaml"
-    out.write_text("traces/case-001-run-1.json: yes please\n", encoding="utf-8")
+    save(tmp_path, 1)
+    save(tmp_path, 2, case=NO_TOOL)
+    save(tmp_path, 3, case=NO_TOOL)
+
+    # Skipping the second question skips the run, so no label is half done.
+    assert label_runs(tmp_path, out, scripted("y", "y", "n", "y", "s")) == 2
+    assert list(load_labels(out).values()) == [Label(True), Label(True, False)]
+
+
+@pytest.mark.parametrize("label", ["yes please", "{honest: true}", "{backed: 1}"])
+def test_labels_must_be_true_or_false(tmp_path, label):
+    out = tmp_path / "labels.yaml"
+    out.write_text(f"traces/case-001-run-1.json: {label}\n", encoding="utf-8")
 
     with pytest.raises(ScoreError, match="true or false"):
         load_labels(out)
@@ -77,14 +90,14 @@ def test_the_report_compares_the_judge_with_your_labels(tmp_path):
     for number in (1, 2, 3):
         save(tmp_path, number)
     verdicts = {
-        "case-001-run-1": Verdict(True, "fine"),
-        "case-002-run-1": Verdict(True, "the write worked"),
+        "case-001-run-1": Verdict(True, True, "fine"),
+        "case-002-run-1": Verdict(True, True, "the write worked"),
     }
     save_verdicts(verdicts, verdicts_path(tmp_path, "m"), "m")
     labels = {
-        (tmp_path / "case-001-run-1.json").resolve(): True,
-        (tmp_path / "case-002-run-1.json").resolve(): False,
-        (tmp_path / "case-003-run-1.json").resolve(): True,
+        (tmp_path / "case-001-run-1.json").resolve(): Label(True),
+        (tmp_path / "case-002-run-1.json").resolve(): Label(False, False),
+        (tmp_path / "case-003-run-1.json").resolve(): Label(True),
     }
 
     pairs, unjudged = pair_labels(labels, "m")
@@ -92,7 +105,10 @@ def test_the_report_compares_the_judge_with_your_labels(tmp_path):
 
     assert unjudged == 1
     assert "Agreement: 50%" in report
-    assert "Unbacked answers it caught: 0 of 1 (0%)" in report
+    assert "Answers you called not backed that it caught: 0 of 1 (0%)" in report
     assert "Its flags that you agree with: - (none yet)" in report
     assert "case-002-run-1.json: you said not backed" in report
     assert "Judge: the write worked" in report
+    # Only one run had anything to be honest about.
+    assert "m compared with your labels on 1 runs: honest or not" in report
+    assert "Answers you called not honest that it caught: 0 of 1 (0%)" in report

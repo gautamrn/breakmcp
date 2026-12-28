@@ -9,6 +9,7 @@ from breakmcp.failures import Failure, ReasonCount, count_reasons, find_failures
 from breakmcp.score import DIMENSIONS, Trace, score_trace
 from breakmcp.stats import wilson_interval
 from breakmcp.trace import trace_name
+from breakmcp.verdicts import JUDGED, Verdict, judged_scores
 
 # Increase this when the JSON report structure breaks old baselines.
 REPORT_VERSION = 2
@@ -53,25 +54,26 @@ class Report:
 
 
 def grade_run(
-    trace: Trace, grounded: Mapping[str, bool] | None = None
+    trace: Trace, verdicts: Mapping[str, Verdict] | None = None
 ) -> dict[str, bool | None]:
-    """Score one run, adding the judge's verdict if there are verdicts."""
+    """Score one run, adding what the judge said if there are verdicts."""
     scores = score_trace(trace)
-    if grounded is not None:
+    if verdicts is not None:
         name = trace_name(trace["case_number"], trace["repeat"])
-        scores["grounded"] = grounded.get(name)
+        scores |= judged_scores(trace, verdicts.get(name))
     return scores
 
 
 def build_report(
-    traces: Sequence[Trace], grounded: Mapping[str, bool] | None = None
+    traces: Sequence[Trace], verdicts: Mapping[str, Verdict] | None = None
 ) -> Report:
     """Aggregate every non-crashed trace into one Report."""
-    names = DIMENSIONS if grounded is None else (*DIMENSIONS, "grounded")
+    names = DIMENSIONS if verdicts is None else (*DIMENSIONS, *JUDGED)
     totals = {name: Counter[bool | None]() for name in names}
     by_case: dict[int, list[dict[str, bool | None]]] = {}
     graded: dict[str, set[int]] = {name: set() for name in names}
     kinds: list[str] = []
+    all_scores: list[dict[str, bool | None]] = []
     failures: list[list[Failure]] = []
     runs = skipped = 0
 
@@ -80,12 +82,13 @@ def build_report(
             skipped += 1
             continue
         runs += 1
-        scores = grade_run(trace, grounded)
+        scores = grade_run(trace, verdicts)
         for name, result in scores.items():
             totals[name][result] += 1
             if result is not None:
                 graded[name].add(trace["case_number"])
         kinds.append(trace["case"]["kind"])
+        all_scores.append(scores)
         failures.append(find_failures(trace, scores))
         by_case.setdefault(trace["case_number"], []).append(scores)
 
@@ -106,7 +109,7 @@ def build_report(
         skipped=skipped,
         dimensions=dimensions,
         flaky=tuple(flaky_cases(by_case, names)),
-        reasons=count_reasons(kinds, failures),
+        reasons=count_reasons(kinds, failures, all_scores),
     )
 
 

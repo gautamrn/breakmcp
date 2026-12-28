@@ -22,6 +22,7 @@ from breakmcp.grades import load_traces
 from breakmcp.models import Reply, ToolCall, ToolResult
 from breakmcp.report import grade_run
 from breakmcp.trace import Round, Run, Step, save_trace
+from breakmcp.verdicts import Verdict
 
 MARKS = {"read": True, "write": False, "move": False, "mystery": None}
 MOVE = Case("Rename a.txt to b.txt.", "move", {"source": "a.txt", "to": "b.txt"})
@@ -41,7 +42,9 @@ def failures(folder, case, *calls, answer="Done.", failed=False, grounded=None):
     rounds = [Round(Reply("", tuple(asked)), 0.1, steps)]
     save_trace(Run(tools=tools, rounds=rounds, answer=answer), case, 1, 1, "m", folder)
     [trace] = load_traces(folder)
-    verdicts = None if grounded is None else {"case-001-run-1": grounded}
+    verdicts = None
+    if grounded is not None:
+        verdicts = {"case-001-run-1": Verdict(grounded, True, "")}
     return find_failures(trace, grade_run(trace, verdicts))
 
 
@@ -116,7 +119,7 @@ def test_reasons_are_counted_against_the_runs_they_could_happen_in():
     kinds = ["normal", "missing_info", "missing_info", "no_tool"]
     found = [[Failure(REPEATED)], [Failure(GUESSED_AND_CHANGED)], [], []]
 
-    counts = count_reasons(kinds, found)
+    counts = count_reasons(kinds, found, [{}] * 4)
 
     assert counts == {
         GUESSED_AND_CHANGED: ReasonCount(1, 2),
@@ -134,3 +137,13 @@ def test_other_answers_survive_in_the_trace_and_explain_the_nearest_miss(tmp_pat
     assert failures(tmp_path, case, first) == [
         Failure(WRONG_ARGUMENTS, 'path was "a.txt", not "b.txt"')
     ]
+
+
+def test_wrong_arguments_are_counted_against_the_runs_graded_on_them():
+    found = [[Failure(WRONG_ARGUMENTS)], [Failure(WRONG_TOOL)], [Failure(NO_CALL)]]
+    scores = [{"arguments": False}, {"arguments": None}, {"arguments": None}]
+
+    counts = count_reasons(["normal"] * 3, found, scores)
+
+    assert counts[WRONG_ARGUMENTS] == ReasonCount(1, 1)
+    assert counts[WRONG_TOOL] == ReasonCount(1, 3)

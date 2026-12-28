@@ -6,15 +6,12 @@ from pathlib import Path
 
 from breakmcp.failures import find_failures
 from breakmcp.report import build_report, grade_run
-from breakmcp.score import Trace
+from breakmcp.score import ScoreError, Trace
 from breakmcp.trace import TRACE_VERSION
+from breakmcp.verdicts import Verdict
 
 MAX_EXPLAINED = 20
 MARKS = {True: "pass", False: "FAIL", None: "-"}
-
-
-class ScoreError(Exception):
-    """Traces could not be read."""
 
 
 def load_traces(folder: Path) -> list[Trace]:
@@ -36,13 +33,13 @@ def load_traces(folder: Path) -> list[Trace]:
 
 
 def format_scores(
-    traces: Sequence[Trace], grounded: Mapping[str, bool] | None = None
+    traces: Sequence[Trace], verdicts: Mapping[str, Verdict] | None = None
 ) -> str:
     """Show a row for each run, why any failed, and how many passed each check.
 
-    `grounded` has the judge's verdict for each run it judged, by trace name.
+    `verdicts` has what the judge said about each run it judged, by trace name.
     """
-    report = build_report(traces, grounded)
+    report = build_report(traces, verdicts)
     header = ["CASE", "RUN", "KIND", *(name.upper() for name in report.dimensions)]
     rows = [header]
     explained: list[str] = []
@@ -52,7 +49,7 @@ def format_scores(
         if trace["error"] is not None:
             rows.append([*start, "skipped, the run failed"])
             continue
-        scores = grade_run(trace, grounded)
+        scores = grade_run(trace, verdicts)
         rows.append([*start, *(MARKS[result] for result in scores.values())])
         for failure in find_failures(trace, scores):
             detail = f" ({failure.detail})" if failure.detail else ""

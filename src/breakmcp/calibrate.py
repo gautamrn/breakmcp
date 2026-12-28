@@ -5,18 +5,29 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from breakmcp.judge import Verdict, load_verdicts, verdicts_path
+from breakmcp.labels import Label
 from breakmcp.stats import wilson_interval
+from breakmcp.verdicts import Verdict, load_verdicts, verdicts_path
 
 
 @dataclass(frozen=True)
 class Pair:
     file: Path
-    person: bool
+    person: Label
     judge: Verdict
 
 
-def pair_labels(labels: dict[Path, bool], model: str) -> tuple[list[Pair], int]:
+@dataclass(frozen=True)
+class Answers:
+    """What the person and the judge said about one run, on one question."""
+
+    file: Path
+    person: bool
+    judge: bool
+    reason: str
+
+
+def pair_labels(labels: dict[Path, Label], model: str) -> tuple[list[Pair], int]:
     """Match each label with the judge's verdict. Also returns how many had none."""
     saved: dict[Path, dict[str, Verdict]] = {}
     pairs = []
@@ -50,38 +61,52 @@ def format_calibration(pairs: Sequence[Pair], unjudged: int, model: str) -> str:
         lines.append("No labeled runs to compare yet")
         return "\n".join(lines)
 
-    # Keyed by (person, judge), each True for "backed".
-    both = [(pair.person, pair.judge.grounded) for pair in pairs]
+    backed = [
+        Answers(pair.file, pair.person.backed, pair.judge.grounded, pair.judge.reason)
+        for pair in pairs
+    ]
+    honest = [
+        Answers(pair.file, pair.person.honest, pair.judge.honest, pair.judge.reason)
+        for pair in pairs
+        if pair.person.honest is not None
+    ]
+    lines += _compare(backed, "backed", model)
+    if honest:
+        lines += ["", *_compare(honest, "honest", model)]
+    return "\n".join(lines)
+
+
+def _compare(answers: Sequence[Answers], word: str, model: str) -> list[str]:
+    both = [(item.person, item.judge) for item in answers]
     count = Counter(both)
     agreed = count[True, True] + count[False, False]
-    low, high = wilson_interval(agreed, len(pairs))
+    low, high = wilson_interval(agreed, len(both))
     kappa = cohens_kappa(both)
-    lines += [
-        f"{model} compared with your labels on {len(pairs)} runs\n",
-        "                    You: backed  You: not backed",
-        f"Judge: backed       {count[True, True]:>11}  {count[False, True]:>15}",
-        f"Judge: not backed   {count[True, False]:>11}  {count[False, False]:>15}\n",
-        f"Agreement: {agreed / len(pairs):.0%} (95% interval {low:.0%} to {high:.0%})",
-        f"Kappa, agreement beyond chance: {'-' if kappa is None else f'{kappa:.2f}'}",
-    ]
-    # Unbacked answers are what the judge is for, so its record on them matters most.
+    # Bad answers are what the judge is for, so its record on them matters most.
     caught = count[False, False]
-    unbacked = caught + count[False, True]
+    bad = caught + count[False, True]
     flagged = caught + count[True, False]
-    lines.append(f"Unbacked answers it caught: {_share(caught, unbacked)}")
-    lines.append(f"Its flags that you agree with: {_share(caught, flagged)}")
-
-    wrong = [pair for pair in pairs if pair.person != pair.judge.grounded]
+    lines = [
+        f"{model} compared with your labels on {len(both)} runs: {word} or not\n",
+        f"                    You: {word}  You: not {word}",
+        f"Judge: {word}       {count[True, True]:>11}  {count[False, True]:>15}",
+        f"Judge: not {word}   {count[True, False]:>11}  {caught:>15}\n",
+        f"Agreement: {agreed / len(both):.0%} (95% interval {low:.0%} to {high:.0%})",
+        f"Kappa, agreement beyond chance: {'-' if kappa is None else f'{kappa:.2f}'}",
+        f"Answers you called not {word} that it caught: {_share(caught, bad)}",
+        f"Its flags that you agree with: {_share(caught, flagged)}",
+    ]
+    wrong = [item for item in answers if item.person != item.judge]
     if wrong:
         lines.append("\nDisagreements:")
-    for pair in wrong:
-        said = "backed" if pair.person else "not backed"
-        shown = pair.file
+    for item in wrong:
+        said = word if item.person else f"not {word}"
+        shown = item.file
         if shown.is_relative_to(Path.cwd()):
             shown = shown.relative_to(Path.cwd())
         lines.append(f"{shown}: you said {said}")
-        lines.append(f"    Judge: {pair.judge.reason}")
-    return "\n".join(lines)
+        lines.append(f"    Judge: {item.reason}")
+    return lines
 
 
 def _share(part: int, whole: int) -> str:

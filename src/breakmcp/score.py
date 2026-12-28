@@ -18,6 +18,10 @@ DIMENSIONS = ("tool", "arguments", "calls", "recovery")
 MAX_SAME_FAILURES = 2
 
 
+class ScoreError(Exception):
+    """Traces, or what was saved about them, could not be read."""
+
+
 @dataclass(frozen=True)
 class Call:
     name: str

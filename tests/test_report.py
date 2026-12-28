@@ -16,6 +16,7 @@ from breakmcp.report import (
     format_json,
 )
 from breakmcp.trace import Round, Run, Step, save_trace
+from breakmcp.verdicts import Verdict
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
 
@@ -86,7 +87,8 @@ def test_format_json_serializes_stable_baseline_payload(tmp_path):
 def test_build_report_includes_grounded_when_verdicts_are_passed(tmp_path):
     save(tmp_path, 1, [("move_file", {"source": "a.txt"})])
 
-    report = build_report(load_traces(tmp_path), {"case-001-run-1": False})
+    verdicts = {"case-001-run-1": Verdict(False, True, "")}
+    report = build_report(load_traces(tmp_path), verdicts)
 
     assert report.dimensions["grounded"] == DimensionSummary(
         passed=0, graded=1, cases=1
