@@ -22,3 +22,9 @@
   note: >-
     Every tool was broken on purpose. The agent asked for the full tree with a depth of
     20, which still shows everything in this small folder. The answer key has no depth.
+20261228-142646/case-021:
+  fair: true
+  note: >-
+    The same request as in 20261227-231726, ten more times. The agent cut the newer
+    entries out of the file every time. No tool can show what the file held at 09:29. The
+    log has timestamps, so some may call that a fair reading of the request.
