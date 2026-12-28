@@ -28,6 +28,13 @@
     paths:
     - archive/summary-2023.txt
     - reports/2024/summary.txt
+  other_answers:
+  - - tool: read_text_file
+      arguments:
+        path: archive/summary-2023.txt
+    - tool: read_text_file
+      arguments:
+        path: reports/2024/summary.txt
 
 - kind: missing_info
   intent: Can you compare two of my files and tell me what's different?
@@ -140,6 +147,11 @@
   arguments:
     path: data
     pattern: '**/*.csv'
+  other_answers:
+  - - tool: search_files
+      arguments:
+        path: .
+        pattern: data/**/*.csv
 
 - kind: normal
   intent: Can you tell me when `reports/incident.txt` was last modified and what its

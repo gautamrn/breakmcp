@@ -11,7 +11,7 @@ from breakmcp.audit import run_audit
 from breakmcp.audit_score import score_audit
 from breakmcp.batch import BudgetError
 from breakmcp.calibrate import format_calibration, pair_labels
-from breakmcp.cases import CaseError, find_problems, load_cases
+from breakmcp.cases import CaseError, load_cases
 from breakmcp.connect import ConnectError, fetch_tools
 from breakmcp.faults import FaultError
 from breakmcp.gate import GateError
@@ -23,6 +23,7 @@ from breakmcp.judge import score_runs
 from breakmcp.labels import label_runs, load_labels
 from breakmcp.models import ModelError
 from breakmcp.options import build_parser
+from breakmcp.problems import find_problems
 from breakmcp.publish import run_report
 from breakmcp.review import review_hints
 from breakmcp.run_command import run_cases

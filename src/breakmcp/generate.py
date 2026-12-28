@@ -10,10 +10,11 @@ from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.batch import Budget
-from breakmcp.cases import Case, CaseError, case_problems
+from breakmcp.cases import Case, CaseError
 from breakmcp.introspect import is_deprecated
 from breakmcp.models import to_usage
 from breakmcp.plans import CasePlan
+from breakmcp.problems import case_problems
 
 DEFAULT_MODEL = "gpt-6-luna"
 MAX_OUTPUT_TOKENS = 4000

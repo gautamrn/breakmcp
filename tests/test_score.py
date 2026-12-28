@@ -1,6 +1,6 @@
 import pytest
 
-from breakmcp.cases import Case
+from breakmcp.cases import Answer, Case
 from breakmcp.score import (
     Call,
     chose_right_tool,
@@ -215,3 +215,30 @@ def test_arguments_arent_graded_when_no_accepted_tool_was_called():
     assert passed_right_arguments(EDIT, [], SCHEMAS, FOLDER) is None
     assert passed_right_arguments(NO_TOOL, [], SCHEMAS, FOLDER) is None
     assert passed_right_arguments(missing, [Call("read", {}, False)], {}, None) is None
+
+
+READ_BOTH = Case(
+    "Compare a.txt and b.txt.",
+    "read_many",
+    {"paths": ["a.txt", "b.txt"]},
+    other_answers=(
+        (Answer("read", {"path": "a.txt"}), Answer("read", {"path": "b.txt"})),
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("calls", "tool", "arguments"),
+    [
+        ([("read_many", {"paths": ["b.txt", "a.txt"]})], True, True),
+        ([("read", {"path": "b.txt"}), ("read", {"path": "a.txt"})], True, True),
+        # Half of an answer isn't one.
+        ([("read", {"path": "a.txt"})], True, False),
+        ([("list", {})], False, None),
+    ],
+)
+def test_any_complete_right_answer_passes(calls, tool, arguments):
+    made = [Call(name, given, False) for name, given in calls]
+
+    assert chose_right_tool(READ_BOTH, [call.name for call in made], {}) is tool
+    assert passed_right_arguments(READ_BOTH, made, {}, None) is arguments

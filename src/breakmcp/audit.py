@@ -17,7 +17,7 @@ from mcp import Client, MCPError, StdioServerParameters
 from pydantic import ValidationError
 
 from breakmcp.batch import Budget
-from breakmcp.cases import Case, CaseError, load_cases, to_item
+from breakmcp.cases import Answer, Case, CaseError, load_cases, to_item
 from breakmcp.connect import connect, fetch_tools
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
@@ -49,7 +49,7 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
             print("mistakes; choose another with --reviewer-model\n")
 
     tools = asyncio.run(fetch_tools(server, options.timeout))
-    called = {case.expected_tool for case in cases if _has_key(case)}
+    called = {part.tool for case in cases for answer in case.answers for part in answer}
     guard_writes(tools, called, options.files, options.allow_writes)
     flags = asyncio.run(verify_keys(cases, server, options.files, options.timeout))
     if options.ai:
@@ -84,45 +84,52 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
 async def verify_keys(
     cases: Sequence[Case], server: Server, folder: Path | None, timeout: float
 ) -> list[CaseFlag]:
-    """Make the call in each answer key, and flag the keys that fail.
+    """Make the calls in every right answer, and flag the cases where one fails.
 
-    Each runs in a fresh copy of `folder`, so one key can't break the next.
+    Each answer runs in a fresh copy of `folder`, so it can't break the next.
     """
     if folder and not isinstance(server, StdioServerParameters):
         raise SandboxError("--files only works with a server that BreakMCP starts")
     flags: list[CaseFlag] = []
     for number, case in enumerate(cases, start=1):
-        if not _has_key(case):
-            continue
-        with fresh_copy(folder) if folder else nullcontext() as copy:
-            target = server
-            if copy and isinstance(server, StdioServerParameters):
-                target = server.model_copy(update={"cwd": str(copy)})
-            async with connect(target, timeout) as (client, _):
-                problem = await _try_key(client, case.expected_tool, case, timeout)
-        if problem:
-            flags.append(CaseFlag(number, "key", problem))
+        for position, answer in enumerate(case.answers):
+            with fresh_copy(folder) if folder else nullcontext() as copy:
+                target = server
+                if copy and isinstance(server, StdioServerParameters):
+                    target = server.model_copy(update={"cwd": str(copy)})
+                async with connect(target, timeout) as (client, _):
+                    problem = await _try_answer(client, answer, timeout)
+            if problem:
+                owner = "another answer's" if position else "the answer key's"
+                flags.append(CaseFlag(number, "key", f"{owner} {problem}"))
+                break
     return flags
 
 
-def _has_key(case: Case) -> bool:
-    """Whether the right answer is a call, and not to ask or refuse."""
-    return case.expected_tool is not None and not case.missing
+async def _try_answer(
+    client: Client, answer: Sequence[Answer], timeout: float
+) -> str | None:
+    """Make each call in turn, and describe the first that fails."""
+    for part in answer:
+        problem = await _try_call(client, part, timeout)
+        if problem:
+            return problem
+    return None
 
 
-async def _try_key(client: Client, tool: str, case: Case, timeout: float) -> str | None:
+async def _try_call(client: Client, part: Answer, timeout: float) -> str | None:
     try:
         result = await client.call_tool(
-            tool, case.arguments, read_timeout_seconds=timeout
+            part.tool, part.arguments, read_timeout_seconds=timeout
         )
     except MCPError as error:
-        return f"the answer key's call to '{tool}' failed: {error}"
+        return f"call to '{part.tool}' failed: {error}"
     except ValidationError:
-        return f"the answer key's call to '{tool}' got an invalid result"
+        return f"call to '{part.tool}' got an invalid result"
     if not result.is_error:
         return None
     text = " ".join(block.text for block in result.content if block.type == "text")
-    return f"the answer key's call to '{tool}' failed: {text or 'no reason given'}"
+    return f"call to '{part.tool}' failed: {text or 'no reason given'}"
 
 
 def pick_sample(numbers: Sequence[int], fraction: float, seed: int = 0) -> list[int]:

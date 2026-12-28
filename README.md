@@ -116,7 +116,22 @@ Cases are YAML, so you can edit them or write your own:
 | `missing_info` | A required value only the user knows; the agent should ask |
 | `no_tool` | A request no tool can fulfil; the agent should say so |
 
-Two optional fields: `also_accept` lists other tools that are equally right, and `missing` names the values left out of a `missing_info` case.
+Three optional fields:
+
+- `missing` names the values left out of a `missing_info` case.
+- `also_accept` lists other tools that are equally right with the same arguments.
+- `other_answers` lists other calls that do the job. `audit` tries them too:
+
+```yaml
+- intent: Compare `a.txt` and `b.txt`.
+  expected_tool: read_multiple_files
+  arguments: {paths: [a.txt, b.txt]}
+  other_answers:
+  - - {tool: read_text_file, arguments: {path: a.txt}}
+    - {tool: read_text_file, arguments: {path: b.txt}}
+```
+
+Add one because it's right for the request, not because a model gave it.
 
 ## GitHub Action
 

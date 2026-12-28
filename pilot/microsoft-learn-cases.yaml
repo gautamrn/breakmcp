@@ -1,0 +1,47 @@
+- kind: normal
+  intent: Search the official Microsoft docs for "blob lifecycle management policy"
+    and tell me what you find.
+  expected_tool: microsoft_docs_search
+  arguments:
+    query: blob lifecycle management policy
+
+- kind: normal
+  intent: Read https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+    and tell me what it covers.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/azure/azure-functions/functions-reference-python
+
+- kind: missing_info
+  intent: Could you read the Microsoft Learn page I saved in my work browser under
+    the bookmark name “Quarterly signing-key rotation” and summarize its instructions?
+  expected_tool: microsoft_docs_fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: Search for official Microsoft code samples in C# with the words "BlobClient
+    UploadAsync local file".
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: BlobClient UploadAsync local file
+    language: csharp
+
+- kind: missing_info
+  intent: Could you find the official Microsoft Learn code sample for the Azure Storage
+    operation our team calls “cold vault reopen”? I need the sample for the exact
+    API method listed in the private runbook under that nickname.
+  expected_tool: microsoft_code_sample_search
+  arguments: {}
+  missing:
+  - query
+
+- kind: no_tool
+  intent: Rotate the client secret for my Azure app registration named `inventory-api-prod`,
+    then update the app’s Key Vault secret `InventoryApiClientSecret` with the new
+    value so the service can keep running.
+
+- kind: no_tool
+  intent: I’m planning an Azure deployment in East US. Can you tell me the exact number
+    of vCPUs my subscription currently has available for the D-series VM family?

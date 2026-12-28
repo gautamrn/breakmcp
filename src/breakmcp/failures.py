@@ -5,8 +5,15 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from breakmcp.arguments import differences
-from breakmcp.cases import KINDS
-from breakmcp.score import Trace, calls_in, case_in, changes_things, read_only_marks
+from breakmcp.cases import KINDS, Answer
+from breakmcp.score import (
+    Trace,
+    answers_tried,
+    calls_in,
+    case_in,
+    changes_things,
+    read_only_marks,
+)
 
 GUESSED_AND_CHANGED = "changed something based on a guess"
 GUESSED = "guessed a missing value instead of asking"
@@ -98,15 +105,19 @@ def _explain_tool(trace: Trace) -> Failure:
 
 
 def _closest_call(trace: Trace) -> str:
-    """Describe what was wrong in the call that came nearest to the answer key."""
-    case = case_in(trace)
+    """Describe what was wrong in the calls that came nearest to a right answer."""
+    calls = calls_in(trace)
     schemas = {tool["name"]: tool["input_schema"] for tool in trace["tools"]}
-    accepted = (case.expected_tool, *case.also_accept)
-    problems = [
-        differences(
-            case.arguments, call.arguments, schemas.get(call.name), trace["folder"]
-        )
-        for call in calls_in(trace)
-        if call.name in accepted
-    ]
-    return "; ".join(min(problems, key=len))
+
+    def problems(part: Answer) -> list[str]:
+        schema = schemas.get(part.tool)
+        found = [
+            differences(part.arguments, call.arguments, schema, trace["folder"])
+            for call in calls
+            if call.name == part.tool
+        ]
+        return min(found, key=len)
+
+    tried = answers_tried(case_in(trace), [call.name for call in calls])
+    wrong = [[text for part in answer for text in problems(part)] for answer in tried]
+    return "; ".join(min(wrong, key=len))

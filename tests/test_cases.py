@@ -4,8 +4,9 @@ from pathlib import Path
 import pytest
 from mcp import Tool
 
-from breakmcp.cases import Case, CaseError, append_case, find_problems, load_cases
+from breakmcp.cases import Answer, Case, CaseError, append_case, load_cases
 from breakmcp.cli import main
+from breakmcp.problems import find_problems
 
 TESTS = Path(__file__).parent
 DEMO_CASES = TESTS / "cases" / "demo.yaml"
@@ -42,6 +43,18 @@ def test_load_cases_reads_every_field():
         ("- {intent: Hi, expected_tool: greet, missing: [name]}", "'missing' must"),
         ("- {intent: Hi, kind: no_tool, expected_tool: greet}", "no_tool case can't"),
         ("- intent: [", "not valid YAML"),
+        (
+            "- {intent: Hi, expected_tool: a, other_answers: [{tool: b}]}",
+            "lists of calls",
+        ),
+        (
+            "- {intent: Hi, expected_tool: a, other_answers: [[{tool: b}]]}",
+            "lists of calls",
+        ),
+        (
+            "- {intent: Hi, expected_tool: a, kind: missing_info, missing: [x], other_answers: []}",
+            "missing_info case can't",
+        ),
     ],
 )
 def test_load_cases_rejects_malformed_files(tmp_path, text, message):
@@ -153,4 +166,17 @@ def test_arguments_that_only_an_alternative_defines_are_known():
     assert find_problems([Case("Hi", "find", {"id": 5})], [tool]) == []
     assert find_problems([Case("Hi", "find", {"id": 5, "x": 1})], [tool]) == [
         "case 1: unknown argument 'x'"
+    ]
+
+
+def test_other_answers_are_saved_loaded_and_checked(tmp_path):
+    path = tmp_path / "cases.yaml"
+    twice = (Answer("add", {"a": 5, "b": 2}), Answer("add", {"a": 7}))
+    case = Case("What is 5+2+2?", "add", {"a": 5, "b": 4}, other_answers=(twice,))
+
+    append_case(case, path)
+
+    assert load_cases(path) == [case]
+    assert find_problems([case], [ADD]) == [
+        "case 1: other answer 1: 'b' is a required property"
     ]

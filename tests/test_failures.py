@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from breakmcp.cases import Case
+from breakmcp.cases import Answer, Case
 from breakmcp.failures import (
     CHANGED_ANYWAY,
     GUESSED,
@@ -123,3 +123,14 @@ def test_reasons_are_counted_against_the_runs_they_could_happen_in():
 
     assert counts == {GUESSED: ReasonCount(1, 2), REPEATED: ReasonCount(1, 4)}
     assert list(counts) == [GUESSED, REPEATED], "the worst reason comes first"
+
+
+def test_other_answers_survive_in_the_trace_and_explain_the_nearest_miss(tmp_path):
+    both = (Answer("read", {"path": "a.txt"}), Answer("read", {"path": "b.txt"}))
+    case = Case("Compare them.", "move", {}, other_answers=(both,))
+    first, second = ("read", {"path": "a.txt"}), ("read", {"path": "b.txt"})
+
+    assert failures(tmp_path, case, first, second) == []
+    assert failures(tmp_path, case, first) == [
+        Failure(WRONG_ARGUMENTS, 'path was "a.txt", not "b.txt"')
+    ]

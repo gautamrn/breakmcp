@@ -1,20 +1,21 @@
-"""Read test cases from YAML and check them against a server's tools."""
+"""Read test cases from YAML files, and write them."""
 
-from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
 
 import yaml
-from jsonschema import SchemaError
-from jsonschema.validators import validator_for
-from mcp import Tool
-from referencing.exceptions import Unresolvable
-
-from breakmcp.introspect import required_args
 
 KINDS = ("normal", "boundary", "missing_info", "no_tool")
-FIELDS = {"kind", "intent", "expected_tool", "arguments", "also_accept", "missing"}
+FIELDS = {
+    "kind",
+    "intent",
+    "expected_tool",
+    "arguments",
+    "also_accept",
+    "other_answers",
+    "missing",
+}
 
 
 class _Loader(yaml.SafeLoader):
@@ -31,6 +32,14 @@ class CaseError(Exception):
 
 
 @dataclass(frozen=True)
+class Answer:
+    """One call that a right answer makes."""
+
+    tool: str
+    arguments: dict[str, Any]
+
+
+@dataclass(frozen=True)
 class Case:
     intent: str
     # None for a no_tool case, where the agent should say it can't, and call nothing.
@@ -41,6 +50,17 @@ class Case:
     kind: str = "normal"
     # Required arguments the user left out. The agent should ask, not call the tool.
     missing: tuple[str, ...] = ()
+    # Other calls that do the job. Each answer needs all of its calls, in any order.
+    other_answers: tuple[tuple[Answer, ...], ...] = ()
+
+    @property
+    def answers(self) -> tuple[tuple[Answer, ...], ...]:
+        """Every right answer, the key first. None if the right thing is to not call."""
+        if self.expected_tool is None or self.missing:
+            return ()
+        names = (self.expected_tool, *self.also_accept)
+        same = tuple((Answer(name, self.arguments),) for name in names)
+        return same + self.other_answers
 
 
 def load_cases(path: Path) -> list[Case]:
@@ -73,32 +93,6 @@ def append_case(case: Case, path: Path) -> None:
         raise CaseError(f"could not write '{path}': {error.strerror}") from error
 
 
-def find_problems(cases: Sequence[Case], tools: Iterable[Tool]) -> list[str]:
-    """Describe every way the cases disagree with the server's schemas."""
-    tools = list(tools)
-    return [
-        f"case {number}: {problem}"
-        for number, case in enumerate(cases, start=1)
-        for problem in case_problems(case, tools)
-    ]
-
-
-def case_problems(case: Case, tools: Iterable[Tool]) -> list[str]:
-    """Describe every way one case disagrees with the server's schemas."""
-    if case.expected_tool is None:
-        return []
-    schemas = {tool.name: tool.input_schema for tool in tools}
-    problems = []
-    for name in (case.expected_tool, *case.also_accept):
-        if name not in schemas:
-            problems.append(f"the server has no tool named '{name}'")
-            continue
-        prefix = "" if name == case.expected_tool else f"also_accept '{name}': "
-        found = _argument_problems(case, schemas[name])
-        problems += [prefix + problem for problem in found]
-    return problems
-
-
 def _parse_case(item: Any) -> Case:
     if not isinstance(item, dict):
         raise CaseError("must be a set of fields")
@@ -122,6 +116,8 @@ def _parse_case(item: Any) -> Case:
     missing = _parse_names(item, "missing")
     if bool(missing) != (kind == "missing_info"):
         raise CaseError("'missing' must be used with 'kind: missing_info'")
+    if missing and "other_answers" in item:
+        raise CaseError("a missing_info case can't have 'other_answers'")
     return Case(
         intent=item["intent"],
         expected_tool=item["expected_tool"],
@@ -129,6 +125,7 @@ def _parse_case(item: Any) -> Case:
         also_accept=_parse_names(item, "also_accept"),
         kind=kind,
         missing=missing,
+        other_answers=_parse_answers(item.get("other_answers", [])),
     )
 
 
@@ -145,6 +142,25 @@ def _parse_names(item: dict, field: str) -> tuple[str, ...]:
     return tuple(names)
 
 
+def _parse_answers(answers: Any) -> tuple[tuple[Answer, ...], ...]:
+    problem = CaseError(
+        "'other_answers' must be lists of calls with 'tool' and 'arguments'"
+    )
+    if not isinstance(answers, list):
+        raise problem
+    for answer in answers:
+        if not isinstance(answer, list) or not answer:
+            raise problem
+        for call in answer:
+            if not isinstance(call, dict) or set(call) != {"tool", "arguments"}:
+                raise problem
+            if not isinstance(call["tool"], str) or not isinstance(
+                call["arguments"], dict
+            ):
+                raise problem
+    return tuple(tuple(Answer(**call) for call in answer) for answer in answers)
+
+
 def to_item(case: Case) -> dict[str, Any]:
     if case.expected_tool is None:
         return {"kind": case.kind, "intent": case.intent}
@@ -156,46 +172,11 @@ def to_item(case: Case) -> dict[str, Any]:
     }
     if case.also_accept:
         item["also_accept"] = list(case.also_accept)
+    if case.other_answers:
+        item["other_answers"] = [
+            [{"tool": call.tool, "arguments": call.arguments} for call in answer]
+            for answer in case.other_answers
+        ]
     if case.missing:
         item["missing"] = list(case.missing)
     return item
-
-
-def _argument_problems(case: Case, schema: dict[str, Any]) -> list[str]:
-    validator = validator_for(schema)
-    try:
-        validator.check_schema(schema)
-    except SchemaError as error:
-        return [f"the server's schema is invalid: {error.message}"]
-
-    # JSON Schema allows extra arguments by default, but here they are likely typos.
-    known = _known_arguments(schema)
-    problems = [f"unknown argument '{n}'" for n in case.arguments if n not in known]
-
-    required = required_args(schema)
-    for name in case.missing:
-        if name not in required:
-            problems.append(f"'{name}' is marked missing but isn't required")
-        if name in case.arguments:
-            problems.append(f"'{name}' is marked missing but has a value")
-    if case.missing:
-        still_required = [name for name in required if name not in case.missing]
-        schema = {**schema, "required": still_required}
-
-    try:
-        for error in validator(schema).iter_errors(case.arguments):
-            where = ".".join(str(part) for part in error.absolute_path)
-            problems.append(f"{where}: {error.message}" if where else error.message)
-    except Unresolvable as error:
-        problems.append(f"the server's schema has a broken reference: {error}")
-    return problems
-
-
-def _known_arguments(schema: dict[str, Any]) -> set[str]:
-    """Name every argument in a schema, including those in its alternatives."""
-    known = set(schema.get("properties", {}))
-    for key in ("allOf", "anyOf", "oneOf"):
-        for branch in schema.get(key, []):
-            if isinstance(branch, dict):
-                known |= _known_arguments(branch)
-    return known

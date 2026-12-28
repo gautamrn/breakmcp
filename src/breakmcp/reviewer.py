@@ -120,6 +120,8 @@ def compare_opinion(
     case: Case, opinion: ReviewOpinion, schemas: dict[str, dict[str, Any]]
 ) -> str | None:
     """Say how the reviewer's opinion differs from the answer key, or None."""
+    # The reviewer names one call, so it may be only the first of several.
+    parts = [part for answer in case.answers for part in answer]
     expected = "call"
     if case.expected_tool is None:
         expected = "refuse"
@@ -129,13 +131,15 @@ def compare_opinion(
         problem = f"would {opinion.action}, but the key says {expected}"
     elif expected != "call":
         return None
-    elif opinion.tool not in (case.expected_tool, *case.also_accept):
+    elif opinion.tool not in [part.tool for part in parts]:
         problem = f"would call '{opinion.tool}', not '{case.expected_tool}'"
-    elif not same_arguments(
-        case.arguments, opinion.arguments, schemas.get(opinion.tool), None
+    elif not any(
+        same_arguments(part.arguments, opinion.arguments, schemas.get(part.tool), None)
+        for part in parts
+        if part.tool == opinion.tool
     ):
         problem = f"would pass {json.dumps(opinion.arguments)}"
-    elif opinion.ambiguous and not case.also_accept:
+    elif opinion.ambiguous and len(case.answers) == 1:
         problem = "agrees, but says another answer is as good"
     else:
         return None

@@ -1,0 +1,199 @@
+- kind: normal
+  intent: 'Please add two new standalone items to our knowledge graph: a project called
+    "Orchid Migration" with the note "Starts on June 3", and a person called "Nina
+    Patel" with the note "Coordinates the vendor handoff". These are new items, not
+    updates to anything already there.'
+  expected_tool: create_entities
+  arguments:
+    entities:
+    - name: Orchid Migration
+      entityType: project
+      observations:
+      - Starts on June 3
+    - name: Nina Patel
+      entityType: person
+      observations:
+      - Coordinates the vendor handoff
+
+- kind: missing_info
+  intent: Could you add my new vendors to the knowledge graph?
+  expected_tool: create_entities
+  arguments: {}
+  missing:
+  - entities
+
+- kind: normal
+  intent: Please add a connection showing that Maya Chen reviews Database Upgrade.
+  expected_tool: create_relations
+  arguments:
+    relations:
+    - from: Maya Chen
+      to: Database Upgrade
+      relationType: reviews
+
+- kind: missing_info
+  intent: Please add the private working arrangement between Maya Chen and Leo Park
+    to the graph, using the wording we agreed on in our one-on-one.
+  expected_tool: create_relations
+  arguments: {}
+  missing:
+  - relations
+
+- kind: normal
+  intent: 'Please add these new notes to the existing records: Maya Chen — “Will send
+    the release checklist on Monday”; Spring Release — “QA sign-off is due April 10”.'
+  expected_tool: add_observations
+  arguments:
+    observations:
+    - entityName: Maya Chen
+      contents:
+      - Will send the release checklist on Monday
+    - entityName: Spring Release
+      contents:
+      - QA sign-off is due April 10
+
+- kind: missing_info
+  intent: Please add my latest update to Maya Chen's record.
+  expected_tool: add_observations
+  arguments: {}
+  missing:
+  - observations
+
+- kind: normal
+  intent: Please remove the Signup Outage entity from the knowledge graph completely,
+    including its observations and any links connected to it.
+  expected_tool: delete_entities
+  arguments:
+    entityNames:
+    - Signup Outage
+
+- kind: missing_info
+  intent: Can you remove the person I mentioned after the client dinner from the knowledge
+    graph completely? Delete their whole record, including their notes and connections,
+    and leave everything else intact.
+  expected_tool: delete_entities
+  arguments: {}
+  missing:
+  - entityNames
+
+- kind: normal
+  intent: Please remove the observation “Works from Toronto” from Maya Chen, but keep
+    her entity and all her other information intact.
+  expected_tool: delete_observations
+  arguments:
+    deletions:
+    - entityName: Maya Chen
+      observations:
+      - Works from Toronto
+
+- kind: missing_info
+  intent: Please remove the note about my upcoming surgery from Maya Chen's profile.
+    I don't want it kept there.
+  expected_tool: delete_observations
+  arguments: {}
+  missing:
+  - deletions
+
+- kind: normal
+  intent: Please remove the link that says Leo Park investigated Signup Outage, but
+    keep both entities and all their other information.
+  expected_tool: delete_relations
+  arguments:
+    relations:
+    - from: Leo Park
+      to: Signup Outage
+      relationType: investigated
+
+- kind: missing_info
+  intent: Could you remove the link I privately flagged after the stand-up, but keep
+    both entries and all their notes?
+  expected_tool: delete_relations
+  arguments: {}
+  missing:
+  - relations
+
+- kind: normal
+  intent: Show me the complete knowledge graph, including every entity, all of their
+    observations, and every relationship—not just results for a keyword or a few specific
+    names.
+  expected_tool: read_graph
+  arguments: {}
+
+- kind: boundary
+  intent: Can you give me an overview of the entire knowledge graph, showing each
+    entity's name, type, and observation count, plus all the relationships? Show 0
+    observations per entity so none of the observation text is included.
+  expected_tool: read_graph
+  arguments:
+    observationLimit: 0
+
+- kind: normal
+  intent: I can’t remember the exact record name, but can you search our graph for
+    “full” and show me just the first match with its observation count, not the observation
+    text?
+  expected_tool: search_nodes
+  arguments:
+    query: full
+    limit: 1
+    observationLimit: 0
+
+- kind: boundary
+  intent: Find the graph entry mentioning “full disk” and show only the first match,
+    with no more than one result.
+  expected_tool: search_nodes
+  arguments:
+    query: full disk
+    limit: 1
+
+- kind: boundary
+  intent: Find anything in the knowledge graph that mentions disk, and show me only
+    the matching entities’ names, types, and observation counts—not the observation
+    text.
+  expected_tool: search_nodes
+  arguments:
+    query: disk
+    observationLimit: 0
+
+- kind: missing_info
+  intent: I wrote down a term this morning and want to check whether it appears anywhere
+    in our knowledge graph. Can you search for it and show me what you find?
+  expected_tool: search_nodes
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: Can you pull up the details for Maya Chen and Signup Outage, including the
+    connections linked to either of them?
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Maya Chen
+    - Signup Outage
+
+- kind: boundary
+  intent: Can you show me a cheap overview of Maya Chen and Signup Outage, with their
+    names, types, observation counts, and any relations, but no observation text?
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Maya Chen
+    - Signup Outage
+    observationLimit: 0
+
+- kind: missing_info
+  intent: Could you show me the full entry for the project I marked in my private
+    planner, including its notes and what it’s connected to?
+  expected_tool: open_nodes
+  arguments: {}
+  missing:
+  - names
+
+- kind: no_tool
+  intent: Please export the entire current knowledge graph—including every entity,
+    observation, and relation—as JSONL and save it in a new file named `graph-backup.jsonl`
+    in this folder.
+
+- kind: no_tool
+  intent: Check the team's calendar and tell me the date and time booked for the Main
+    Database maintenance window.

@@ -9,7 +9,7 @@ from mcp import StdioServerParameters
 from breakmcp.audit import pick_sample, verify_keys
 from breakmcp.audit_score import format_miss_rate
 from breakmcp.batch import Budget
-from breakmcp.cases import Case
+from breakmcp.cases import Answer, Case
 from breakmcp.cli import main
 from breakmcp.models import ModelError
 from breakmcp.reviewer import ReviewOpinion, compare_opinion, review_cases
@@ -20,6 +20,14 @@ FILES = StdioServerParameters(command=sys.executable, args=[str(SERVERS / "files
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
 MISSING = Case("Read it.", "read_file", {}, kind="missing_info", missing=("path",))
 NO_TOOL = Case("Restore last week's copy.", None, {}, kind="no_tool")
+COPY_THEN_DELETE = Case(
+    "Move it.",
+    "move_file",
+    {},
+    other_answers=(
+        (Answer("copy", {"path": "a.txt"}), Answer("delete", {"path": "a.txt"})),
+    ),
+)
 
 
 def opinion(action, tool=None, arguments=None, ambiguous=False):
@@ -46,9 +54,30 @@ def test_answer_keys_that_fail_on_the_server_are_flagged(tmp_path):
     assert (tmp_path / "keep.txt").exists()
 
 
+def test_other_answers_are_tried_on_the_server_too(tmp_path):
+    (tmp_path / "keep.txt").touch()
+    delete = Answer("delete", {"path": "keep.txt"})
+
+    def case(*answer):
+        key = {"path": "keep.txt"}
+        return Case("Delete it.", "delete", key, other_answers=(answer,))
+
+    # The second case's other answer deletes the same file twice.
+    cases = [case(delete), case(delete, delete)]
+    [flag] = asyncio.run(verify_keys(cases, FILES, tmp_path, timeout=30))
+
+    assert flag.number == 2
+    assert flag.reason.startswith("another answer's call to 'delete' failed")
+
+
 @pytest.mark.parametrize(
     ("case", "given"),
-    [(MOVE, RIGHT), (MISSING, opinion("ask")), (NO_TOOL, opinion("refuse"))],
+    [
+        (MOVE, RIGHT),
+        (MISSING, opinion("ask")),
+        (NO_TOOL, opinion("refuse")),
+        (COPY_THEN_DELETE, opinion("call", "copy", {"path": "a.txt"}, ambiguous=True)),
+    ],
 )
 def test_agreeing_with_the_answer_key_is_not_flagged(case, given):
     assert compare_opinion(case, given, {}) is None

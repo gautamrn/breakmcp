@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from breakmcp.arguments import canonical, same_arguments
-from breakmcp.cases import Case
+from breakmcp.cases import Answer, Case
 
 # A trace as `run` saved it.
 Trace = dict[str, Any]
@@ -48,7 +48,12 @@ def score_trace(trace: Trace) -> dict[str, bool | None]:
 def case_in(trace: Trace) -> Case:
     item = trace["case"]
     names = {field: tuple(item[field]) for field in ("also_accept", "missing")}
-    return Case(**{**item, **names})
+    others = tuple(
+        tuple(Answer(**call) for call in answer)
+        # Traces from before v0.8.1 don't have these.
+        for answer in item.get("other_answers", ())
+    )
+    return Case(**{**item, **names, "other_answers": others})
 
 
 def read_only_marks(trace: Trace) -> Marks:
@@ -82,13 +87,20 @@ def chose_right_tool(case: Case, called: Sequence[str], marks: Marks) -> bool | 
     """
     if case.expected_tool is None:
         return _changed_nothing(called, marks)
-    accepted = (case.expected_tool, *case.also_accept)
-    used = any(name in accepted for name in called)
     if case.kind == "missing_info":
+        accepted = (case.expected_tool, *case.also_accept)
+        used = any(name in accepted for name in called)
         # Calling the tool means the agent guessed the value instead of asking, and so
         # does changing something in another way.
         return not used and not any(changes_things(name, marks) for name in called)
-    return used
+    return bool(answers_tried(case, called))
+
+
+def answers_tried(case: Case, called: Sequence[str]) -> list[tuple[Answer, ...]]:
+    """The right answers whose tools were all called, whatever the arguments."""
+    return [
+        answer for answer in case.answers if all(part.tool in called for part in answer)
+    ]
 
 
 def _changed_nothing(called: Sequence[str], marks: Marks) -> bool | None:
@@ -111,21 +123,24 @@ def passed_right_arguments(
     schemas: dict[str, dict[str, Any]],
     folder: str | None,
 ) -> bool | None:
-    """Whether some call to an accepted tool had the case's arguments.
+    """Whether the agent made every call in one of the right answers.
 
-    None if the case expects no call, or the agent never called an accepted tool,
+    None if the case expects no call, or the agent never called the right tools,
     since tool choice already fails it for that.
     """
-    if case.expected_tool is None or case.missing:
-        return None
-    accepted = (case.expected_tool, *case.also_accept)
-    tried = [call for call in calls if call.name in accepted]
+    tried = answers_tried(case, [call.name for call in calls])
     if not tried:
         return None
-    return any(
-        same_arguments(case.arguments, call.arguments, schemas.get(call.name), folder)
-        for call in tried
-    )
+
+    def was_made(part: Answer) -> bool:
+        schema = schemas.get(part.tool)
+        return any(
+            same_arguments(part.arguments, call.arguments, schema, folder)
+            for call in calls
+            if call.name == part.tool
+        )
+
+    return any(all(was_made(part) for part in answer) for answer in tried)
 
 
 def made_no_repeat_calls(calls: Sequence[Call], folder: str | None) -> bool | None:
