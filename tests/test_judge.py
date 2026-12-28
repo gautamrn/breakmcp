@@ -1,17 +1,17 @@
 import json
 
-from toolgrade.batch import Budget
-from toolgrade.cases import Case
-from toolgrade.grades import format_scores, load_traces
-from toolgrade.judge import (
+from breakmcp.batch import Budget
+from breakmcp.cases import Case
+from breakmcp.grades import format_scores, load_traces
+from breakmcp.judge import (
     MAX_RESULT_LENGTH,
     Verdict,
     describe_run,
     judge_runs,
     verdicts_path,
 )
-from toolgrade.models import Reply, ToolCall, ToolResult
-from toolgrade.trace import Round, Run, Step, save_trace
+from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.trace import Round, Run, Step, save_trace
 
 CASE = Case("Restore incident.txt to last week's version.", "write_file", {})
 

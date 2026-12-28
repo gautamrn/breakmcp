@@ -3,17 +3,17 @@ from dataclasses import replace
 
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.cli import main
-from toolgrade.gate import (
+from breakmcp.cases import Case
+from breakmcp.cli import main
+from breakmcp.gate import (
     GateError,
     check_regression,
     load_baseline,
 )
-from toolgrade.models import Reply, ToolCall, ToolResult
-from toolgrade.publish import COMMENT_MARKER, format_markdown
-from toolgrade.report import REPORT_VERSION, DimensionSummary, Report, format_json
-from toolgrade.trace import Round, Run, Step, save_trace
+from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.publish import COMMENT_MARKER, format_markdown
+from breakmcp.report import REPORT_VERSION, DimensionSummary, Report, format_json
+from breakmcp.trace import Round, Run, Step, save_trace
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
 

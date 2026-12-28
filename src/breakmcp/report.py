@@ -5,8 +5,8 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
-from toolgrade.score import DIMENSIONS, Trace, score_trace
-from toolgrade.trace import trace_name
+from breakmcp.score import DIMENSIONS, Trace, score_trace
+from breakmcp.trace import trace_name
 
 # Increase this when the JSON report structure breaks old baselines.
 REPORT_VERSION = 1
@@ -121,7 +121,7 @@ def format_badge(report: Report) -> str:
     rate = report.overall
     badge = {
         "schemaVersion": 1,
-        "label": "ToolGrade",
+        "label": "BreakMCP",
         "message": "no data" if rate is None else f"{rate:.0%}",
         "color": "lightgrey" if rate is None else _badge_color(rate),
     }

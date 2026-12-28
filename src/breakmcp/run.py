@@ -11,11 +11,11 @@ import httpx2
 from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.shared.exceptions import ConnectionClosedError
 
-from toolgrade.connect import ConnectError, Server, connect
-from toolgrade.faults import FaultPlan, FaultProxy
-from toolgrade.models import Model, ModelError, ToolCall, ToolResult
-from toolgrade.sandbox import SandboxError, fresh_copy
-from toolgrade.trace import Round, Run, Step
+from breakmcp.connect import ConnectError, Server, connect
+from breakmcp.faults import FaultPlan, FaultProxy
+from breakmcp.models import Model, ModelError, ToolCall, ToolResult
+from breakmcp.sandbox import SandboxError, fresh_copy
+from breakmcp.trace import Round, Run, Step
 
 # Each round is a paid request, so a confused model can't be left to go on forever.
 MAX_ROUNDS = 10
@@ -36,7 +36,7 @@ async def run_request(
     The server works in a fresh copy of `folder`.
     """
     if folder and not isinstance(server, StdioServerParameters):
-        raise SandboxError("--files only works with a server that ToolGrade starts")
+        raise SandboxError("--files only works with a server that BreakMCP starts")
     run.fault = fault
     with fresh_copy(folder) if folder else nullcontext() as copy:
         if copy and isinstance(server, StdioServerParameters):

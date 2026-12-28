@@ -4,8 +4,8 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
-from toolgrade.report import REPORT_VERSION, DimensionSummary, Report
-from toolgrade.score import DIMENSIONS
+from breakmcp.report import REPORT_VERSION, DimensionSummary, Report
+from breakmcp.score import DIMENSIONS
 
 DEFAULT_MAX_DROP = 0.05
 DETERMINISTIC = frozenset(DIMENSIONS)
@@ -40,7 +40,7 @@ class GateResult:
 
 
 def load_baseline(path: Path) -> Report:
-    """Read a JSON report previously written by `toolgrade report --format json`."""
+    """Read a JSON report previously written by `breakmcp report --format json`."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
     except OSError as error:
@@ -49,7 +49,7 @@ def load_baseline(path: Path) -> Report:
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise GateError(f"baseline '{path}' is not valid JSON: {error}") from error
     if not isinstance(raw, dict) or raw.get("version") != REPORT_VERSION:
-        raise GateError(f"'{path}' is not a baseline report this ToolGrade can read")
+        raise GateError(f"'{path}' is not a baseline report this BreakMCP can read")
     try:
         dimensions = {
             name: DimensionSummary(int(item["passed"]), int(item["graded"]))

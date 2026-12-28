@@ -3,11 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from toolgrade.batch import Budget, BudgetError, plan_jobs, run_batch
-from toolgrade.cases import Case
-from toolgrade.connect import ConnectError
-from toolgrade.models import Reply, Usage
-from toolgrade.trace import Round, Run
+from breakmcp.batch import Budget, BudgetError, plan_jobs, run_batch
+from breakmcp.cases import Case
+from breakmcp.connect import ConnectError
+from breakmcp.models import Reply, Usage
+from breakmcp.trace import Round, Run
 
 CASES = [Case("Greet Priya.", "greet", {}), Case("Greet Leo.", "greet", {})]
 

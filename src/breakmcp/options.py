@@ -1,24 +1,24 @@
-"""Define ToolGrade's commands and their options."""
+"""Define BreakMCP's commands and their options."""
 
 import argparse
 from pathlib import Path
 
-from toolgrade import __version__
-from toolgrade.faults import FAULT_MODES
-from toolgrade.generate import DEFAULT_MODEL
-from toolgrade.option_types import (
+from breakmcp import __version__
+from breakmcp.faults import FAULT_MODES
+from breakmcp.generate import DEFAULT_MODEL
+from breakmcp.option_types import (
     add_server_arguments,
     dollars,
     fraction,
     whole_number,
 )
-from toolgrade.reviewer import DEFAULT_REVIEW_MODEL
-from toolgrade.trace_options import add_trace_commands
+from breakmcp.reviewer import DEFAULT_REVIEW_MODEL
+from breakmcp.trace_options import add_trace_commands
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="toolgrade",
+        prog="breakmcp",
         description="Grade how well AI agents can use your MCP server.",
     )
     parser.add_argument(

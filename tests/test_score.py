@@ -1,7 +1,7 @@
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.score import (
+from breakmcp.cases import Case
+from breakmcp.score import (
     Call,
     chose_right_tool,
     handled_errors,
@@ -11,7 +11,7 @@ from toolgrade.score import (
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {}, also_accept=("rename_file",))
 NO_TOOL = Case("Restore last week's version.", None, {}, kind="no_tool")
-FOLDER = r"C:\Temp\toolgrade-x\files"
+FOLDER = r"C:\Temp\breakmcp-x\files"
 SCHEMAS = {
     "edit_file": {
         "properties": {
@@ -73,7 +73,7 @@ def edit(arguments):
         "docs/setup.md",
         "./docs/setup.md",
         rf"{FOLDER}\docs\setup.md",
-        r"c:\temp\TOOLGRADE-X\files/docs/setup.md",
+        r"c:\temp\BREAKMCP-X\files/docs/setup.md",
     ],
 )
 def test_full_and_relative_paths_to_the_same_file_match(path):

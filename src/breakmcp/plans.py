@@ -6,7 +6,7 @@ from typing import Any
 
 from mcp import Tool
 
-from toolgrade.introspect import is_deprecated, required_args
+from breakmcp.introspect import is_deprecated, required_args
 
 # Some libraries add these limits to every integer, so they aren't real boundaries.
 MAX_SAFE_INTEGER = 2**53 - 1

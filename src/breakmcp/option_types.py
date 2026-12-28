@@ -2,7 +2,7 @@
 
 import argparse
 
-from toolgrade.connect import DEFAULT_TIMEOUT
+from breakmcp.connect import DEFAULT_TIMEOUT
 
 
 def add_server_arguments(parser: argparse.ArgumentParser) -> None:

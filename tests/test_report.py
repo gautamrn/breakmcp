@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.faults import FaultPlan
-from toolgrade.grades import load_traces
-from toolgrade.models import Reply, ToolCall, ToolResult
-from toolgrade.report import (
+from breakmcp.cases import Case
+from breakmcp.faults import FaultPlan
+from breakmcp.grades import load_traces
+from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.report import (
     REPORT_VERSION,
     DimensionSummary,
     Report,
@@ -14,7 +14,7 @@ from toolgrade.report import (
     format_badge,
     format_json,
 )
-from toolgrade.trace import Round, Run, Step, save_trace
+from breakmcp.trace import Round, Run, Step, save_trace
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
 
@@ -106,7 +106,7 @@ def test_badge_matches_shields_io_endpoint_contract(passed, graded, message, col
 
     assert json.loads(format_badge(report)) == {
         "schemaVersion": 1,
-        "label": "ToolGrade",
+        "label": "BreakMCP",
         "message": message,
         "color": color,
     }

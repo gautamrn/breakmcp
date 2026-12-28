@@ -1,4 +1,4 @@
-"""Command-line entry point for ToolGrade."""
+"""Command-line entry point for BreakMCP."""
 
 import argparse
 import asyncio
@@ -12,27 +12,27 @@ from pathlib import Path
 from dotenv import load_dotenv
 from mcp import StdioServerParameters, Tool
 
-from toolgrade.audit import run_audit
-from toolgrade.audit_score import score_audit
-from toolgrade.batch import Budget, BudgetError, Job, plan_jobs, run_batch
-from toolgrade.calibrate import format_calibration, pair_labels
-from toolgrade.cases import Case, CaseError, find_problems, load_cases, save_cases
-from toolgrade.connect import ConnectError, Server, fetch_tools
-from toolgrade.faults import FaultError, FaultPlan
-from toolgrade.gate import GateError
-from toolgrade.generate import GenerateError, generate_cases, openai_case_writer
-from toolgrade.grades import ScoreError
-from toolgrade.introspect import build_catalog, format_catalog, is_deprecated
-from toolgrade.judge import score_runs
-from toolgrade.labels import label_runs, load_labels
-from toolgrade.models import Model, ModelError, openai_model
-from toolgrade.options import build_parser
-from toolgrade.plans import plan_cases
-from toolgrade.publish import run_report
-from toolgrade.review import review_hints
-from toolgrade.run import run_request
-from toolgrade.sandbox import SandboxError, describe_files
-from toolgrade.trace import Run, TraceError, new_trace_folder, save_trace
+from breakmcp.audit import run_audit
+from breakmcp.audit_score import score_audit
+from breakmcp.batch import Budget, BudgetError, Job, plan_jobs, run_batch
+from breakmcp.calibrate import format_calibration, pair_labels
+from breakmcp.cases import Case, CaseError, find_problems, load_cases, save_cases
+from breakmcp.connect import ConnectError, Server, fetch_tools
+from breakmcp.faults import FaultError, FaultPlan
+from breakmcp.gate import GateError
+from breakmcp.generate import GenerateError, generate_cases, openai_case_writer
+from breakmcp.grades import ScoreError
+from breakmcp.introspect import build_catalog, format_catalog, is_deprecated
+from breakmcp.judge import score_runs
+from breakmcp.labels import label_runs, load_labels
+from breakmcp.models import Model, ModelError, openai_model
+from breakmcp.options import build_parser
+from breakmcp.plans import plan_cases
+from breakmcp.publish import run_report
+from breakmcp.review import review_hints
+from breakmcp.run import run_request
+from breakmcp.sandbox import SandboxError, describe_files
+from breakmcp.trace import Run, TraceError, new_trace_folder, save_trace
 
 # Problems to report in one line instead of a traceback.
 ERRORS = (

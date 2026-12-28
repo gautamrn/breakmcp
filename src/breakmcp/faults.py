@@ -4,7 +4,7 @@ from collections import Counter
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 
-from toolgrade.models import ToolCall, ToolResult
+from breakmcp.models import ToolCall, ToolResult
 
 FAULT_MODES = ("error", "timeout", "malformed", "empty")
 

@@ -1,7 +1,7 @@
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.review import review_hints
+from breakmcp.cases import Case
+from breakmcp.review import review_hints
 
 
 def test_values_the_user_stated_need_no_review():

@@ -1,6 +1,6 @@
 from mcp import Tool
 
-from toolgrade.plans import CasePlan, plan_cases
+from breakmcp.plans import CasePlan, plan_cases
 
 NO_TOOL_PLANS = [
     CasePlan(None, "no_tool", topic="an action"),

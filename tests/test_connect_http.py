@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from toolgrade.cli import main
+from breakmcp.cli import main
 
 DEMO_SERVER = Path(__file__).parent / "servers" / "demo.py"
 

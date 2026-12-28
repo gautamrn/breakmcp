@@ -10,10 +10,10 @@ from mcp import Tool
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from toolgrade.batch import MAX_FAILURES_IN_A_ROW, Budget
-from toolgrade.cases import Case
-from toolgrade.models import ModelError, to_usage
-from toolgrade.score import same_arguments
+from breakmcp.batch import MAX_FAILURES_IN_A_ROW, Budget
+from breakmcp.cases import Case
+from breakmcp.models import ModelError, to_usage
+from breakmcp.score import same_arguments
 
 # Different from the default generator/tested model so they don't share blind spots.
 DEFAULT_REVIEW_MODEL = "gpt-6.1-terra"

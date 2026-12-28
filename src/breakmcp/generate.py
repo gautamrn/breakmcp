@@ -9,9 +9,9 @@ from mcp import Tool
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from toolgrade.cases import Case, CaseError, case_problems
-from toolgrade.introspect import is_deprecated
-from toolgrade.plans import CasePlan
+from breakmcp.cases import Case, CaseError, case_problems
+from breakmcp.introspect import is_deprecated
+from breakmcp.plans import CasePlan
 
 DEFAULT_MODEL = "gpt-6-luna"
 MAX_OUTPUT_TOKENS = 4000

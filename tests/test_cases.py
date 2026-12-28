@@ -4,8 +4,8 @@ from pathlib import Path
 import pytest
 from mcp import Tool
 
-from toolgrade.cases import Case, CaseError, find_problems, load_cases, save_cases
-from toolgrade.cli import main
+from breakmcp.cases import Case, CaseError, find_problems, load_cases, save_cases
+from breakmcp.cli import main
 
 TESTS = Path(__file__).parent
 DEMO_CASES = TESTS / "cases" / "demo.yaml"

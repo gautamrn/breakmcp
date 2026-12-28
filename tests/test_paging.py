@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 from mcp import StdioServerParameters
 
-from toolgrade.connect import ConnectError, fetch_tools
+from breakmcp.connect import ConnectError, fetch_tools
 
 PAGED_SERVER = str(Path(__file__).parent / "servers" / "paged.py")
 

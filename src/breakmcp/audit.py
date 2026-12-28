@@ -15,18 +15,18 @@ import yaml
 from dotenv import load_dotenv
 from mcp import Client, MCPError, StdioServerParameters
 
-from toolgrade.batch import Budget
-from toolgrade.cases import Case, CaseError, load_cases, to_item
-from toolgrade.connect import Server, connect, fetch_tools
-from toolgrade.generate import DEFAULT_MODEL
-from toolgrade.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
-from toolgrade.sandbox import SandboxError, describe_files, fresh_copy
-from toolgrade.trace import format_cost
+from breakmcp.batch import Budget
+from breakmcp.cases import Case, CaseError, load_cases, to_item
+from breakmcp.connect import Server, connect, fetch_tools
+from breakmcp.generate import DEFAULT_MODEL
+from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
+from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
+from breakmcp.trace import format_cost
 
 HEADER = """\
 # Set each `bad` to true or false: is the case unfair, or its answer key wrong?
 # Decide before you read the flags at the end, since they could sway you.
-# Then run `toolgrade audit-score` on this file.
+# Then run `breakmcp audit-score` on this file.
 """
 
 
@@ -84,7 +84,7 @@ async def verify_keys(
     Each runs in a fresh copy of `folder`, so one key can't break the next.
     """
     if folder and not isinstance(server, StdioServerParameters):
-        raise SandboxError("--files only works with a server that ToolGrade starts")
+        raise SandboxError("--files only works with a server that BreakMCP starts")
     flags: list[CaseFlag] = []
     for number, case in enumerate(cases, start=1):
         if case.expected_tool is None or case.missing:

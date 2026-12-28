@@ -5,10 +5,10 @@ from types import SimpleNamespace
 import pytest
 from mcp import Tool
 
-from toolgrade.cases import Case, CaseError, load_cases, save_cases
-from toolgrade.cli import main
-from toolgrade.generate import generate_cases, openai_case_writer
-from toolgrade.plans import CasePlan
+from breakmcp.cases import Case, CaseError, load_cases, save_cases
+from breakmcp.cli import main
+from breakmcp.generate import generate_cases, openai_case_writer
+from breakmcp.plans import CasePlan
 
 DEMO_SERVER = Path(__file__).parent / "servers" / "demo.py"
 
@@ -28,7 +28,7 @@ def no_real_api_calls(monkeypatch):
     def fail(*args, **kwargs):
         pytest.fail("tests must not call OpenAI")
 
-    monkeypatch.setattr("toolgrade.generate.OpenAI", fail)
+    monkeypatch.setattr("breakmcp.generate.OpenAI", fail)
 
 
 def test_generate_keeps_valid_cases_and_explains_skipped_ones():
@@ -85,7 +85,7 @@ def test_the_model_can_decline_to_write_an_unfair_case(monkeypatch):
     declined = SimpleNamespace(intent="", arguments_json="{}", also_accept=[])
     reply = SimpleNamespace(output_parsed=declined)
     client = SimpleNamespace(responses=SimpleNamespace(parse=lambda **_: reply))
-    monkeypatch.setattr("toolgrade.generate.OpenAI", lambda **_: client)
+    monkeypatch.setattr("breakmcp.generate.OpenAI", lambda **_: client)
     monkeypatch.setenv("OPENAI_API_KEY", "test")
 
     plan = CasePlan(GREET, "missing_info", "name")
@@ -141,7 +141,7 @@ def test_generate_command_saves_every_kind_of_case(tmp_path, monkeypatch, capsys
         seen_files.append(files)
         return write_case
 
-    monkeypatch.setattr("toolgrade.cli.openai_case_writer", fake_writer)
+    monkeypatch.setattr("breakmcp.cli.openai_case_writer", fake_writer)
     path = tmp_path / "cases.yaml"
     folder = tmp_path / "files"
     folder.mkdir()

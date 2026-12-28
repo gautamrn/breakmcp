@@ -10,7 +10,7 @@ from jsonschema import SchemaError
 from jsonschema.validators import validator_for
 from mcp import Tool
 
-from toolgrade.introspect import required_args
+from breakmcp.introspect import required_args
 
 KINDS = ("normal", "boundary", "missing_info", "no_tool")
 FIELDS = {"kind", "intent", "expected_tool", "arguments", "also_accept", "missing"}

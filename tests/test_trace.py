@@ -2,10 +2,10 @@ import json
 
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.faults import FaultPlan
-from toolgrade.models import Reply, ToolCall, ToolResult, Usage
-from toolgrade.trace import (
+from breakmcp.cases import Case
+from breakmcp.faults import FaultPlan
+from breakmcp.models import Reply, ToolCall, ToolResult, Usage
+from breakmcp.trace import (
     Round,
     Run,
     Step,

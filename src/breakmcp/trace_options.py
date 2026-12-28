@@ -3,9 +3,9 @@
 from pathlib import Path
 from typing import Any
 
-from toolgrade.gate import DEFAULT_MAX_DROP
-from toolgrade.judge import DEFAULT_JUDGE_MODEL
-from toolgrade.option_types import dollars, fraction
+from breakmcp.gate import DEFAULT_MAX_DROP
+from breakmcp.judge import DEFAULT_JUDGE_MODEL
+from breakmcp.option_types import dollars, fraction
 
 
 def add_trace_commands(commands: Any) -> None:

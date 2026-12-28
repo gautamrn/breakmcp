@@ -1,12 +1,12 @@
-# ToolGrade
+# BreakMCP
 
-[![Tests](https://github.com/gautamrn/toolgrade/actions/workflows/tests.yml/badge.svg)](https://github.com/gautamrn/toolgrade/actions/workflows/tests.yml)
+[![Tests](https://github.com/gautamrn/breakmcp/actions/workflows/tests.yml/badge.svg)](https://github.com/gautamrn/breakmcp/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-555555)](LICENSE)
 
 Find out whether AI agents can actually use your MCP server.
 
-ToolGrade writes test cases from a server's tool schemas, lets a model attempt them with the real tools, records every call, and grades the result.
+BreakMCP writes test cases from a server's tool schemas, lets a model attempt them with the real tools, records every call, and grades the result.
 
 ```mermaid
 flowchart LR
@@ -35,8 +35,8 @@ The answer sounds fine. The trace shows that the model overwrote the file with a
 Requires Python 3.11+. The example server also needs Node.js.
 
 ```sh
-git clone https://github.com/gautamrn/toolgrade.git
-cd toolgrade
+git clone https://github.com/gautamrn/breakmcp.git
+cd breakmcp
 pip install -e .
 ```
 
@@ -47,9 +47,9 @@ To use a model, copy `.env.example` to `.env` and add your `OPENAI_API_KEY`.
 Commands that need a server end with its URL, or with the command that starts it:
 
 ```sh
-toolgrade list https://learn.microsoft.com/api/mcp
-toolgrade run --files examples/filesystem examples/filesystem-cases.yaml npx -y @modelcontextprotocol/server-filesystem .
-toolgrade score traces/<run-folder>
+breakmcp list https://learn.microsoft.com/api/mcp
+breakmcp run --files examples/filesystem examples/filesystem-cases.yaml npx -y @modelcontextprotocol/server-filesystem .
+breakmcp score traces/<run-folder>
 ```
 
 | Command | What it does |
@@ -102,11 +102,11 @@ Two optional fields: `also_accept` lists other tools that are equally right, and
 
 ## GitHub Action
 
-Save a baseline with `toolgrade report --format json --out baseline.json traces/<run-folder>` and commit it. Then, in a job with the `pull-requests: write` permission:
+Save a baseline with `breakmcp report --format json --out baseline.json traces/<run-folder>` and commit it. Then, in a job with the `pull-requests: write` permission:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/toolgrade@v0.7.0
+- uses: gautamrn/breakmcp@v0.7.0
   with:
     cases: cases.yaml
     server: python server.py

@@ -2,8 +2,8 @@ import asyncio
 
 import pytest
 
-from toolgrade.faults import FAULT_MODES, FaultError, FaultPlan, FaultProxy
-from toolgrade.models import ToolCall, ToolResult
+from breakmcp.faults import FAULT_MODES, FaultError, FaultPlan, FaultProxy
+from breakmcp.models import ToolCall, ToolResult
 
 
 class FakeCaller:

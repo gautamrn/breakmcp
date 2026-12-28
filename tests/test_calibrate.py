@@ -1,17 +1,17 @@
 import pytest
 
-from toolgrade.calibrate import (
+from breakmcp.calibrate import (
     cohens_kappa,
     format_calibration,
     pair_labels,
     wilson_interval,
 )
-from toolgrade.cases import Case
-from toolgrade.grades import ScoreError
-from toolgrade.judge import Verdict, save_verdicts, verdicts_path
-from toolgrade.labels import label_runs, load_labels
-from toolgrade.models import Reply
-from toolgrade.trace import Round, Run, save_trace
+from breakmcp.cases import Case
+from breakmcp.grades import ScoreError
+from breakmcp.judge import Verdict, save_verdicts, verdicts_path
+from breakmcp.labels import label_runs, load_labels
+from breakmcp.models import Reply
+from breakmcp.trace import Round, Run, save_trace
 
 CASE = Case("What is in notes.txt?", "read", {"path": "notes.txt"})
 

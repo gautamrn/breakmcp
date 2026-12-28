@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from toolgrade.cases import Case
+from breakmcp.cases import Case
 
 # A trace as `run` saved it.
 Trace = dict[str, Any]

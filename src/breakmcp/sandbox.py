@@ -22,7 +22,7 @@ def fresh_copy(folder: Path) -> Iterator[Path]:
     server can still reach the rest of the computer.
     """
     # On Windows, a server that is slow to exit can briefly lock its folder.
-    with TemporaryDirectory(prefix="toolgrade-", ignore_cleanup_errors=True) as parent:
+    with TemporaryDirectory(prefix="breakmcp-", ignore_cleanup_errors=True) as parent:
         copy = Path(parent).resolve() / folder.resolve().name
         try:
             shutil.copytree(folder, copy)

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 from mcp import Tool
 
-from toolgrade.models import ModelError, ToolCall, ToolResult, openai_model
+from breakmcp.models import ModelError, ToolCall, ToolResult, openai_model
 
 LOOK = Tool(name="look", description="See a photo.", input_schema={"type": "object"})
 
@@ -31,7 +31,7 @@ def openai(monkeypatch):
         async def __aexit__(self, *error):
             fake.open -= 1
 
-    monkeypatch.setattr("toolgrade.models.AsyncOpenAI", Client)
+    monkeypatch.setattr("breakmcp.models.AsyncOpenAI", Client)
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
     yield fake
     assert fake.open == 0, "every connection must be closed"

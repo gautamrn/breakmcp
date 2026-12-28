@@ -6,10 +6,10 @@ from pathlib import Path
 
 from mcp import StdioServerParameters
 
-from toolgrade.cases import load_cases
-from toolgrade.models import Reply, ToolCall
-from toolgrade.run import run_request
-from toolgrade.trace import Run, save_trace
+from breakmcp.cases import load_cases
+from breakmcp.models import Reply, ToolCall
+from breakmcp.run import run_request
+from breakmcp.trace import Run, save_trace
 
 TESTS = Path(__file__).parent
 SERVER = StdioServerParameters(

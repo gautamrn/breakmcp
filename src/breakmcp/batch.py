@@ -5,11 +5,11 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from toolgrade.cases import Case, CaseError
-from toolgrade.connect import ConnectError
-from toolgrade.models import PRICES, Model, ModelError, Reply, ToolResult
-from toolgrade.sandbox import SandboxError
-from toolgrade.trace import Run, format_cost, format_run
+from breakmcp.cases import Case, CaseError
+from breakmcp.connect import ConnectError
+from breakmcp.models import PRICES, Model, ModelError, Reply, ToolResult
+from breakmcp.sandbox import SandboxError
+from breakmcp.trace import Run, format_cost, format_run
 
 # This many failures in a row mean that something is down, so trying more is a waste.
 MAX_FAILURES_IN_A_ROW = 3

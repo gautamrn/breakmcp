@@ -12,11 +12,11 @@ from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from toolgrade.batch import Budget
-from toolgrade.grades import ScoreError, format_scores, load_traces
-from toolgrade.models import ModelError, to_usage
-from toolgrade.score import Trace
-from toolgrade.trace import format_cost, trace_name
+from breakmcp.batch import Budget
+from breakmcp.grades import ScoreError, format_scores, load_traces
+from breakmcp.models import ModelError, to_usage
+from breakmcp.score import Trace
+from breakmcp.trace import format_cost, trace_name
 
 # Not the default model under test, so the judge doesn't share its blind spots.
 DEFAULT_JUDGE_MODEL = "gpt-6.1-terra"

@@ -6,10 +6,10 @@ from pathlib import Path
 
 import yaml
 
-from toolgrade.grades import ScoreError, load_traces
-from toolgrade.judge import describe_run
-from toolgrade.score import Trace
-from toolgrade.trace import trace_name
+from breakmcp.grades import ScoreError, load_traces
+from breakmcp.judge import describe_run
+from breakmcp.score import Trace
+from breakmcp.trace import trace_name
 
 QUESTION = "Is every claim in the answer backed by the results? [y/n/s=skip/q=quit] "
 HEADER = "# Hand labels: is each answer backed by its tool results?\n"

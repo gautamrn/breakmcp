@@ -1,7 +1,7 @@
 import pytest
 from mcp import Tool
 
-from toolgrade.introspect import CatalogEntry, build_catalog, format_catalog
+from breakmcp.introspect import CatalogEntry, build_catalog, format_catalog
 
 
 def test_catalog_keeps_name_description_and_required_args():

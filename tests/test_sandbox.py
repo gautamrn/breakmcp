@@ -1,6 +1,6 @@
 import pytest
 
-from toolgrade.sandbox import SandboxError, describe_files, fresh_copy
+from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
 
 
 @pytest.fixture

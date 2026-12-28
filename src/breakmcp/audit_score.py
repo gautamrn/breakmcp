@@ -5,8 +5,8 @@ from typing import Any
 
 import yaml
 
-from toolgrade.calibrate import wilson_interval
-from toolgrade.cases import CaseError
+from breakmcp.calibrate import wilson_interval
+from breakmcp.cases import CaseError
 
 
 def score_audit(path: Path) -> str:

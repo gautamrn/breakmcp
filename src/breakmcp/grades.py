@@ -4,9 +4,9 @@ import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from toolgrade.report import build_report, grade_run
-from toolgrade.score import Trace
-from toolgrade.trace import TRACE_VERSION
+from breakmcp.report import build_report, grade_run
+from breakmcp.score import Trace
+from breakmcp.trace import TRACE_VERSION
 
 MARKS = {True: "pass", False: "FAIL", None: "-"}
 
@@ -26,7 +26,7 @@ def load_traces(folder: Path) -> list[Trace]:
         except (UnicodeDecodeError, json.JSONDecodeError) as error:
             raise ScoreError(f"'{path}' is not valid JSON: {error}") from error
         if not isinstance(trace, dict) or trace.get("version") != TRACE_VERSION:
-            raise ScoreError(f"'{path}' is not a trace this ToolGrade can read")
+            raise ScoreError(f"'{path}' is not a trace this BreakMCP can read")
         traces.append(trace)
     if not traces:
         raise ScoreError(f"'{folder}' has no traces")

@@ -7,9 +7,9 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from toolgrade.cases import Case
-from toolgrade.faults import FaultPlan
-from toolgrade.models import Reply, ToolCall, ToolResult
+from breakmcp.cases import Case
+from breakmcp.faults import FaultPlan
+from breakmcp.models import Reply, ToolCall, ToolResult
 
 # Increase this when the format changes, so old traces can be recognized.
 TRACE_VERSION = 1

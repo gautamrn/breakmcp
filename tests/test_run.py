@@ -6,12 +6,12 @@ from pathlib import Path
 import pytest
 from mcp import StdioServerParameters
 
-from toolgrade.cli import main
-from toolgrade.connect import ConnectError
-from toolgrade.faults import FaultPlan
-from toolgrade.models import ModelError, Reply, ToolCall, ToolResult
-from toolgrade.run import MAX_ROUNDS, run_request
-from toolgrade.trace import Run
+from breakmcp.cli import main
+from breakmcp.connect import ConnectError
+from breakmcp.faults import FaultPlan
+from breakmcp.models import ModelError, Reply, ToolCall, ToolResult
+from breakmcp.run import MAX_ROUNDS, run_request
+from breakmcp.trace import Run
 
 SERVERS = Path(__file__).parent / "servers"
 DEMO = StdioServerParameters(command=sys.executable, args=[str(SERVERS / "demo.py")])
@@ -105,7 +105,7 @@ def cases(tmp_path):
 def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     model = ScriptedModel(call("delete", '{"path": "old.txt"}'), Reply("Deleted."))
-    monkeypatch.setattr("toolgrade.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
     folder = tmp_path / "practice"
     folder.mkdir()
     (folder / "old.txt").touch()
@@ -127,7 +127,7 @@ def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys)
 
 def test_run_command_saves_a_run_that_fails(cases, tmp_path, monkeypatch, capsys):
     model = ScriptedModel(call("crash", "{}"))
-    monkeypatch.setattr("toolgrade.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
 
     options = ["--case", "1", "--traces", str(tmp_path / "saved"), cases]
     exit_code = main(["run", *options, FILES.command, *FILES.args])
@@ -167,7 +167,7 @@ def test_a_cut_off_reply_ends_the_run():
 def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
-        "toolgrade.cli.openai_model",
+        "breakmcp.cli.openai_model",
         lambda name, tools: ScriptedModel(
             call("greet", '{"name": "Leo"}'), Reply("Hi.")
         ),
@@ -229,7 +229,7 @@ def test_run_command_records_fault_in_trace_and_output(
     monkeypatch.chdir(tmp_path)
     delete = call("delete", '{"path": "old.txt"}')
     model = ScriptedModel(delete, Reply("Could not delete old.txt."))
-    monkeypatch.setattr("toolgrade.cli.openai_model", lambda name, tools: model)
+    monkeypatch.setattr("breakmcp.cli.openai_model", lambda name, tools: model)
 
     options = ["--case", "1", "--fault", "timeout", cases]
     exit_code = main(["run", *options, FILES.command, *FILES.args])

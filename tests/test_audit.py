@@ -6,13 +6,13 @@ import pytest
 import yaml
 from mcp import StdioServerParameters
 
-from toolgrade.audit import pick_sample, verify_keys
-from toolgrade.audit_score import format_miss_rate
-from toolgrade.batch import Budget
-from toolgrade.cases import Case
-from toolgrade.cli import main
-from toolgrade.models import ModelError
-from toolgrade.reviewer import ReviewOpinion, compare_opinion, review_cases
+from breakmcp.audit import pick_sample, verify_keys
+from breakmcp.audit_score import format_miss_rate
+from breakmcp.batch import Budget
+from breakmcp.cases import Case
+from breakmcp.cli import main
+from breakmcp.models import ModelError
+from breakmcp.reviewer import ReviewOpinion, compare_opinion, review_cases
 
 SERVERS = Path(__file__).parent / "servers"
 FILES = StdioServerParameters(command=sys.executable, args=[str(SERVERS / "files.py")])

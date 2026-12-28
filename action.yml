@@ -1,4 +1,4 @@
-name: ToolGrade
+name: BreakMCP
 description: Grade an MCP server, check for score regressions, and comment on PRs.
 
 inputs:
@@ -31,7 +31,7 @@ runs:
       with:
         python-version: "3.12"
 
-    - name: Install ToolGrade
+    - name: Install BreakMCP
       shell: bash
       run: python -m pip install --quiet "${{ github.action_path }}"
 
@@ -49,7 +49,7 @@ runs:
         MAX_COST: ${{ inputs.max-cost }}
         BASELINE: ${{ inputs.baseline }}
         MAX_DROP: ${{ inputs.max-drop }}
-        REPORT: ${{ runner.temp }}/toolgrade.md
+        REPORT: ${{ runner.temp }}/breakmcp.md
       run: |
         rm -f "$REPORT"
         if [ -z "$TRACES" ]; then
@@ -57,14 +57,14 @@ runs:
             echo "::error::Give either 'traces' or both 'cases' and 'server'."
             exit 1
           fi
-          root="$RUNNER_TEMP/toolgrade-traces"
+          root="$RUNNER_TEMP/breakmcp-traces"
           # SERVER is unquoted so that its arguments are split.
-          toolgrade run --repeat "$REPEAT" --max-cost "$MAX_COST" --traces "$root" \
+          breakmcp run --repeat "$REPEAT" --max-cost "$MAX_COST" --traces "$root" \
             ${FILES:+--files "$FILES"} ${MODEL:+--model "$MODEL"} \
             "$CASES" $SERVER || echo "failed=true" >> "$GITHUB_OUTPUT"
           TRACES="$(ls -d "$root"/* | tail -n 1)"
         fi
-        toolgrade report --out "$REPORT" --max-drop "$MAX_DROP" \
+        breakmcp report --out "$REPORT" --max-drop "$MAX_DROP" \
           ${BASELINE:+--baseline "$BASELINE"} "$TRACES" \
           || echo "failed=true" >> "$GITHUB_OUTPUT"
         cat "$REPORT" | tee -a "$GITHUB_STEP_SUMMARY"
@@ -76,10 +76,10 @@ runs:
         GH_TOKEN: ${{ github.token }}
         COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
         COMMENT: repos/${{ github.repository }}/issues/comments
-        REPORT: ${{ runner.temp }}/toolgrade.md
+        REPORT: ${{ runner.temp }}/breakmcp.md
       run: |
         ids="$(gh api --paginate "$COMMENTS" \
-          --jq '.[] | select(.body | contains("<!-- toolgrade-report -->")) | .id')"
+          --jq '.[] | select(.body | contains("<!-- breakmcp-report -->")) | .id')"
         id="${ids%%$'\n'*}"
         if [ -n "$id" ]; then
           gh api --method PATCH "$COMMENT/$id" -F "body=@$REPORT" --silent
@@ -91,5 +91,5 @@ runs:
       if: steps.grade.outputs.failed == 'true'
       shell: bash
       run: |
-        echo "::error::ToolGrade failed. See the report above."
+        echo "::error::BreakMCP failed. See the report above."
         exit 1

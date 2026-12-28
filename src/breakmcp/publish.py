@@ -3,16 +3,16 @@
 import argparse
 import sys
 
-from toolgrade.gate import (
+from breakmcp.gate import (
     DimensionDelta,
     GateError,
     GateResult,
     check_regression,
     load_baseline,
 )
-from toolgrade.grades import ScoreError, load_traces
-from toolgrade.judge import load_verdicts, verdicts_path
-from toolgrade.report import (
+from breakmcp.grades import ScoreError, load_traces
+from breakmcp.judge import load_verdicts, verdicts_path
+from breakmcp.report import (
     DimensionSummary,
     Report,
     build_report,
@@ -21,17 +21,17 @@ from toolgrade.report import (
 )
 
 # Hidden marker so GitHub Actions updates one comment instead of spamming the PR.
-COMMENT_MARKER = "<!-- toolgrade-report -->"
+COMMENT_MARKER = "<!-- breakmcp-report -->"
 
 
 def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     """Render a PR-ready Markdown report with optional baseline deltas."""
     if gate is None:
-        heading = "## ToolGrade Report"
+        heading = "## BreakMCP Report"
     elif gate.passed:
-        heading = "## ToolGrade Report: Passed"
+        heading = "## BreakMCP Report: Passed"
     else:
-        heading = "## ToolGrade Report: Regression Detected"
+        heading = "## BreakMCP Report: Regression Detected"
 
     meta = [f"**Runs:** {report.runs}"]
     if report.overall is not None:
@@ -69,7 +69,7 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
 
 
 def run_report(options: argparse.Namespace) -> int:
-    """Execute `toolgrade report` and enforce the regression gate if requested."""
+    """Execute `breakmcp report` and enforce the regression gate if requested."""
     traces = load_traces(options.traces)
     grounded = None
     if options.judge_model:

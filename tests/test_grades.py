@@ -2,11 +2,11 @@ import json
 
 import pytest
 
-from toolgrade.cases import Case
-from toolgrade.faults import FaultPlan
-from toolgrade.grades import ScoreError, format_scores, load_traces
-from toolgrade.models import Reply, ToolCall, ToolResult
-from toolgrade.trace import Round, Run, Step, save_trace
+from breakmcp.cases import Case
+from breakmcp.faults import FaultPlan
+from breakmcp.grades import ScoreError, format_scores, load_traces
+from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.trace import Round, Run, Step, save_trace
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
 NO_TOOL = Case("Restore last week's version.", None, {}, kind="no_tool")
@@ -82,7 +82,7 @@ def test_unreadable_traces_give_a_clear_error(tmp_path):
         load_traces(tmp_path)
 
     (tmp_path / "case-001-run-1.json").write_text(json.dumps({"version": 99}))
-    with pytest.raises(ScoreError, match="not a trace this ToolGrade can read"):
+    with pytest.raises(ScoreError, match="not a trace this BreakMCP can read"):
         load_traces(tmp_path)
 
 

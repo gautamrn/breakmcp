@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterator, Sequence
 from typing import Any
 
-from toolgrade.cases import Case
+from breakmcp.cases import Case
 
 MAX_VALUE_LENGTH = 60
 

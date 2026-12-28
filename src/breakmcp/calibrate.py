@@ -6,7 +6,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from toolgrade.judge import Verdict, load_verdicts, verdicts_path
+from breakmcp.judge import Verdict, load_verdicts, verdicts_path
 
 # For a 95% interval.
 Z = 1.96
@@ -57,7 +57,7 @@ def format_calibration(pairs: Sequence[Pair], unjudged: int, model: str) -> str:
     lines = []
     if unjudged:
         lines.append(f"{unjudged} labeled runs have no verdict from {model} yet; run")
-        lines.append("toolgrade score --judge on their folders first\n")
+        lines.append("breakmcp score --judge on their folders first\n")
     if not pairs:
         lines.append("No labeled runs to compare yet")
         return "\n".join(lines)

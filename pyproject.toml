@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "toolgrade"
+name = "breakmcp"
 version = "0.7.0"
 description = "Grade how well AI agents can use your MCP server."
 readme = "README.md"
@@ -26,10 +26,10 @@ dependencies = [
 dev = ["pytest>=8,<10", "ruff>=0.17,<0.18"]
 
 [project.scripts]
-toolgrade = "toolgrade.cli:main"
+breakmcp = "breakmcp.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/toolgrade"]
+packages = ["src/breakmcp"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
