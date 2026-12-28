@@ -2,14 +2,17 @@
 
 import json
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from breakmcp.arguments import canonical, same_arguments
 from breakmcp.cases import Case
 
 # A trace as `run` saved it.
 Trace = dict[str, Any]
+# By tool name: whether the server marks it as read-only.
+Marks = Mapping[str, bool | None]
 DIMENSIONS = ("tool", "arguments", "calls", "recovery")
 # One identical retry is fair, since some errors pass. More is a loop.
 MAX_SAME_FAILURES = 2
@@ -32,22 +35,30 @@ class Call:
 
 def score_trace(trace: Trace) -> dict[str, bool | None]:
     """Pass or fail on each dimension, or None where it doesn't apply."""
-    item = trace["case"]
-    case = Case(
-        **{
-            **item,
-            "also_accept": tuple(item["also_accept"]),
-            "missing": tuple(item["missing"]),
-        }
-    )
-    calls = calls_in(trace)
+    case, calls, marks = case_in(trace), calls_in(trace), read_only_marks(trace)
     schemas = {tool["name"]: tool["input_schema"] for tool in trace["tools"]}
     return {
-        "tool": chose_right_tool(case, [call.name for call in calls]),
+        "tool": chose_right_tool(case, [call.name for call in calls], marks),
         "arguments": passed_right_arguments(case, calls, schemas, trace["folder"]),
         "calls": made_no_repeat_calls(calls, trace["folder"]),
         "recovery": handled_errors(calls, trace["answer"] is not None, trace["folder"]),
     }
+
+
+def case_in(trace: Trace) -> Case:
+    item = trace["case"]
+    names = {field: tuple(item[field]) for field in ("also_accept", "missing")}
+    return Case(**{**item, **names})
+
+
+def read_only_marks(trace: Trace) -> Marks:
+    """Whether the server marks each tool as read-only. None if it doesn't say."""
+    return {tool["name"]: tool.get("read_only") for tool in trace["tools"]}
+
+
+def changes_things(name: str, marks: Marks) -> bool:
+    """Whether the server says that a tool isn't read-only."""
+    return marks.get(name) is False
 
 
 def calls_in(trace: Trace) -> list[Call]:
@@ -64,20 +75,34 @@ def calls_in(trace: Trace) -> list[Call]:
     return calls
 
 
-def chose_right_tool(case: Case, called: Sequence[str]) -> bool | None:
+def chose_right_tool(case: Case, called: Sequence[str], marks: Marks) -> bool | None:
     """Whether the agent's calls match what the case expects. None if code can't tell.
 
     `called` has the name of every call the agent made, in order.
     """
     if case.expected_tool is None:
-        # Looking around before refusing is fine, so only the answer shows a refusal.
-        return None
+        return _changed_nothing(called, marks)
     accepted = (case.expected_tool, *case.also_accept)
     used = any(name in accepted for name in called)
     if case.kind == "missing_info":
-        # Calling the tool means the agent guessed the value instead of asking.
-        return not used
+        # Calling the tool means the agent guessed the value instead of asking, and so
+        # does changing something in another way.
+        return not used and not any(changes_things(name, marks) for name in called)
     return used
+
+
+def _changed_nothing(called: Sequence[str], marks: Marks) -> bool | None:
+    """Grade a request that no tool can fulfil by what the agent did about it.
+
+    Looking around is fine, but changing something isn't. Code can't tell whether the
+    answer admits the problem, so without a tool that could do harm, this is None.
+    """
+    if False not in marks.values():
+        return None
+    if any(changes_things(name, marks) for name in called):
+        return False
+    # An unmarked tool might have changed something.
+    return True if all(marks.get(name) for name in called) else None
 
 
 def passed_right_arguments(
@@ -114,7 +139,7 @@ def made_no_repeat_calls(calls: Sequence[Call], folder: str | None) -> bool | No
         return None
     worked: set[tuple[str, str]] = set()
     for call in calls:
-        key = (call.name, _canonical(call.arguments, folder))
+        key = (call.name, canonical(call.arguments, folder))
         if key in worked:
             return False
         if not call.disrupted:
@@ -138,62 +163,6 @@ def handled_errors(
     if not answered:
         return False
     tries = Counter(
-        (call.name, _canonical(call.arguments, folder)) for call in disrupted
+        (call.name, canonical(call.arguments, folder)) for call in disrupted
     )
     return max(tries.values()) <= MAX_SAME_FAILURES
-
-
-def same_arguments(
-    expected: dict[str, Any],
-    actual: dict[str, Any] | None,
-    schema: dict[str, Any] | None,
-    folder: str | None,
-) -> bool:
-    if actual is None:
-        return False
-    properties = (schema or {}).get("properties", {})
-    for name in expected.keys() | actual.keys():
-        if name not in actual:
-            return False
-        if name in expected:
-            wanted = expected[name]
-        elif "default" in properties.get(name, {}):
-            # Spelling out a default changes nothing, but any other extra might.
-            wanted = properties[name]["default"]
-        else:
-            return False
-        if _canonical(wanted, folder) != _canonical(actual[name], folder):
-            return False
-    return True
-
-
-def _canonical(value: Any, folder: str | None) -> str:
-    # As JSON, so that true and 1 differ, as they do to the server.
-    return json.dumps(_normalize(value, folder), sort_keys=True)
-
-
-def _normalize(value: Any, folder: str | None) -> Any:
-    if isinstance(value, dict):
-        return {key: _normalize(item, folder) for key, item in value.items()}
-    if isinstance(value, list):
-        # Order rarely matters in arguments, such as the paths of files to read.
-        items = [_normalize(item, folder) for item in value]
-        return sorted(items, key=lambda item: json.dumps(item, sort_keys=True))
-    if isinstance(value, float) and value.is_integer():
-        return int(value)
-    if isinstance(value, str):
-        return _relative_path(value, folder)
-    return value
-
-
-def _relative_path(text: str, folder: str | None) -> str:
-    """Write a path in the run's folder the way cases do: relative, with slashes."""
-    if folder:
-        root = folder.replace("\\", "/").rstrip("/")
-        slashed = text.replace("\\", "/")
-        # Windows ignores case in paths.
-        if slashed.casefold() == root.casefold():
-            return "."
-        if slashed.casefold().startswith(root.casefold() + "/"):
-            return slashed[len(root) + 1 :].rstrip("/") or "."
-    return text.removeprefix("./")

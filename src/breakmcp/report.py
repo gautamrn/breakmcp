@@ -3,13 +3,15 @@
 import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field
 
+from breakmcp.failures import Failure, ReasonCount, count_reasons, find_failures
 from breakmcp.score import DIMENSIONS, Trace, score_trace
+from breakmcp.stats import wilson_interval
 from breakmcp.trace import trace_name
 
 # Increase this when the JSON report structure breaks old baselines.
-REPORT_VERSION = 1
+REPORT_VERSION = 2
 
 
 @dataclass(frozen=True)
@@ -18,10 +20,19 @@ class DimensionSummary:
 
     passed: int
     graded: int
+    # Repeats of a case tend to agree, so only separate cases count as evidence.
+    cases: int = 0
 
     @property
     def rate(self) -> float | None:
         return self.passed / self.graded if self.graded else None
+
+    @property
+    def interval(self) -> tuple[float, float] | None:
+        """Where the true rate likely is, which is a wide range for a few cases."""
+        if self.rate is None or not self.cases:
+            return None
+        return wilson_interval(self.rate * self.cases, self.cases)
 
 
 @dataclass(frozen=True)
@@ -36,12 +47,9 @@ class Report:
     skipped: int
     dimensions: dict[str, DimensionSummary]
     flaky: tuple[str, ...]
-
-    @property
-    def overall(self) -> float | None:
-        passed = sum(summary.passed for summary in self.dimensions.values())
-        graded = sum(summary.graded for summary in self.dimensions.values())
-        return passed / graded if graded else None
+    # Why runs failed, worst first. There is no overall score, since averaging easy
+    # checks with hard ones hides the failures.
+    reasons: dict[str, ReasonCount] = field(default_factory=dict)
 
 
 def grade_run(
@@ -62,6 +70,9 @@ def build_report(
     names = DIMENSIONS if grounded is None else (*DIMENSIONS, "grounded")
     totals = {name: Counter[bool | None]() for name in names}
     by_case: dict[int, list[dict[str, bool | None]]] = {}
+    graded: dict[str, set[int]] = {name: set() for name in names}
+    kinds: list[str] = []
+    failures: list[list[Failure]] = []
     runs = skipped = 0
 
     for trace in traces:
@@ -72,12 +83,17 @@ def build_report(
         scores = grade_run(trace, grounded)
         for name, result in scores.items():
             totals[name][result] += 1
+            if result is not None:
+                graded[name].add(trace["case_number"])
+        kinds.append(trace["case"]["kind"])
+        failures.append(find_failures(trace, scores))
         by_case.setdefault(trace["case_number"], []).append(scores)
 
     dimensions = {
         name: DimensionSummary(
             passed=totals[name][True],
             graded=totals[name][True] + totals[name][False],
+            cases=len(graded[name]),
         )
         for name in names
     }
@@ -90,6 +106,7 @@ def build_report(
         skipped=skipped,
         dimensions=dimensions,
         flaky=tuple(flaky_cases(by_case, names)),
+        reasons=count_reasons(kinds, failures),
     )
 
 
@@ -102,28 +119,36 @@ def format_json(report: Report) -> str:
         "fault": report.fault,
         "runs": report.runs,
         "skipped": report.skipped,
-        "overall": None if report.overall is None else round(report.overall, 4),
         "dimensions": {
             name: {
                 "passed": summary.passed,
                 "graded": summary.graded,
+                "cases": summary.cases,
                 "rate": None if summary.rate is None else round(summary.rate, 4),
+                "interval": summary.interval
+                and [round(end, 4) for end in summary.interval],
             }
             for name, summary in report.dimensions.items()
         },
         "flaky": list(report.flaky),
+        "reasons": {name: asdict(count) for name, count in report.reasons.items()},
     }
     return json.dumps(fields, indent=2)
 
 
 def format_badge(report: Report) -> str:
-    """Show the overall pass rate as a shields.io endpoint badge."""
-    rate = report.overall
+    """Show the main checks as a shields.io endpoint badge, colored by the worst."""
+    rates = {
+        name: report.dimensions[name].rate
+        for name in ("tool", "arguments")
+        if name in report.dimensions and report.dimensions[name].graded
+    }
     badge = {
         "schemaVersion": 1,
         "label": "BreakMCP",
-        "message": "no data" if rate is None else f"{rate:.0%}",
-        "color": "lightgrey" if rate is None else _badge_color(rate),
+        "message": ", ".join(f"{name} {rate:.0%}" for name, rate in rates.items())
+        or "no data",
+        "color": _badge_color(min(rates.values())) if rates else "lightgrey",
     }
     return json.dumps(badge, indent=2)
 

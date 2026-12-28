@@ -104,4 +104,4 @@ def test_verdicts_are_a_column_in_the_scores(tmp_path):
     assert lines[0].endswith("RECOVERY  GROUNDED")
     assert lines[1].endswith("pass")
     assert lines[2].endswith("FAIL")
-    assert "Grounded: 1 of 2 passed (50%)" in lines
+    assert "Grounded: 1 of 2 passed (50%, likely 9% to 91%)" in lines

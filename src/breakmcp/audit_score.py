@@ -5,8 +5,8 @@ from typing import Any
 
 import yaml
 
-from breakmcp.calibrate import wilson_interval
 from breakmcp.cases import CaseError
+from breakmcp.stats import wilson_interval
 
 
 def score_audit(path: Path) -> str:

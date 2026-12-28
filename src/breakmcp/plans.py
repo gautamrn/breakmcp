@@ -76,11 +76,27 @@ def _number_limits(schema: dict[str, Any]) -> list[tuple[str, float]]:
         return []
     limits = []
     for name, details in properties.items():
-        if not isinstance(details, dict):
-            continue
+        details = _without_null(details)
         if details.get("type") not in ("integer", "number"):
             continue
         for value in dict.fromkeys([details.get("minimum"), details.get("maximum")]):
             if isinstance(value, int | float) and abs(value) < MAX_SAFE_INTEGER:
                 limits.append((name, value))
     return limits
+
+
+def _without_null(details: Any) -> dict[str, Any]:
+    """Unwrap an optional value, which many libraries write as "this or null"."""
+    if not isinstance(details, dict):
+        return {}
+    for key in ("anyOf", "oneOf"):
+        if isinstance(branches := details.get(key), list):
+            others = [b for b in branches if b != {"type": "null"}]
+            if len(others) == 1 and isinstance(others[0], dict):
+                return others[0]
+    if isinstance(types := details.get("type"), list):
+        others = [kind for kind in types if kind != "null"]
+        if len(others) == 1:
+            return {**details, "type": others[0]}
+        return {}
+    return details

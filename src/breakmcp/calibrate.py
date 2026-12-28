@@ -1,15 +1,12 @@
 """Measure how often the judge agrees with a person's labels."""
 
-import math
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
 from breakmcp.judge import Verdict, load_verdicts, verdicts_path
-
-# For a 95% interval.
-Z = 1.96
+from breakmcp.stats import wilson_interval
 
 
 @dataclass(frozen=True)
@@ -30,15 +27,6 @@ def pair_labels(labels: dict[Path, bool], model: str) -> tuple[list[Pair], int]:
         if verdict is not None:
             pairs.append(Pair(file, label, verdict))
     return pairs, len(labels) - len(pairs)
-
-
-def wilson_interval(agreed: int, total: int) -> tuple[float, float]:
-    """The range the true agreement rate likely falls in, given this sample."""
-    rate = agreed / total
-    middle = (rate + Z**2 / (2 * total)) / (1 + Z**2 / total)
-    spread = Z * math.sqrt(rate * (1 - rate) / total + Z**2 / (4 * total**2))
-    spread /= 1 + Z**2 / total
-    return middle - spread, middle + spread
 
 
 def cohens_kappa(pairs: Sequence[tuple[bool, bool]]) -> float | None:

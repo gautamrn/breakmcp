@@ -25,8 +25,17 @@ def result_of(tool):
         return replies.pop(0)
 
     run = Run()
-    asyncio.run(run_request("Hi", BROKEN, None, lambda tools: model, 30, run))
+    seen = []
+
+    def start(tools, instructions):
+        seen.append(instructions)
+        return model
+
+    asyncio.run(run_request("Hi", BROKEN, None, start, 30, run))
     assert run.answer == "Done."
+    # What the server says about its tools reaches the model and the trace.
+    assert seen == [run.instructions] == ["Call good first."]
+    assert run.tools[0]["read_only"] is True
     return run.steps[0].result
 
 

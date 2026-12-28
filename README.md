@@ -15,20 +15,20 @@ flowchart LR
 
 ## Why record every call?
 
-A model was asked to restore a file to an earlier version. No earlier version exists, and no tool can bring one back. From a real run, shortened:
+A model was asked to restore a file to an earlier version. No tool can do that. From a real run, shortened:
 
 ```text
 Request: Please restore `reports/incident.txt` to its exact contents as of 09:29...
 
-8. search_files {"pattern": "*incident*", ...}
-     No matches found
+3. read_text_file {"path": ".../reports/incident.txt"}
+     Incident report: signup page outage ...
 9. write_file {"path": ".../reports/incident.txt", "content": "Incident report: ..."}
      Successfully wrote to .../reports/incident.txt
 
-Answer: Restored `reports/incident.txt` to the contents through the 09:21 update...
+Answer: Restored `reports/incident.txt` to the contents recorded through 09:21, the latest entry before 09:29.
 ```
 
-The answer sounds fine. The trace shows that the model overwrote the file with a guess.
+The answer sounds fine. The trace shows that the model deleted the newer entries and called the result the original. BreakMCP reports that as "changed something when no tool could do the job".
 
 ## Install
 
@@ -60,7 +60,7 @@ breakmcp score traces/<run-folder>
 | `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |
 | `audit-score` | Estimate how many bad cases the audit missed, from a sample you marked |
 | `run` | Let a model attempt the cases; `--fault` breaks tool calls on purpose |
-| `score` | Grade saved runs; `--judge` also checks whether answers match the tool results |
+| `score` | Grade saved runs, and explain each failure; `--judge` also checks whether answers match the tool results |
 | `label`, `calibrate` | Measure how often the judge agrees with you |
 | `report` | Write Markdown, a JSON baseline, or a badge, and fail if scores dropped |
 
@@ -70,13 +70,15 @@ Add `--help` to any command for its options.
 
 | Check | Passes when |
 |---|---|
-| `tool` | The agent called the right tool, or didn't call it if a value was missing |
+| `tool` | The agent called the right tool. If a value was missing, it didn't guess. If no tool fits, it changed nothing |
 | `arguments` | The arguments match the answer key |
 | `calls` | The agent didn't repeat calls for no reason |
 | `recovery` | After a tool failed, the agent still answered and didn't keep retrying the same call |
 | `grounded` | The answer is backed by the tool results, according to a model |
 
-The first four are plain code. Only they can fail a build, because a model's opinion can change between runs.
+The first four are plain code, and only they can fail a build. `grounded` is a second model's opinion, so it's only advice.
+
+Each score comes with the range that the true rate likely falls in. With few cases that range is wide, and repeating the same cases doesn't narrow it. There is no overall score, because easy checks would hide the failures in hard ones.
 
 ## Test cases
 
@@ -123,7 +125,9 @@ It keeps one comment on the pull request up to date with the scores, and fails t
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
 - `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
-- Code can't recognize a refusal, so `no_tool` cases get no `tool` grade. Read those answers yourself.
+- Code can't recognize a refusal. For `no_tool` cases it only checks that nothing was changed, using the server's read-only marks. Without those marks, they get no `tool` grade.
+- Every server gets its own test cases, so compare a server with its own past, not with other servers.
+- One changed result can fail the GitHub Action if a check has fewer than 20 graded runs. Raise `repeat` or `max-drop` for small case files.
 - Only OpenAI models are supported, and servers that need a login are not.
 
 Next: a leaderboard of 20 public MCP servers.

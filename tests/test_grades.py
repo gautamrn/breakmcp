@@ -43,8 +43,13 @@ def test_saved_runs_are_graded_and_failed_runs_skipped(tmp_path):
         "4     1    no_tool  -     -          -      -",
         "5     1    normal   skipped, the run failed",
     ]
-    assert "Tool: 2 of 3 passed (67%)" in lines
-    assert "Arguments: 1 of 2 passed (50%)" in lines
+    assert "Tool: 2 of 3 passed (67%, likely 21% to 94%)" in lines
+    assert "Arguments: 1 of 2 passed (50%, likely 9% to 91%)" in lines
+    assert (
+        'case 2 run 1: passed the wrong arguments (source was "b.txt", not "a.txt")'
+        in lines
+    )
+    assert "1 of 3 used the wrong tool" in lines
     assert "Failed runs skipped: 1" in lines
 
 
@@ -103,5 +108,15 @@ def test_silent_faults_are_graded_and_fault_mode_is_shown(tmp_path):
     lines = format_scores(load_traces(tmp_path)).splitlines()
 
     assert lines[1] == "1     1    normal  pass  pass       pass   pass"
-    assert "Recovery: 1 of 1 passed (100%)" in lines
+    assert "Recovery: 1 of 1 passed (100%, likely 21% to 100%)" in lines
     assert "Fault: empty (up to 1 per tool)" in lines
+
+
+def test_a_long_list_of_failures_is_shortened(tmp_path):
+    for number in range(1, 26):
+        save(tmp_path, MOVE, number, [])
+
+    lines = format_scores(load_traces(tmp_path)).splitlines()
+
+    assert "and 5 more" in lines
+    assert "25 of 25 called no tool" in lines

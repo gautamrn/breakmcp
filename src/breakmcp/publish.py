@@ -34,8 +34,6 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
         heading = "## BreakMCP Report: Regression Detected"
 
     meta = [f"**Runs:** {report.runs}"]
-    if report.overall is not None:
-        meta.append(f"**Overall:** {report.overall:.0%}")
     if report.server:
         meta.append(f"**Server:** `{report.server}`")
     if report.model:
@@ -43,14 +41,14 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     if report.fault:
         meta.append(f"**Fault:** `{report.fault}`")
 
-    columns = ["Dimension", "Passed", "Score"]
+    columns = ["Check", "Passed", "Score", "Likely range"]
     if gate:
         columns += ["Baseline", "Delta", "Status"]
     rows = [columns, ["---"] * len(columns)]
     for name in gate.deltas if gate else report.dimensions:
         summary = report.dimensions.get(name, DimensionSummary(0, 0))
         passed = f"{summary.passed}/{summary.graded}" if summary.graded else "-"
-        row = [name, passed, _pct(summary.rate)]
+        row = [name, passed, _pct(summary.rate), _range(summary.interval)]
         if gate:
             item = gate.deltas[name]
             row += [_pct(item.baseline), _signed_pct(item.delta), _status(item)]
@@ -61,6 +59,12 @@ def format_markdown(report: Report, gate: GateResult | None = None) -> str:
     if gate and gate.failures:
         lines += ["", "### Regressions"]
         lines += [f"- {failure}" for failure in gate.failures]
+    if report.reasons:
+        lines += ["", "### Why runs failed"]
+        lines += [
+            f"- {reason}: {count.runs} of {count.possible}"
+            for reason, count in report.reasons.items()
+        ]
     if report.flaky:
         lines.append(f"\n> Changed between repeats: {', '.join(report.flaky)}")
     if report.skipped:
@@ -114,6 +118,10 @@ def run_report(options: argparse.Namespace) -> int:
 
 def _pct(rate: float | None) -> str:
     return "-" if rate is None else f"{rate:.0%}"
+
+
+def _range(interval: tuple[float, float] | None) -> str:
+    return "-" if interval is None else f"{interval[0]:.0%} to {interval[1]:.0%}"
 
 
 def _signed_pct(delta: float | None) -> str:

@@ -1,3 +1,4 @@
+import pytest
 from mcp import Tool
 
 from breakmcp.plans import CasePlan, plan_cases
@@ -57,5 +58,25 @@ def test_limits_that_are_not_real_boundaries_are_ignored():
             }
         },
     )
+
+    assert plan_cases([tool]) == [CasePlan(tool), *NO_TOOL_PLANS]
+
+
+@pytest.mark.parametrize(
+    "count",
+    [
+        {"type": ["integer", "null"], "maximum": 10},
+        {"anyOf": [{"type": "integer", "maximum": 10}, {"type": "null"}]},
+    ],
+)
+def test_optional_numbers_have_limits_too(count):
+    tool = Tool(name="list", input_schema={"properties": {"count": count}})
+
+    assert CasePlan(tool, "boundary", "count", 10) in plan_cases([tool])
+
+
+def test_a_choice_of_types_has_no_single_limit():
+    either = {"anyOf": [{"type": "integer", "maximum": 10}, {"type": "string"}]}
+    tool = Tool(name="list", input_schema={"properties": {"count": either}})
 
     assert plan_cases([tool]) == [CasePlan(tool), *NO_TOOL_PLANS]

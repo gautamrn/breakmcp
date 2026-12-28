@@ -50,6 +50,8 @@ class Run:
     folder: str | None = None
     fault: FaultPlan | None = None
     tools: list[dict[str, Any]] = field(default_factory=list)
+    # What the server tells every model about using it.
+    instructions: str | None = None
     rounds: list[Round] = field(default_factory=list)
     # None if the model ran out of rounds, or if there was an error.
     answer: str | None = None

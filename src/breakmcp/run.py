@@ -26,7 +26,7 @@ async def run_request(
     request: str,
     server: Server,
     folder: Path | None,
-    start_model: Callable[[Sequence[Tool]], Model],
+    start_model: Callable[[Sequence[Tool], str | None], Model],
     timeout: float,
     run: Run,
     log: TextIO | None = None,
@@ -51,10 +51,15 @@ async def run_request(
                     "name": tool.name,
                     "description": tool.description,
                     "input_schema": tool.input_schema,
+                    "read_only": (
+                        tool.annotations.read_only_hint if tool.annotations else None
+                    ),
                 }
                 for tool in tools
             ]
-            await agent_loop(request, client, start_model(tools), timeout, run, fault)
+            run.instructions = client.instructions
+            model = start_model(tools, client.instructions)
+            await agent_loop(request, client, model, timeout, run, fault)
 
 
 async def agent_loop(

@@ -17,6 +17,7 @@ def openai(monkeypatch):
     async def create(**request):
         fake.inputs.append(list(request["input"]))
         fake.tools = request["tools"]
+        fake.instructions = request["instructions"]
         return fake.responses.pop(0)
 
     class Client:
@@ -84,6 +85,16 @@ def test_a_cut_off_reply_still_counts_its_cost(openai):
 
     assert reply.cut_off
     assert reply.usage.cost == pytest.approx(0.002)
+
+
+def test_the_servers_instructions_reach_the_model(openai):
+    openai.responses = [response(text="Hi"), response(text="Hi")]
+
+    asyncio.run(openai_model("m", [LOOK])("Hi"))
+    assert openai.instructions == "You are a helpful assistant."
+
+    asyncio.run(openai_model("m", [LOOK], "Look twice.")("Hi"))
+    assert openai.instructions.endswith("from their server:\nLook twice.")
 
 
 def test_a_failed_reply_is_reported(openai):

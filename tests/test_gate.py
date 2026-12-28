@@ -5,6 +5,7 @@ import pytest
 
 from breakmcp.cases import Case
 from breakmcp.cli import main
+from breakmcp.failures import WRONG_TOOL, ReasonCount
 from breakmcp.gate import (
     GateError,
     check_regression,
@@ -26,7 +27,7 @@ def make_report(dims, flaky=(), skipped=0, fault=None):
         fault=fault,
         runs=10,
         skipped=skipped,
-        dimensions={name: DimensionSummary(p, g) for name, (p, g) in dims.items()},
+        dimensions={name: DimensionSummary(p, g, g) for name, (p, g) in dims.items()},
         flaky=flaky,
     )
 
@@ -79,6 +80,25 @@ def test_ungraded_dimensions_do_not_trigger_regression():
     assert gate.deltas["recovery"].delta is None
 
 
+def test_a_check_that_stops_being_graded_is_a_regression():
+    baseline = make_report({"tool": (10, 10), "recovery": (2, 2)})
+    current = make_report({"tool": (0, 0), "recovery": (0, 0)})
+
+    gate = check_regression(current, baseline)
+
+    # Recovery has nothing to grade once the tools stop failing, which is good news.
+    assert gate.failures == ("tool was 100%, but wasn't graded now",)
+
+
+def test_a_baseline_from_another_model_or_fault_is_refused():
+    baseline = make_report({"tool": (10, 10)})
+
+    with pytest.raises(GateError, match="its model was gpt-6-luna"):
+        check_regression(replace(baseline, model="other"), baseline)
+    with pytest.raises(GateError, match="its fault was none, and this one is error"):
+        check_regression(replace(baseline, fault="error"), baseline)
+
+
 def test_the_gate_fails_if_every_run_crashed():
     baseline = make_report({"tool": (10, 10)})
     crashed = replace(make_report({"tool": (0, 0)}, skipped=10), runs=0)
@@ -91,6 +111,7 @@ def test_the_gate_fails_if_every_run_crashed():
 
 def test_baseline_roundtrip_and_invalid_files(tmp_path):
     report = make_report({"tool": (9, 10), "calls": (10, 10)})
+    report = replace(report, reasons={WRONG_TOOL: ReasonCount(1, 10)})
     path = tmp_path / "baseline.json"
     path.write_text(format_json(report), encoding="utf-8")
 
@@ -114,14 +135,16 @@ def test_markdown_includes_sticky_marker_deltas_and_regressions():
         flaky=("case 2 (tool)",),
         skipped=1,
     )
+    current = replace(current, reasons={WRONG_TOOL: ReasonCount(3, 10)})
     gate = check_regression(current, baseline, max_drop=0.05)
 
     md = format_markdown(current, gate)
 
     assert md.startswith(COMMENT_MARKER)
     assert "Regression Detected" in md
-    assert "| tool | 7/10 | 70% | 100% | -30% | FAIL |" in md
-    assert "| grounded | 8/10 | 80% | 100% | -20% | advisory |" in md
+    assert "| tool | 7/10 | 70% | 40% to 89% | 100% | -30% | FAIL |" in md
+    assert "| grounded | 8/10 | 80% | 49% to 94% | 100% | -20% | advisory |" in md
+    assert "### Why runs failed\n- used the wrong tool: 3 of 10" in md
     assert "### Regressions" in md
     assert "Changed between repeats: case 2 (tool)" in md
     assert "Failed runs skipped: 1" in md
@@ -143,7 +166,9 @@ def test_report_cli_writes_baseline_badge_and_fails_gate_on_regression(
 
     assert main(["report", "--format", "json", "--out", str(baseline), str(good)]) == 0
     assert main(["report", "--format", "badge", "--out", str(badge), str(good)]) == 0
-    assert json.loads(badge.read_text("utf-8"))["message"] == "100%"
+    assert (
+        json.loads(badge.read_text("utf-8"))["message"] == "tool 100%, arguments 100%"
+    )
 
     exit_code = main(
         [

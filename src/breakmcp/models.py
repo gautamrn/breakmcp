@@ -73,7 +73,9 @@ class Reply:
 Model = Callable[[str | Sequence[ToolResult]], Awaitable[Reply]]
 
 
-def openai_model(name: str, tools: Sequence[Tool]) -> Model:
+def openai_model(
+    name: str, tools: Sequence[Tool], server_instructions: str | None = None
+) -> Model:
     """Start a conversation with an OpenAI model that can ask for these tools."""
     if not os.environ.get("OPENAI_API_KEY"):
         raise ModelError("OPENAI_API_KEY is not set; add it to a .env file")
@@ -88,6 +90,12 @@ def openai_model(name: str, tools: Sequence[Tool]) -> Model:
         for tool in tools
     ]
     history: list[Any] = []
+    instructions = INSTRUCTIONS
+    # MCP apps pass these on, so leaving them out would be unfair to the server.
+    if server_instructions:
+        instructions += (
+            f"\n\nAbout the tools, from their server:\n{server_instructions}"
+        )
 
     async def send(message: str | Sequence[ToolResult]) -> Reply:
         if isinstance(message, str):
@@ -99,7 +107,7 @@ def openai_model(name: str, tools: Sequence[Tool]) -> Model:
             async with AsyncOpenAI(timeout=60) as client:
                 response = await client.responses.create(
                     model=name,
-                    instructions=INSTRUCTIONS,
+                    instructions=instructions,
                     input=history,
                     tools=functions,
                     max_output_tokens=MAX_OUTPUT_TOKENS,

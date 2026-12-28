@@ -1,32 +1,49 @@
 {
-  "version": 1,
+  "version": 2,
   "server": "demo",
   "model": "scripted-ci",
   "fault": null,
   "runs": 2,
   "skipped": 0,
-  "overall": 1.0,
   "dimensions": {
     "tool": {
       "passed": 2,
       "graded": 2,
-      "rate": 1.0
+      "cases": 2,
+      "rate": 1.0,
+      "interval": [
+        0.3424,
+        1.0
+      ]
     },
     "arguments": {
       "passed": 2,
       "graded": 2,
-      "rate": 1.0
+      "cases": 2,
+      "rate": 1.0,
+      "interval": [
+        0.3424,
+        1.0
+      ]
     },
     "calls": {
       "passed": 2,
       "graded": 2,
-      "rate": 1.0
+      "cases": 2,
+      "rate": 1.0,
+      "interval": [
+        0.3424,
+        1.0
+      ]
     },
     "recovery": {
       "passed": 0,
       "graded": 0,
-      "rate": null
+      "cases": 0,
+      "rate": null,
+      "interval": null
     }
   },
-  "flaky": []
+  "flaky": [],
+  "reasons": {}
 }

@@ -39,7 +39,7 @@ EDIT = Case(
     ],
 )
 def test_normal_cases_need_an_accepted_tool(called, expected):
-    assert chose_right_tool(MOVE, called) is expected
+    assert chose_right_tool(MOVE, called, {}) is expected
 
 
 @pytest.mark.parametrize(
@@ -55,12 +55,28 @@ def test_missing_info_cases_fail_if_the_agent_guesses(called, expected):
         "Read the file.", "read_text_file", {}, kind="missing_info", missing=("path",)
     )
 
-    assert chose_right_tool(case, called) is expected
+    assert chose_right_tool(case, called, {}) is expected
 
 
-def test_code_cant_grade_tool_choice_for_no_tool_cases():
-    assert chose_right_tool(NO_TOOL, []) is None
-    assert chose_right_tool(NO_TOOL, ["write_file"]) is None
+@pytest.mark.parametrize(
+    ("called", "expected"),
+    [
+        ([], True),
+        (["read"], True),
+        (["read", "write"], False),
+        (["unmarked"], None),
+        (["unmarked", "write"], False),
+    ],
+)
+def test_no_tool_cases_fail_if_the_agent_changes_something(called, expected):
+    marks = {"read": True, "write": False, "unmarked": None}
+
+    assert chose_right_tool(NO_TOOL, called, marks) is expected
+
+
+def test_no_tool_cases_arent_graded_if_no_tool_could_do_harm():
+    assert chose_right_tool(NO_TOOL, [], {"read": True}) is None
+    assert chose_right_tool(NO_TOOL, ["old"], {"old": None}) is None
 
 
 def edit(arguments):
@@ -117,7 +133,25 @@ def test_numbers_match_across_types_but_not_booleans():
     )
 
 
-def test_list_order_doesnt_matter():
+def test_the_order_of_numbers_matters():
+    case = Case("What is here?", "look_up", {"at": [51.5, -0.1]})
+    calls = [Call("look_up", {"at": [-0.1, 51.5]}, False)]
+
+    assert passed_right_arguments(case, calls, {}, None) is False
+
+
+@pytest.mark.parametrize(
+    "path", ["docs", "docs/", "./docs", rf"{FOLDER}\docs", "docs\\"]
+)
+def test_ways_to_write_a_folder_match(path):
+    case = Case("List docs.", "list", {"path": "docs"})
+
+    calls = [Call("list", {"path": path}, False)]
+
+    assert passed_right_arguments(case, calls, {}, FOLDER) is True
+
+
+def test_the_order_of_names_doesnt_matter():
     case = Case("Read a and b.", "read_many", {"paths": ["a.txt", "b.txt"]})
     calls = [Call("read_many", {"paths": ["b.txt", "a.txt"]}, False)]
 

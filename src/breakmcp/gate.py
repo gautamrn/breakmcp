@@ -4,6 +4,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from breakmcp.failures import ReasonCount
 from breakmcp.report import REPORT_VERSION, DimensionSummary, Report
 from breakmcp.score import DIMENSIONS
 
@@ -52,7 +53,9 @@ def load_baseline(path: Path) -> Report:
         raise GateError(f"'{path}' is not a baseline report this BreakMCP can read")
     try:
         dimensions = {
-            name: DimensionSummary(int(item["passed"]), int(item["graded"]))
+            name: DimensionSummary(
+                int(item["passed"]), int(item["graded"]), int(item["cases"])
+            )
             for name, item in raw["dimensions"].items()
         }
         return Report(
@@ -64,6 +67,7 @@ def load_baseline(path: Path) -> Report:
             skipped=int(raw.get("skipped", 0)),
             dimensions=dimensions,
             flaky=tuple(raw.get("flaky", ())),
+            reasons={n: ReasonCount(**c) for n, c in raw["reasons"].items()},
         )
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise GateError(f"baseline '{path}' is missing required fields") from error
@@ -75,8 +79,16 @@ def check_regression(
     """Fail if any deterministic dimension dropped by more than `max_drop`.
 
     Non-deterministic dimensions (like the LLM judge `grounded`) are reported as
-    advisory so flaky graders don't block merges.
+    advisory so flaky graders don't block merges. Raises GateError if the baseline
+    was made another way, since the difference wouldn't be the server's doing.
     """
+    for what in ("model", "fault"):
+        now, then = getattr(current, what), getattr(baseline, what)
+        if now != then and current.runs:
+            raise GateError(
+                f"can't compare with the baseline: its {what} was {then or 'none'}, and "
+                f"this one is {now or 'none'}; save a new baseline"
+            )
     deltas: dict[str, DimensionDelta] = {}
     failures: list[str] = []
     # With nothing graded, nothing can drop, so a dead server would pass.
@@ -97,6 +109,11 @@ def check_regression(
                 f"{name} dropped {-delta:.0%} "
                 f"({base_rate:.0%} -> {cur_rate:.0%}, max drop {max_drop:.0%})"
             )
+        # The other checks can stop applying because things got better.
+        vanished = cur_rate is None and base_rate is not None and current.runs > 0
+        if vanished and name in ("tool", "arguments"):
+            regressed = True
+            failures.append(f"{name} was {base_rate:.0%}, but wasn't graded now")
         deltas[name] = DimensionDelta(
             name, cur_rate, base_rate, delta, regressed, advisory
         )

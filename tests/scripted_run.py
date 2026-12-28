@@ -35,7 +35,7 @@ def main(folder: Path) -> None:
 
         run = Run()
         asyncio.run(
-            run_request(case.intent, SERVER, None, lambda _tools, m=model: m, 30, run)
+            run_request(case.intent, SERVER, None, lambda *_, m=model: m, 30, run)
         )
         save_trace(run, case, number, 1, "scripted-ci", folder)
 

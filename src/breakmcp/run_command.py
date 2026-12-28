@@ -45,8 +45,8 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         guard_writes(tools, None, options.files, options.allow_writes)
     traces = options.resume or new_trace_folder(options.traces)
 
-    def start_model(tools: Sequence[Tool]) -> Model:
-        return budget.guard(openai_model(options.model, tools))
+    def start_model(tools: Sequence[Tool], instructions: str | None) -> Model:
+        return budget.guard(openai_model(options.model, tools, instructions))
 
     def save(job: Job, run: Run) -> Path:
         return save_trace(

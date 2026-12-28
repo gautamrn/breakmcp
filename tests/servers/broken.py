@@ -24,6 +24,7 @@ def answer(method, params):
             "protocolVersion": "2025-06-18",
             "capabilities": {"tools": {}},
             "serverInfo": {"name": "broken", "version": "1"},
+            "instructions": "Call good first.",
         }
     if method == "tools/list":
         return {"tools": TOOLS}
