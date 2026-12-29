@@ -2,16 +2,18 @@
 
 import argparse
 import asyncio
+import json
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
 from mcp import Tool
 
-from breakmcp.batch import Budget, Job, plan_jobs, run_batch
-from breakmcp.cases import load_cases
+from breakmcp.batch import Job, plan_jobs, run_batch
+from breakmcp.budget import Budget
+from breakmcp.cases import CaseError, load_cases
 from breakmcp.connect import fetch_tools
+from breakmcp.env_file import load_env_file
 from breakmcp.faults import FaultError, FaultPlan
 from breakmcp.live import LiveView
 from breakmcp.models import Model, openai_model
@@ -31,7 +33,7 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
     cases = load_cases(options.cases)
     jobs = plan_jobs(cases, options.case, options.repeat)
     budget = Budget(options.max_cost, options.model)
-    load_dotenv(".env")
+    load_env_file()
     openai_model(options.model, [])  # Fails now if there's no API key.
     settings = describe_settings(
         options.model, cases, server, options.files, options.timeout, fault
@@ -42,13 +44,28 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         print(f"{planned - len(jobs)} of {planned} runs are already done")
         if not jobs:
             return 0
+    tools = asyncio.run(fetch_tools(server, options.timeout))
+    _check_tool_names(jobs, tools)
     # If every call gets a fault, none of them reaches the server.
     if fault is None or fault.times is not None:
-        tools = asyncio.run(fetch_tools(server, options.timeout))
         guard_writes(tools, None, options.files, options.allow_writes)
     traces = options.resume or new_trace_folder(options.traces)
     failed = attempt_jobs(jobs, options, server, budget, settings, traces, fault)
     return 1 if failed else 0
+
+
+def _check_tool_names(jobs: Sequence[Job], tools: Sequence[Tool]) -> None:
+    """Raise CaseError for a tool that doesn't exist, since the agent can't call it."""
+    names = {tool.name for tool in tools}
+    for job in jobs:
+        case = job.case
+        wanted = {part.tool for answer in case.answers for part in answer}
+        wanted |= {case.expected_tool} if case.expected_tool else set()
+        if missing := sorted(wanted - names):
+            raise CaseError(
+                f"case {job.number} needs '{missing[0]}', but the server has no such "
+                "tool; fix the case, or remove it"
+            )
 
 
 def attempt_jobs(
@@ -65,7 +82,9 @@ def attempt_jobs(
     secrets = secrets_of(server)
 
     def start_model(tools: Sequence[Tool], instructions: str | None) -> Model:
-        return budget.guard(openai_model(options.model, tools, instructions))
+        opening = json.dumps([t.model_dump(mode="json") for t in tools])
+        model = openai_model(options.model, tools, instructions)
+        return budget.guard(model, opening + (instructions or ""))
 
     def save(job: Job, run: Run) -> Path:
         return save_trace(

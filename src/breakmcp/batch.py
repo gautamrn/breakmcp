@@ -6,52 +6,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from breakmcp.budget import BudgetError
 from breakmcp.cases import Case, CaseError
+from breakmcp.clean import clean
 from breakmcp.connect import ConnectError, UnavailableError
-from breakmcp.models import PRICES, Model, ModelError, Reply, ToolResult
+from breakmcp.models import ModelError
 from breakmcp.sandbox import SandboxError
 from breakmcp.trace import Run, format_cost, format_run
 
 # This many failures in a row mean that something is down, so trying more is a waste.
 # Crashes in the same tool count once, since the server's other tools may work.
 MAX_FAILURES_IN_A_ROW = 3
-
-
-class BudgetError(Exception):
-    """The spending limit was reached, or can't be enforced."""
-
-
-class Budget:
-    """Stops all runs together once they have spent the limit, in dollars."""
-
-    def __init__(self, limit: float, model: str) -> None:
-        if model not in PRICES and limit != float("inf"):
-            raise BudgetError(
-                f"the price of '{model}' is unknown, so spending can't be limited; "
-                "add --max-cost inf to run without a limit"
-            )
-        self.limit = limit
-        self.spent = 0.0
-        self.priced = model in PRICES
-
-    def check(self) -> None:
-        """Raise BudgetError if the limit has been spent."""
-        if self.spent >= self.limit:
-            raise BudgetError(
-                f"stopped at the spending limit of ${self.limit:g}; "
-                "raise it with --max-cost"
-            )
-
-    def guard(self, model: Model) -> Model:
-        """Check the limit before each request, so only the last can go over it."""
-
-        async def send(message: str | Sequence[ToolResult]) -> Reply:
-            self.check()
-            reply = await model(message)
-            self.spent += reply.usage.cost or 0
-            return reply
-
-        return send
 
 
 @dataclass(frozen=True)
@@ -173,7 +138,7 @@ def run_batch(
 
 def _summarize(run: Run) -> str:
     if run.error is not None:
-        return f"FAILED: {run.error}"
+        return f"FAILED: {clean(run.error)}"
     totals = run.totals()
     cost = format_cost(totals["cost"])
     return f"{name_calls(run)} ({totals['seconds']:.1f}s, {cost})"
@@ -182,7 +147,7 @@ def _summarize(run: Run) -> str:
 def name_calls(run: Run) -> str:
     counts = Counter(step.call.name for step in run.steps)
     calls = [f"{name} x{n}" if n > 1 else name for name, n in counts.items()]
-    shown = ", ".join(calls) or "no calls"
+    shown = clean(", ".join(calls)) or "no calls"
     if run.answer is None and run.error is None:
         shown += ", never answered"
     return shown

@@ -7,6 +7,17 @@ from typing import Any
 from breakmcp.cases import Case
 
 MAX_VALUE_LENGTH = 60
+# Arguments that hold a search, which can be worded in many ways.
+SEARCH_NAMES = frozenset(
+    ("q", "query", "search", "search_query", "searchquery", "searchterm", "keywords")
+    + ("question", "prompt", "pattern")
+)
+# Web addresses, files, and codes such as TICKET-42. Dates are left out, since a
+# request may say "tomorrow".
+EXACT_VALUE = re.compile(
+    r"https?://\S+|([\w.-]+/)*[\w-]+\.[A-Za-z]\w{0,4}|(?!\d{4}-\d\d)(?=[\w-]*\d)[A-Za-z0-9]+([-_][A-Za-z0-9]+)*"
+)
+MIN_CODE_LENGTH = 5
 
 
 def review_hints(cases: Sequence[Case]) -> list[str]:
@@ -16,6 +27,24 @@ def review_hints(cases: Sequence[Case]) -> list[str]:
         for number, case in enumerate(cases, start=1)
         for hint in _case_hints(case)
     ]
+
+
+def unfair_reason(case: Case) -> str | None:
+    """Say why nobody could pass a case, or None if that isn't clear.
+
+    Stricter than the hints. An agent can choose the words of a search, but can't know
+    an address or a code that the request leaves out.
+    """
+    for path, value in _simple_values(case.arguments):
+        if (
+            isinstance(value, str)
+            and len(value) >= MIN_CODE_LENGTH
+            and path.rpartition(".")[2].casefold() not in SEARCH_NAMES
+            and EXACT_VALUE.fullmatch(value)
+            and not is_stated(value, case.intent)
+        ):
+            return f"the request needs {path} = {value!r}, but never says it"
+    return None
 
 
 def _case_hints(case: Case) -> Iterator[str]:
@@ -34,7 +63,7 @@ def _case_hints(case: Case) -> Iterator[str]:
         yield f"the request names the tool '{case.expected_tool}'"
 
     for path, value in _simple_values(case.arguments):
-        if not _is_stated(value, intent):
+        if not is_stated(value, intent):
             shown = repr(value)
             if len(shown) > MAX_VALUE_LENGTH:
                 shown = shown[:MAX_VALUE_LENGTH] + "..."
@@ -53,7 +82,14 @@ def _simple_values(value: Any, path: str = "") -> Iterator[tuple[str, Any]]:
         yield path, value
 
 
-def _is_stated(value: str | float, intent: str) -> bool:
+def is_quoted(value: str, intent: str) -> bool:
+    """Whether a request gives a value in quotes, so that it has to be used as it is."""
+    quoted = rf"[`\"'“‘]{re.escape(_normalize(value))}[`\"'”’]"
+    return re.search(quoted, _normalize(intent)) is not None
+
+
+def is_stated(value: str | float, intent: str) -> bool:
+    intent = _normalize(intent)
     if isinstance(value, str):
         return _normalize(value) in intent
     if isinstance(value, float) and value.is_integer():

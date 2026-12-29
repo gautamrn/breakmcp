@@ -1,6 +1,7 @@
 """Compare a report with a baseline, and decide whether it got worse."""
 
 import json
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,6 +69,7 @@ def load_baseline(path: Path) -> Report:
             dimensions=dimensions,
             flaky=tuple(raw.get("flaky", ())),
             reasons={n: ReasonCount(**c) for n, c in raw["reasons"].items()},
+            cases=raw.get("cases"),
         )
     except (KeyError, TypeError, ValueError, AttributeError) as error:
         raise GateError(f"baseline '{path}' is missing required fields") from error
@@ -89,6 +91,19 @@ def check_regression(
                 f"can't compare with the baseline: its {what} was {then or 'none'}, and "
                 f"this one is {now or 'none'}; save a new baseline"
             )
+    # A new version of the same server is what the gate is for.
+    now, then = _without_version(current.server), _without_version(baseline.server)
+    if current.runs and now != then:
+        raise GateError(
+            f"can't compare with the baseline: it's for the server {then or 'unknown'}, "
+            f"and this one is {now or 'unknown'}; save a new baseline"
+        )
+    # Older baselines don't say which cases they used.
+    if current.runs and baseline.cases and current.cases != baseline.cases:
+        raise GateError(
+            "can't compare with the baseline: the test cases have changed since then; "
+            "save a new baseline"
+        )
     deltas: dict[str, DimensionDelta] = {}
     failures: list[str] = []
     # With nothing graded, nothing can drop, so a dead server would pass.
@@ -124,3 +139,7 @@ def check_regression(
             name, cur_rate, base_rate, delta, regressed, advisory
         )
     return GateResult(deltas, tuple(failures))
+
+
+def _without_version(server: str | None) -> str | None:
+    return re.sub(r" v?\d\S*$", "", server) if server else None

@@ -7,6 +7,8 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
+from breakmcp.advice import marks_advice
+from breakmcp.clean import clean
 from breakmcp.failures import REASONS, Failure, find_failures
 from breakmcp.grades import format_scores
 from breakmcp.report import DimensionSummary, Report, build_report, grade_run
@@ -71,7 +73,7 @@ def show_scores(
     if report.skipped:
         facts.append(f"{report.skipped} crashed")
     console.print()
-    console.print(Text(" · ".join(filter(None, facts)), style="dim"))
+    console.print(Text(clean(" · ".join(filter(None, facts))), style="dim"))
     console.print()
     console.print(cases)
     console.print(Text("\n✓ passed  ✗ failed  ? can't tell  ! crashed", style="dim"))
@@ -82,6 +84,8 @@ def show_scores(
     console.print(_totals(report))
     if verdicts is not None:
         console.print(Text("* another model's opinion", style="dim"))
+    if advice := marks_advice(traces):
+        console.print(Text(f"\n{clean(advice)}", style="yellow"))
     console.print()
     console.print(docs_line())
 
@@ -102,7 +106,7 @@ def _explain(failed: Sequence[tuple[Trace, Failure]]) -> Panel:
         reason = failure.reason[0].upper() + failure.reason[1:]
         parts.append(Text.assemble((where, "dim"), (reason, "bold red")))
         if failure.detail:
-            parts.append(Text(f"  {failure.detail}"))
+            parts.append(Text(clean(f"  {failure.detail}")))
     if len(ranked) > MAX_EXPLAINED:
         parts.append(Text(f"and {len(ranked) - MAX_EXPLAINED} more", style="dim"))
     title = Text("What went wrong", style="bold")

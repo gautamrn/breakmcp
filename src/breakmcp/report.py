@@ -51,6 +51,8 @@ class Report:
     # Why runs failed, worst first. There is no overall score, since averaging easy
     # checks with hard ones hides the failures.
     reasons: dict[str, ReasonCount] = field(default_factory=dict)
+    # A short code for the case file, or None if the traces don't say.
+    cases: str | None = None
 
 
 def grade_run(
@@ -110,6 +112,7 @@ def build_report(
         dimensions=dimensions,
         flaky=tuple(flaky_cases(by_case, names)),
         reasons=count_reasons(kinds, failures, all_scores),
+        cases=_single_value([t.get("settings") or {} for t in traces], "cases"),
     )
 
 
@@ -120,6 +123,7 @@ def format_json(report: Report) -> str:
         "server": report.server,
         "model": report.model,
         "fault": report.fault,
+        "cases": report.cases,
         "runs": report.runs,
         "skipped": report.skipped,
         "dimensions": {

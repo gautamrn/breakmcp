@@ -12,6 +12,7 @@ from rich.table import Table
 from rich.text import Text
 
 from breakmcp.batch import Job, name_calls
+from breakmcp.clean import clean
 from breakmcp.failures import find_failures
 from breakmcp.report import grade_run
 from breakmcp.screen import ACCENT, docs_line
@@ -108,7 +109,7 @@ class LiveView:
 def _grade(run: Run, path: Path) -> tuple[str, list[str]]:
     """Grade the saved trace, so this agrees with what `score` says later."""
     if run.error is not None:
-        return CRASHED, [run.error]
+        return CRASHED, [clean(run.error)]
     trace = json.loads(path.read_text(encoding="utf-8"))
     scores = grade_run(trace)
     failures = find_failures(trace, scores)

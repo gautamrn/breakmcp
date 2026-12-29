@@ -9,8 +9,9 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
-from dotenv import dotenv_values
 from mcp import StdioServerParameters
+
+from breakmcp.env_file import read_env_file
 
 HIDDEN = "[hidden]"
 # Hiding short values such as "1" or "debug" would garble traces, and keys are longer.
@@ -112,7 +113,7 @@ def _parse_header(text: str) -> tuple[str, str]:
 def _look_up(name: str) -> str:
     """Read a variable from the environment, or else from the .env file."""
     # GitHub sets a missing secret to an empty string.
-    value = os.environ.get(name) or dotenv_values(".env").get(name)
+    value = os.environ.get(name) or read_env_file().get(name)
     if not value:
         raise ServerError(f"{name} is not set; set it, or add it to a .env file")
     return value

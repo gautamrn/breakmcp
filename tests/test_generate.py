@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 from mcp import Tool
 
-from breakmcp.batch import Budget, BudgetError
+from breakmcp.budget import Budget, BudgetError
 from breakmcp.cases import Case, CaseError, append_case, load_cases
 from breakmcp.cli import main
 from breakmcp.generate import GenerateError, generate_cases, openai_case_writer

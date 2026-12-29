@@ -10,8 +10,9 @@ from mcp import Tool
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from breakmcp.arguments import same_arguments
-from breakmcp.batch import MAX_FAILURES_IN_A_ROW, Budget
+from breakmcp.arguments import grade_arguments
+from breakmcp.batch import MAX_FAILURES_IN_A_ROW
+from breakmcp.budget import Budget
 from breakmcp.cases import Case
 from breakmcp.models import ModelError, to_usage
 
@@ -133,8 +134,15 @@ def compare_opinion(
         return None
     elif opinion.tool not in [part.tool for part in parts]:
         problem = f"would call '{opinion.tool}', not '{case.expected_tool}'"
-    elif not any(
-        same_arguments(part.arguments, opinion.arguments, schemas.get(part.tool), None)
+    elif all(
+        grade_arguments(
+            part.arguments,
+            opinion.arguments,
+            schemas.get(part.tool),
+            None,
+            case.intent,
+        )
+        is False
         for part in parts
         if part.tool == opinion.tool
     ):

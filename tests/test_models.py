@@ -1,10 +1,17 @@
 import asyncio
+import re
 from types import SimpleNamespace
 
 import pytest
 from mcp import Tool
 
-from breakmcp.models import ModelError, ToolCall, ToolResult, openai_model
+from breakmcp.models import (
+    ModelError,
+    ToolCall,
+    ToolResult,
+    openai_model,
+    to_openai_names,
+)
 
 LOOK = Tool(name="look", description="See a photo.", input_schema={"type": "object"})
 
@@ -121,3 +128,26 @@ def test_the_cost_follows_the_price_list(openai, model, tokens, cost):
 
     assert reply.usage.input_tokens == tokens[0]
     assert reply.usage.cost == (cost if cost is None else pytest.approx(cost))
+
+
+def test_names_that_openai_rejects_are_changed_only_for_openai(openai):
+    dotted = Tool(name="files.look", input_schema={"type": "object"})
+    asked = SimpleNamespace(
+        type="function_call", call_id="1", name="files_look", arguments="{}"
+    )
+    openai.responses = [response(asked)]
+
+    reply = asyncio.run(openai_model("m", [LOOK, dotted])("Look."))
+
+    assert [tool["name"] for tool in openai.tools] == ["look", "files_look"]
+    assert reply.calls == (ToolCall("1", "files.look", "{}"),)
+
+
+def test_changed_names_stay_short_and_different():
+    names = ["a_b", "a.b", "a/b", "x" * 100, "x" * 101, "é"]
+
+    sent = to_openai_names(names)
+
+    assert sent["a_b"] == "a_b", "a good name is kept"
+    assert len(set(sent.values())) == len(names)
+    assert all(re.fullmatch(r"[a-zA-Z0-9_-]{1,64}", name) for name in sent.values())

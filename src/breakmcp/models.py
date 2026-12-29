@@ -1,6 +1,7 @@
 """Talk to the model being tested. Only this file knows about OpenAI's format."""
 
 import os
+import re
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
@@ -79,10 +80,12 @@ def openai_model(
     """Start a conversation with an OpenAI model that can ask for these tools."""
     if not os.environ.get("OPENAI_API_KEY"):
         raise ModelError("OPENAI_API_KEY is not set; add it to a .env file")
+    sent_names = to_openai_names([tool.name for tool in tools])
+    real_names = {sent: name for name, sent in sent_names.items()}
     functions = [
         {
             "type": "function",
-            "name": tool.name,
+            "name": sent_names[tool.name],
             "description": tool.description,
             "parameters": tool.input_schema,
             "strict": False,
@@ -118,7 +121,7 @@ def openai_model(
             raise ModelError(f"the model's reply was {response.status}")
         history.extend(response.output)
         calls = tuple(
-            ToolCall(item.call_id, item.name, item.arguments)
+            ToolCall(item.call_id, real_names.get(item.name, item.name), item.arguments)
             for item in response.output
             if item.type == "function_call"
         )
@@ -127,6 +130,24 @@ def openai_model(
         return Reply(response.output_text, calls, usage, cut_off, response.model)
 
     return send
+
+
+def to_openai_names(names: Sequence[str]) -> dict[str, str]:
+    """Give each tool a name that OpenAI accepts, changing as few as possible.
+
+    MCP allows names such as files.look, but OpenAI rejects the whole request for one.
+    """
+    valid = re.compile(r"[a-zA-Z0-9_-]{1,64}")
+    sent = {name: name for name in names if valid.fullmatch(name)}
+    for name in names:
+        if name in sent:
+            continue
+        base = re.sub(r"[^a-zA-Z0-9_-]", "_", name)[:60] or "tool"
+        new, number = base, 2
+        while new in sent.values():
+            new, number = f"{base}_{number}", number + 1
+        sent[name] = new
+    return sent
 
 
 def to_usage(model: str, usage: Any) -> Usage:

@@ -6,11 +6,11 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget
+from breakmcp.env_file import load_env_file
 from breakmcp.grades import load_traces
 from breakmcp.models import ModelError, to_usage
 from breakmcp.score import Trace
@@ -158,7 +158,7 @@ def score_runs(options: argparse.Namespace) -> int:
     if options.judge:
         model = options.judge_model
         budget = Budget(options.max_cost, model)
-        load_dotenv(".env")
+        load_env_file()
         judge = openai_judge(model)
         if model in {trace["model"] for trace in traces}:
             print(f"warning: {model} is judging its own runs, so it may miss its own")

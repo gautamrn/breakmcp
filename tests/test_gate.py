@@ -99,6 +99,22 @@ def test_a_baseline_from_another_model_or_fault_is_refused():
         check_regression(replace(baseline, fault="error"), baseline)
 
 
+def test_a_baseline_for_another_server_or_other_cases_is_refused(tmp_path):
+    baseline = replace(make_report({"tool": (10, 10)}), cases="abc")
+
+    with pytest.raises(GateError, match="for the server demo, and this one is todo"):
+        check_regression(replace(baseline, server="todo 1.0"), baseline)
+    with pytest.raises(GateError, match="the test cases have changed"):
+        check_regression(replace(baseline, cases="def"), baseline)
+
+    # Comparing versions of one server is the point. Old baselines don't have cases.
+    assert check_regression(replace(baseline, server="demo 2.0-rc1"), baseline).passed
+    assert check_regression(baseline, replace(baseline, cases=None)).passed
+    path = tmp_path / "baseline.json"
+    path.write_text(format_json(baseline), encoding="utf-8")
+    assert load_baseline(path) == baseline
+
+
 def test_the_gate_fails_if_every_run_crashed():
     baseline = make_report({"tool": (10, 10)})
     crashed = replace(make_report({"tool": (0, 0)}, skipped=10), runs=0)

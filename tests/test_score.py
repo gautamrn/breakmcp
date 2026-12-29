@@ -1,6 +1,9 @@
 import pytest
 
+from breakmcp.arguments import grade_arguments
 from breakmcp.cases import Answer, Case
+from breakmcp.changes import unneeded_changes
+from breakmcp.review import unfair_reason
 from breakmcp.score import (
     Call,
     chose_right_tool,
@@ -295,3 +298,114 @@ def test_any_complete_right_answer_passes(calls, tool, arguments):
 
     assert chose_right_tool(READ_BOTH, [call.name for call in made], {}) is tool
     assert passed_right_arguments(READ_BOTH, made, {}, None) is arguments
+
+
+MARKS = {"read": True, "edit_file": False, "write": False, "unmarked": None}
+
+
+@pytest.mark.parametrize(
+    ("others", "expected"),
+    [
+        pytest.param([read("a.txt")], ([], []), id="only-looked"),
+        pytest.param([Call("write", {}, False)], (["write"], []), id="changed-more"),
+        pytest.param([Call("write", {}, True)], ([], []), id="that-call-failed"),
+        pytest.param([Call("write", {}, False, "empty")], ([], []), id="never-arrived"),
+        pytest.param([Call("unmarked", {}, False)], ([], ["unmarked"]), id="unmarked"),
+        pytest.param([Call("made_up", {}, False)], ([], []), id="no-such-tool"),
+        pytest.param(
+            [Call("edit_file", {"path": "docs/deploy.md", "edits": []}, False)],
+            ([], ["edit_file"]),
+            id="right-tool-on-another-file",
+        ),
+        pytest.param(
+            edit({**EDIT.arguments, "dryRun": True}), ([], []), id="tried-it-first"
+        ),
+    ],
+)
+def test_changing_something_else_is_noticed(others, expected):
+    calls = [*others, *edit(EDIT.arguments)]
+
+    assert unneeded_changes(EDIT, calls, MARKS, SCHEMAS, FOLDER) == expected
+
+
+def test_a_change_that_one_right_answer_needs_is_fine():
+    answer = (
+        Answer("write", {"path": "b.txt"}),
+        Answer("edit_file", {"path": "a.txt"}),
+    )
+    case = Case("Do both.", "edit_file", {"path": "a.txt"}, other_answers=(answer,))
+    calls = [Call(part.tool, part.arguments, False) for part in answer]
+
+    assert unneeded_changes(case, calls, MARKS, {}, None) == ([], [])
+
+
+@pytest.mark.parametrize(
+    ("intent", "expected", "given", "grade"),
+    [
+        ("Find docs on blob uploads.", {"query": "blob upload"}, "upload blobs", None),
+        ("Find docs on blobs.", {"query": "blobs"}, "Azure blobs", None),
+        ("Find docs on blobs.", {"query": "blobs"}, "blobs", True),
+        ("Find docs on blobs.", {"query": "blobs"}, "", False),
+        # Quotes mean these exact words.
+        ("Search for `blobs`.", {"query": "blobs"}, "Azure blobs", False),
+        ("File a ticket: login fails.", {"title": "Login is broken"}, "Login", None),
+        ("Title it Login is broken.", {"title": "Login is broken"}, "Login", False),
+        # A file is never a matter of wording, even if the request doesn't name it.
+        ("Read the guide.", {"path": "guide.md"}, "other.md", False),
+    ],
+)
+def test_wording_that_the_agent_had_to_choose_is_not_a_mistake(
+    intent, expected, given, grade
+):
+    actual = dict.fromkeys(expected, given)
+
+    assert grade_arguments(expected, actual, None, None, intent) is grade
+
+
+def test_a_reworded_search_does_not_excuse_another_mistake():
+    expected = {"query": "blob upload", "limit": 5}
+    actual = {"query": "upload blobs", "limit": 50}
+
+    assert grade_arguments(expected, actual, None, None, "Find 5 docs.") is False
+
+
+@pytest.mark.parametrize(
+    ("intent", "arguments", "is_unfair"),
+    [
+        ("Read a page.", {"url": "https://example.com/a"}, True),
+        ("Read https://example.com/a.", {"url": "https://example.com/a"}, False),
+        ("Close the ticket.", {"id": "TICKET-42"}, True),
+        ("Save the plan.", {"path": "notes/plan.md"}, True),
+        ("Find uploads.", {"query": "upload2024"}, False),
+        ("Remind me tomorrow.", {"date": "2026-12-30"}, False),
+        ("Show C# code.", {"language": "csharp"}, False),
+        ("List everything here.", {"path": "."}, False),
+    ],
+)
+def test_cases_that_need_a_value_nobody_gave_are_unfair(intent, arguments, is_unfair):
+    assert bool(unfair_reason(Case(intent, "tool", arguments))) is is_unfair
+
+
+def roll(result="", name="roll"):
+    return Call(name, {}, False, result=result)
+
+
+def test_a_repeat_that_the_answer_needs_is_not_waste():
+    twice = Case("Roll twice.", "roll", {}, other_answers=((Answer("roll", {}),) * 2,))
+
+    assert made_no_repeat_calls([roll()] * 2, None, twice, {}) is True
+    assert made_no_repeat_calls([roll()] * 3, None, twice, {}) is False
+    only_twice = Case("Roll twice.", "other", {}, other_answers=twice.other_answers)
+    assert passed_right_arguments(only_twice, [roll()], {}, None) is False
+    assert passed_right_arguments(only_twice, [roll()] * 2, {}, None) is True
+
+
+def test_looking_again_is_not_waste_if_something_changed():
+    marks = {"status": True, "add": False}
+    looks = [roll("busy", "status"), roll("done", "status")]
+    adds = [roll("id 1", "add"), roll("id 2", "add")]
+
+    assert made_no_repeat_calls(looks, None, None, marks) is True
+    assert made_no_repeat_calls([looks[0]] * 2, None, None, marks) is False
+    # Adding the same thing twice is a mistake, even if each gets a new number.
+    assert made_no_repeat_calls(adds, None, None, marks) is False

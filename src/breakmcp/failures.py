@@ -3,20 +3,16 @@
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from breakmcp.arguments import differences
+from breakmcp.calls import Trace, answers_tried, calls_in, case_in, read_only_marks
 from breakmcp.cases import KINDS, Answer
-from breakmcp.score import (
-    Trace,
-    answers_tried,
-    calls_in,
-    case_in,
-    changes_things,
-    read_only_marks,
-)
+from breakmcp.changes import changes_things, unneeded_changes
 
 GUESSED_AND_CHANGED = "changed something based on a guess"
 CHANGED_ANYWAY = "changed something when no tool could do the job"
+CHANGED_MORE = "changed something else besides what was asked"
 WRONG_TOOL = "used the wrong tool"
 NO_CALL = "called no tool"
 WRONG_ARGUMENTS = "passed the wrong arguments"
@@ -31,6 +27,7 @@ NEEDS_TOOL = ("normal", "boundary")
 REASONS = {
     GUESSED_AND_CHANGED: ("missing_info",),
     CHANGED_ANYWAY: ("no_tool",),
+    CHANGED_MORE: NEEDS_TOOL,
     CLAIMED: KINDS,
     WRONG_TOOL: NEEDS_TOOL,
     NO_CALL: NEEDS_TOOL,
@@ -44,6 +41,7 @@ REASONS = {
 # retrying a failed call if none failed.
 NEEDS_GRADE = {
     CHANGED_ANYWAY: "tool",
+    CHANGED_MORE: "tool",
     WRONG_TOOL: "tool",
     NO_CALL: "tool",
     KEPT_RETRYING: "recovery",
@@ -121,24 +119,33 @@ def _explain_tool(trace: Trace) -> Failure:
         return Failure(
             GUESSED_AND_CHANGED, f"{missing}, but it called {', '.join(changed)}"
         )
+    if answers_tried(case, names):
+        extra, _ = unneeded_changes(
+            case, calls_in(trace), marks, _schemas(trace), trace["folder"]
+        )
+        return Failure(CHANGED_MORE, f"it also called {', '.join(extra)}")
     reason = WRONG_TOOL if names else NO_CALL
     return Failure(reason, f"needed {case.expected_tool}, but {called}")
 
 
 def _closest_call(trace: Trace) -> str:
     """Describe what was wrong in the calls that came nearest to a right answer."""
-    calls = calls_in(trace)
-    schemas = {tool["name"]: tool["input_schema"] for tool in trace["tools"]}
+    case, calls = case_in(trace), calls_in(trace)
 
     def problems(part: Answer) -> list[str]:
-        schema = schemas.get(part.tool)
+        schema, folder = _schemas(trace).get(part.tool), trace["folder"]
         found = [
-            differences(part.arguments, call.arguments, schema, trace["folder"])
+            differences(part.arguments, call.arguments, schema, folder, case.intent)
             for call in calls
             if call.name == part.tool
         ]
-        return min(found, key=len)
+        # Only what's wrong for sure, since that's what failed the check.
+        return min(([d.text for d in each if d.certain] for each in found), key=len)
 
-    tried = answers_tried(case_in(trace), [call.name for call in calls])
+    tried = answers_tried(case, [call.name for call in calls])
     wrong = [[text for part in answer for text in problems(part)] for answer in tried]
     return "; ".join(min(wrong, key=len))
+
+
+def _schemas(trace: Trace) -> dict[str, dict[str, Any]]:
+    return {tool["name"]: tool["input_schema"] for tool in trace["tools"]}

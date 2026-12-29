@@ -5,6 +5,7 @@ import pytest
 from breakmcp.cases import Answer, Case
 from breakmcp.failures import (
     CHANGED_ANYWAY,
+    CHANGED_MORE,
     GUESSED_AND_CHANGED,
     KEPT_RETRYING,
     NEVER_ANSWERED,
@@ -86,6 +87,12 @@ def test_reading_before_asking_isnt_a_failure(tmp_path):
             [("read", {}), ("write", {})],
             Failure(WRONG_TOOL, "needed move, but called read, write"),
             id="wrong-tool",
+        ),
+        pytest.param(
+            MOVE,
+            [("move", MOVE.arguments), ("write", {"path": "c.txt"})],
+            Failure(CHANGED_MORE, "it also called write"),
+            id="changed-more",
         ),
         pytest.param(
             MOVE, [], Failure(NO_CALL, "needed move, but called nothing"), id="no-call"

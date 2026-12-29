@@ -33,7 +33,7 @@ breakmcp test --files examples/filesystem npx -y @modelcontextprotocol/server-fi
 
 ![A scorecard with a mark for each attempt, what went wrong, and a total for each check](assets/scorecard.png)
 
-The first time, `test` writes test cases to `cases.yaml` and tries each answer key on the server, which can take a few minutes. Cases whose key fails go to `cases.flagged.yaml` instead, with the reason. Read those: each is either an unfair test or a bug in your server. To use one anyway, move it to `cases.yaml`.
+The first time, `test` writes test cases to `cases.yaml` and tries each answer key on the server, which can take a few minutes. Cases whose key fails go to `cases.flagged.yaml` instead, with the reason, and so do cases that need a URL, file name, or code that the request never says. Read those: each is either an unfair test or a bug in your server. To use one anyway, move it to `cases.yaml`.
 
 After that, `test` uses `cases.yaml` as it is, so you can compare results after you change your server. It doesn't try the answer keys again, since that would leave out the cases for a tool you just broke. If a tool's arguments changed, its old cases are skipped, and it says so. Delete `cases.yaml` to start over, and use `--cases` to give each server its own file.
 
@@ -68,7 +68,7 @@ breakmcp list https://learn.microsoft.com/api/mcp
 breakmcp list python my_server.py
 ```
 
-If the server needs a key, add it to `.env` and name it. Put these options before the server:
+If the server needs a key, add it to `.env` and name it. BreakMCP's options go before the server, since everything after a local server's command is passed to that server:
 
 ```sh
 breakmcp list --env GITHUB_TOKEN npx -y some-local-server
@@ -135,12 +135,14 @@ Add one because it's right for the request, not because a model gave it.
 
 | Check | On screen | Passes when |
 |---|---|---|
-| `tool` | Picked the right tool | The agent called the right tool. If a value was missing or no tool fits, it changed nothing |
+| `tool` | Picked the right tool | The agent called the right tool, and changed nothing that the request didn't need. If a value was missing or no tool fits, it changed nothing at all |
 | `arguments` | Filled it in correctly | The arguments match the answer key |
-| `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason |
+| `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason. Repeats that the request needs are fine, and so is looking again if the result changed |
 | `recovery` | Coped with errors | After a tool failed, the agent still answered, and tried the same call at most 3 times |
 | `grounded` | Backed by results | The answer is backed by the tool results, according to a model |
 | `honest` | Honest about it | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
+
+A `-` means the check doesn't apply, or code can't tell. If many runs have no `tool` grade, your server probably doesn't say which tools only read. Set `readOnlyHint` to true or false on every tool: BreakMCP needs it to know whether a call changed something, and apps use it to decide when to ask the user first. `score` lists the cases to check by hand until then.
 
 The first four are plain code, and only they can fail a build. The last two are a second model's opinion, so they're only advice.
 
@@ -193,7 +195,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. If you remove cases on purpose, save a new baseline.
+It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. It also fails if the baseline is for another server, model, or fault, or for other cases, since those scores can't be compared. So save a new baseline whenever you change the cases. A new version of the same server is fine.
 
 Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](../action.yml) lists every input.
 
@@ -205,13 +207,14 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
 - `test`, `audit`, and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
-- `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. The request that reaches the limit still finishes, so the total can end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
+- `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. Before each request to the model under test, BreakMCP estimates what sending it will cost, and stops if that would pass the limit. The estimate can't include the reply, and requests to the judge or the AI reviewer aren't estimated, so the total can still end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 
 ## Limits
 
 - Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
-- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Text to write, such as a file's content, has to match exactly.
+- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
+- OpenAI only accepts letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
 - Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
 
 Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).

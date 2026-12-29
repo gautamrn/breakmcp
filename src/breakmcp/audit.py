@@ -6,6 +6,7 @@ servers look better than they are.
 
 import argparse
 import asyncio
+import os
 import random
 from collections.abc import Collection, Sequence
 from contextlib import nullcontext
@@ -13,13 +14,14 @@ from pathlib import Path
 from typing import TextIO
 
 import yaml
-from dotenv import load_dotenv
 from mcp import Client, MCPError, StdioServerParameters
 from pydantic import ValidationError
 
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget
 from breakmcp.cases import Answer, Case, CaseError, load_cases, to_item
+from breakmcp.clean import clean
 from breakmcp.connect import connect, fetch_tools
+from breakmcp.env_file import load_env_file
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
 from breakmcp.safety import guard_writes
@@ -43,7 +45,7 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
     model, review, spent = options.reviewer_model, AiReview(), 0.0
     if options.ai:
         budget = Budget(options.max_cost, model)
-        load_dotenv(".env")
+        load_env_file()
         reviewer = openai_case_reviewer(model)
         if model == DEFAULT_MODEL:
             print(f"warning: {model} writes cases by default, so it may miss its own")
@@ -87,15 +89,26 @@ async def verify_keys(
     server: Server,
     folder: Path | None,
     timeout: float,
-    log: TextIO | None = None,
 ) -> list[CaseFlag]:
     """Make the calls in every right answer, and flag the cases where one fails.
 
     Each answer runs in a fresh copy of `folder`, so it can't break the next. The
-    server's messages go to the file `log`, or to the terminal without one.
+    server starts once for each, so its messages would bury the results, and are
+    dropped.
     """
     if folder and not isinstance(server, StdioServerParameters):
         raise SandboxError("--files only works with a server that BreakMCP starts")
+    with open(os.devnull, "w", encoding="utf-8") as log:  # noqa: ASYNC230
+        return await _find_bad_keys(cases, server, folder, timeout, log)
+
+
+async def _find_bad_keys(
+    cases: Sequence[Case],
+    server: Server,
+    folder: Path | None,
+    timeout: float,
+    log: TextIO,
+) -> list[CaseFlag]:
     flags: list[CaseFlag] = []
     for number, case in enumerate(cases, start=1):
         for position, answer in enumerate(case.answers):
@@ -129,13 +142,13 @@ async def _try_call(client: Client, part: Answer, timeout: float) -> str | None:
             part.tool, part.arguments, read_timeout_seconds=timeout
         )
     except MCPError as error:
-        return f"call to '{part.tool}' failed: {error}"
+        return clean(f"call to '{part.tool}' failed: {error}")
     except ValidationError:
         return f"call to '{part.tool}' got an invalid result"
     if not result.is_error:
         return None
     text = " ".join(block.text for block in result.content if block.type == "text")
-    return f"call to '{part.tool}' failed: {text or 'no reason given'}"
+    return clean(f"call to '{part.tool}' failed: {text or 'no reason given'}")
 
 
 def pick_sample(numbers: Sequence[int], fraction: float, seed: int = 0) -> list[int]:

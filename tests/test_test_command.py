@@ -62,7 +62,7 @@ def write_files_case(plan, tools):
     if plan.kind == "missing_info":
         return Case("Delete.", "delete", {}, kind=plan.kind, missing=("path",))
     arguments = {"path": "old.txt"} if plan.tool.name == "delete" else {}
-    return Case(f"Please {plan.tool.name}.", plan.tool.name, arguments)
+    return Case(f"Please {plan.tool.name} old.txt.", plan.tool.name, arguments)
 
 
 @pytest.fixture
@@ -225,3 +225,24 @@ def test_nothing_is_paid_for_if_it_could_not_finish(options, problem, capsys):
     assert main(["test", *options]) == 1
     assert problem in capsys.readouterr().err
     assert not Path("cases.partial.yaml").exists()
+
+
+def test_a_case_that_never_says_what_it_needs_is_left_out(
+    practice, monkeypatch, capsys
+):
+    def write_vague(plan, tools):
+        case = write_files_case(plan, tools)
+        return (
+            Case("Delete the file.", *CRASH) if case.expected_tool == "crash" else case
+        )
+
+    CRASH = ("delete", {"path": "old.txt"})
+    use_writer(monkeypatch, write_vague)
+    use_model(monkeypatch, Reply("I can't."))
+
+    assert main(["test", "--files", str(practice), *FILES]) == 0
+
+    assert "the request needs path = 'old.txt', but never says it" in (
+        capsys.readouterr().out
+    )
+    assert "never says it" in Path("cases.flagged.yaml").read_text("utf-8")

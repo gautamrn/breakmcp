@@ -9,7 +9,7 @@ from mcp import Tool
 from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget, count_tokens
 from breakmcp.cases import Case, CaseError
 from breakmcp.introspect import is_deprecated
 from breakmcp.models import to_usage
@@ -153,12 +153,13 @@ def openai_case_writer(model: str, files: str | None, budget: Budget) -> CaseWri
         instructions = TOOL_INSTRUCTIONS if plan.tool else NO_TOOL_INSTRUCTIONS
         if files:
             instructions += FILES_INSTRUCTIONS
-        budget.check()
+        prompt = _describe(plan, tools, files)
+        budget.check(count_tokens(instructions + prompt))
         try:
             response = client.responses.parse(
                 model=model,
                 instructions=instructions,
-                input=_describe(plan, tools, files),
+                input=prompt,
                 text_format=_ToolCase if plan.tool else _NoToolCase,
                 max_output_tokens=MAX_OUTPUT_TOKENS,
             )

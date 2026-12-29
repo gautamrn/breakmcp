@@ -259,3 +259,19 @@ def test_fault_times_without_fault_is_rejected(cases, capsys):
 
     assert exit_code == 1
     assert "--fault-times requires --fault" in capsys.readouterr().err
+
+
+def test_a_typo_in_a_case_is_not_blamed_on_the_agent(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: None)
+    Path("cases.yaml").write_text(
+        "- {intent: Greet John., expected_tool: gret, arguments: {name: John}}", "utf-8"
+    )
+
+    options = ["--allow-writes", "cases.yaml", DEMO.command, *DEMO.args]
+    assert main(["run", *options]) == 1
+
+    assert "case 1 needs 'gret', but the server has no such tool" in (
+        capsys.readouterr().err
+    )
+    assert not Path("traces").exists()

@@ -3,10 +3,11 @@ from pathlib import Path
 
 import pytest
 
-from breakmcp.batch import Budget, BudgetError, plan_jobs, run_batch
+from breakmcp.batch import plan_jobs, run_batch
+from breakmcp.budget import Budget, BudgetError
 from breakmcp.cases import Case
 from breakmcp.connect import ConnectError
-from breakmcp.models import ModelError, Reply, Usage
+from breakmcp.models import ModelError, Reply, ToolResult, Usage
 from breakmcp.trace import Round, Run
 
 CASES = [Case("Greet Priya.", "greet", {}), Case("Greet John.", "greet", {})]
@@ -125,3 +126,31 @@ def test_crashes_in_three_different_tools_do_stop_it():
 
     with pytest.raises(ConnectError, match="'c'"):
         Batch(None, *crashes, None, None).run()
+
+
+def test_a_huge_tool_result_is_stopped_before_it_is_paid_for():
+    sent = []
+
+    async def model(message):
+        sent.append(message)
+        return Reply("Hi", usage=Usage(input_tokens=100, cost=0.0001))
+
+    async def talk(text):
+        send = Budget(0.01, "gpt-6-luna").guard(model)
+        await send("Read the file.")
+        await send([ToolResult("1", text)])
+
+    with pytest.raises(BudgetError, match=r"next request would cost about \$0\."):
+        asyncio.run(talk("x" * 5_000_000))
+    assert len(sent) == 1
+
+    asyncio.run(talk("x" * 1_000))
+    assert len(sent) == 3
+
+
+def test_a_long_conversation_counts_at_the_lower_price_for_repeats():
+    budget = Budget(0.01, "gpt-6-luna")
+
+    budget.check(new_tokens=100, seen_tokens=200_000)
+    with pytest.raises(BudgetError):
+        budget.check(new_tokens=200_000)

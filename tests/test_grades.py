@@ -120,3 +120,45 @@ def test_a_long_list_of_failures_is_shortened(tmp_path):
 
     assert "and 5 more" in lines
     assert "25 of 25 called no tool" in lines
+
+
+@pytest.mark.parametrize("name", ["case", "case_number", "rounds", "error", "model"])
+def test_a_damaged_trace_is_named_instead_of_crashing(tmp_path, name):
+    save(tmp_path, MOVE, 1, [("move_file", {})])
+    path = tmp_path / "case-001-run-1.json"
+    trace = json.loads(path.read_text("utf-8"))
+    del trace[name]
+    path.write_text(json.dumps(trace), "utf-8")
+
+    with pytest.raises(ScoreError, match="case-001-run-1.json' is damaged"):
+        load_traces(tmp_path)
+
+
+def save_marked(folder, marks, called):
+    tools = [
+        {"name": name, "description": "", "input_schema": {}, "read_only": mark}
+        for name, mark in marks.items()
+    ]
+    call = ToolCall("1", called, "{}")
+    step = Step(call, ToolResult("1", "ok"), 0.1)
+    run = Run(
+        tools=tools, rounds=[Round(Reply("", (call,)), 0.1, [step])], answer="Ok."
+    )
+    save_trace(run, NO_TOOL, 1, 1, "m", folder)
+
+
+def test_authors_are_told_when_missing_marks_cost_them_grades(tmp_path):
+    save_marked(tmp_path, {"list": None, "add_todo": None}, "add_todo")
+
+    shown = format_scores(load_traces(tmp_path))
+
+    assert "1 run has no tool grade" in shown
+    assert "readOnlyHint" in shown
+    assert "case 1 (add_todo)" in shown
+
+
+@pytest.mark.parametrize("marks", [{"list": True}, {"list": True, "add_todo": False}])
+def test_authors_who_marked_every_tool_are_not_told_to(tmp_path, marks):
+    save_marked(tmp_path, marks, "list")
+
+    assert "readOnlyHint" not in format_scores(load_traces(tmp_path))

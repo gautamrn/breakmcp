@@ -2,8 +2,16 @@
 
 import argparse
 import re
+from collections.abc import Sequence
 
 from breakmcp.connect import DEFAULT_TIMEOUT
+
+# Everything after a local server's command goes to the server, even these.
+OWN_OPTIONS = frozenset(
+    ("--allow-writes", "--cases", "--env", "--fault", "--fault-times", "--files")
+    + ("--header", "--max-cost", "--model", "--out", "--repeat", "--resume")
+    + ("--timeout", "--traces")
+)
 
 
 def add_server_arguments(parser: argparse.ArgumentParser) -> None:
@@ -37,6 +45,12 @@ def add_server_arguments(parser: argparse.ArgumentParser) -> None:
         nargs=argparse.REMAINDER,
         help="arguments passed to the program",
     )
+
+
+def misplaced_options(args: Sequence[str]) -> list[str]:
+    """Name BreakMCP's options that were typed after a local server's command."""
+    names = [arg.partition("=")[0] for arg in args]
+    return [name for name in dict.fromkeys(names) if name in OWN_OPTIONS]
 
 
 def add_write_option(parser: argparse.ArgumentParser) -> None:

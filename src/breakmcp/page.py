@@ -4,14 +4,19 @@ from collections.abc import Sequence
 from html import escape
 from importlib.resources import files
 
-from breakmcp.failures import CHANGED_ANYWAY, CLAIMED, GUESSED_AND_CHANGED
+from breakmcp.failures import (
+    CHANGED_ANYWAY,
+    CHANGED_MORE,
+    CLAIMED,
+    GUESSED_AND_CHANGED,
+)
 from breakmcp.findings import Bar, FailedCase, GradedRun, count_bars
 from breakmcp.report import Report
 
 MAX_SHOWN_LENGTH = 700
 REPOSITORY = "https://github.com/gautamrn/breakmcp"
 # These can mislead someone or damage their data, so they stand out.
-SERIOUS = (GUESSED_AND_CHANGED, CHANGED_ANYWAY, CLAIMED)
+SERIOUS = (GUESSED_AND_CHANGED, CHANGED_ANYWAY, CHANGED_MORE, CLAIMED)
 
 
 def format_page(

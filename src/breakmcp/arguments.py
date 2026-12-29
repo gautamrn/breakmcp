@@ -1,13 +1,37 @@
 """Compare the arguments an agent passed with the ones in the answer key."""
 
 import json
+from dataclasses import dataclass
 from typing import Any
+
+from breakmcp.review import SEARCH_NAMES, is_quoted, is_stated
 
 MAX_SHOWN_LENGTH = 60
 # Arguments that hold what to write, where "./a/" and "a" aren't the same.
 TEXT_NAMES = frozenset(
     ("content", "contents", "text", "oldtext", "newtext", "body", "message")
 )
+
+
+@dataclass(frozen=True)
+class Difference:
+    text: str
+    # Whether it's a mistake for sure. Rewording a search may be just as good.
+    certain: bool = True
+
+
+def grade_arguments(
+    expected: dict[str, Any],
+    actual: dict[str, Any] | None,
+    schema: dict[str, Any] | None,
+    folder: str | None,
+    intent: str,
+) -> bool | None:
+    """Whether the arguments are right for a request. None if code can't tell."""
+    found = differences(expected, actual, schema, folder, intent)
+    if not found:
+        return True
+    return False if any(difference.certain for difference in found) else None
 
 
 def same_arguments(
@@ -24,16 +48,20 @@ def differences(
     actual: dict[str, Any] | None,
     schema: dict[str, Any] | None,
     folder: str | None,
-) -> list[str]:
-    """Describe each argument that is missing, extra, or has another value."""
+    intent: str | None = None,
+) -> list[Difference]:
+    """Describe each argument that is missing, extra, or has another value.
+
+    Every one counts as a sure mistake, unless the request is given as `intent`.
+    """
     if actual is None:
-        return ["the arguments weren't a JSON object"]
+        return [Difference("the arguments weren't a JSON object")]
     properties = (schema or {}).get("properties", {})
     found = []
     # A dict keeps the order and drops repeated names.
     for name in {**expected, **actual}:
         if name not in actual:
-            found.append(f"{name} is missing")
+            found.append(Difference(f"{name} is missing"))
             continue
         if name in expected:
             wanted = expected[name]
@@ -41,12 +69,26 @@ def differences(
             # Spelling out a default changes nothing, but any other extra might.
             wanted = properties[name]["default"]
         else:
-            found.append(f"{name} wasn't asked for")
+            found.append(Difference(f"{name} wasn't asked for"))
             continue
         # The name goes along, since it says whether the value is a path or text.
         if canonical({name: wanted}, folder) != canonical({name: actual[name]}, folder):
-            found.append(f"{name} was {_show(actual[name])}, not {_show(wanted)}")
+            text = f"{name} was {_show(actual[name])}, not {_show(wanted)}"
+            free = intent and _is_free_text(name, wanted, actual[name], intent)
+            found.append(Difference(text, certain=not free))
     return found
+
+
+def _is_free_text(name: str, wanted: Any, given: Any, intent: str) -> bool:
+    """Whether the agent had to choose the words, so that others may be as good."""
+    if not isinstance(wanted, str) or not isinstance(given, str):
+        return False
+    if not given.strip():
+        return False
+    if name.casefold() in SEARCH_NAMES:
+        return not is_quoted(wanted, intent)
+    # Paths, codes, and so on have no spaces, and only one way to write them.
+    return len(wanted.split()) > 1 and not is_stated(wanted, intent)
 
 
 def canonical(value: Any, folder: str | None) -> str:

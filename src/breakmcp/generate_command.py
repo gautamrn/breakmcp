@@ -6,12 +6,12 @@ from collections.abc import Sequence
 from itertools import count
 from pathlib import Path
 
-from dotenv import load_dotenv
 from mcp import Tool
 
-from breakmcp.batch import Budget, BudgetError
+from breakmcp.budget import Budget, BudgetError
 from breakmcp.cases import Case, CaseError, append_case, load_cases
 from breakmcp.connect import fetch_tools
+from breakmcp.env_file import load_env_file
 from breakmcp.generate import (
     CaseWriter,
     GenerateError,
@@ -39,7 +39,7 @@ def write_cases(options: argparse.Namespace, server: Server) -> int:
     done = load_cases(path) if path.exists() else []
     files = describe_files(options.files) if options.files else None
     budget = Budget(options.max_cost, model)
-    load_dotenv(".env")
+    load_env_file()
     writer = openai_case_writer(model, files, budget)
     tools = asyncio.run(fetch_tools(server, options.timeout))
     print(f"Writing cases with {model}...")

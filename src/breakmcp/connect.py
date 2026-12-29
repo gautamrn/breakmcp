@@ -14,6 +14,7 @@ from mcp.client.stdio import stdio_client
 from mcp.client.streamable_http import streamable_http_client
 from pydantic import ValidationError
 
+from breakmcp.clean import clean
 from breakmcp.servers import RemoteServer, Server, display_name
 
 DEFAULT_TIMEOUT = 30.0
@@ -48,7 +49,7 @@ async def fetch_tools(server: Server, timeout: float = DEFAULT_TIMEOUT) -> list[
     invalid: list[str] = []
     async with connect(server, timeout, invalid=invalid) as (_, tools):
         for problem in invalid:
-            print(f"warning: ignoring {problem}", file=sys.stderr)
+            print(clean(f"warning: ignoring {problem}"), file=sys.stderr)
         return tools
 
 

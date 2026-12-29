@@ -1,6 +1,6 @@
 import json
 
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget
 from breakmcp.cases import Case
 from breakmcp.grades import format_scores, load_traces
 from breakmcp.judge import MAX_RESULT_LENGTH, describe_run, judge_runs

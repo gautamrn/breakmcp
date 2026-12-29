@@ -2,18 +2,18 @@
 
 import argparse
 import asyncio
-import os
 import textwrap
 from collections.abc import Sequence
 from pathlib import Path
 
-from dotenv import load_dotenv
 from mcp import StdioServerParameters, Tool
 
 from breakmcp.audit import verify_keys
-from breakmcp.batch import Budget, plan_jobs
+from breakmcp.batch import plan_jobs
+from breakmcp.budget import Budget
 from breakmcp.cases import Case, CaseError, load_cases, save_cases
 from breakmcp.connect import fetch_tools
+from breakmcp.env_file import load_env_file
 from breakmcp.generate import openai_case_writer
 from breakmcp.generate_command import fill_case_file
 from breakmcp.grades import load_traces
@@ -21,6 +21,7 @@ from breakmcp.introspect import is_deprecated
 from breakmcp.models import openai_model
 from breakmcp.problems import case_problems
 from breakmcp.provenance import describe_settings
+from breakmcp.review import unfair_reason
 from breakmcp.run_command import attempt_jobs
 from breakmcp.safety import guard_writes
 from breakmcp.sandbox import SandboxError, describe_files
@@ -40,7 +41,7 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
         raise CaseError(f"there is no folder '{path.parent}'")
     # Writing the cases and running them share one limit.
     budget = Budget(options.max_cost, options.model)
-    load_dotenv(".env")
+    load_env_file()
     openai_model(options.model, [])  # Fails now if there's no API key.
     tools = asyncio.run(fetch_tools(server, options.timeout))
     guard_writes(tools, None, options.files, options.allow_writes)
@@ -90,15 +91,11 @@ def write_fair_cases(
     print(f"Cost: {format_cost(budget.spent if budget.priced else None)}")
 
     cases = load_cases(partial)
-    # The server starts once for each case, so its messages would fill the screen.
-    with (
-        working("Trying each answer key on the server..."),
-        open(os.devnull, "w", encoding="utf-8") as log,
-    ):
-        flags = asyncio.run(
-            verify_keys(cases, server, options.files, options.timeout, log)
-        )
-    reasons = {flag.number: flag.reason for flag in flags}
+    with working("Trying each answer key on the server..."):
+        flags = asyncio.run(verify_keys(cases, server, options.files, options.timeout))
+    unfair = {n: unfair_reason(case) for n, case in enumerate(cases, start=1)}
+    reasons = {number: reason for number, reason in unfair.items() if reason}
+    reasons |= {flag.number: flag.reason for flag in flags}
     if flags and len(flags) == sum(bool(case.answers) for case in cases):
         raise CaseError(
             f"every answer key failed, so the server may need a key, or be broken. "
@@ -109,10 +106,11 @@ def write_fair_cases(
     flagged = [case for number, case in numbered if number in reasons]
     if flagged:
         print(f"{len(flagged)} of {len(cases)} cases left out:")
-        for case, reason in zip(flagged, reasons.values(), strict=True):
+        why = [reasons[number] for number in sorted(reasons)]
+        for case, reason in zip(flagged, why, strict=True):
             print(f"  {textwrap.shorten(case.intent, 60, placeholder='...')}")
             print(f"    {reason}")
-        save_cases(flagged, _flagged_path(path), list(reasons.values()))
+        save_cases(flagged, _flagged_path(path), why)
     else:
         _flagged_path(path).unlink(missing_ok=True)  # From an earlier case file.
     save_cases([case for number, case in numbered if number not in reasons], path)
@@ -158,7 +156,7 @@ def _print_gaps(
         print(f"Tools without a case: {', '.join(untested)}")
     flagged = _flagged_path(path)
     if flagged.exists():
-        print(f"Some cases were left out, since their answer key failed: {flagged}")
+        print(f"Some cases were left out, for the reasons in {flagged}")
         print("Each is either an unfair test or a bug in your server.")
 
 

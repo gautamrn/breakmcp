@@ -7,6 +7,8 @@ from dataclasses import dataclass
 
 from mcp import Tool
 
+from breakmcp.clean import clean
+
 HEADERS = ("TOOL", "REQUIRED ARGS", "DESCRIPTION")
 MIN_DESCRIPTION_WIDTH = 20
 
@@ -21,9 +23,9 @@ class CatalogEntry:
 def build_catalog(tools: Iterable[Tool]) -> list[CatalogEntry]:
     return [
         CatalogEntry(
-            name=tool.name,
-            description=tool.description or "",
-            required=required_args(tool.input_schema),
+            name=clean(tool.name),
+            description=clean(tool.description or ""),
+            required=tuple(map(clean, required_args(tool.input_schema))),
         )
         for tool in tools
     ]

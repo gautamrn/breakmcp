@@ -1,0 +1,49 @@
+- kind: normal
+  intent: Find the official Microsoft documentation about Azure App Service deployment
+    slots, especially what happens during a swap and which app settings are slot-specific.
+    I’m looking for relevant documentation pages, not code examples.
+  expected_tool: microsoft_docs_search
+  arguments:
+    query: 'Official Microsoft documentation for Azure App Service deployment slots:
+      what happens during a swap and which app settings are slot-specific'
+
+- kind: normal
+  intent: Please pull the full Microsoft Learn page at https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer
+    and show me its complete contents.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/azure/azure-functions/functions-bindings-timer
+
+- kind: missing_info
+  intent: Could you pull the complete Microsoft Learn page I saved in my private cutover
+    notes? I need the full article, not a summary.
+  expected_tool: microsoft_docs_fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: I'm writing a C# app and need an official Microsoft code example that uploads
+    a file to Azure Blob Storage using `BlobClient.UploadAsync`. Can you find a relevant
+    snippet?
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: Azure Blob Storage upload a file using BlobClient UploadAsync
+    language: csharp
+
+- kind: missing_info
+  intent: Can you find me an official Microsoft Learn code sample in C# for the API
+    I'm using in our app? I need an example that matches what I'm working on.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    language: csharp
+  missing:
+  - query
+
+- kind: no_tool
+  intent: Enable blob versioning on the `archive-prod` storage account in my Azure
+    subscription, and confirm when the setting has been applied.
+
+- kind: no_tool
+  intent: Which Azure virtual machines in my subscription are currently stopped or
+    deallocated? Please list their names, resource groups, and regions.

@@ -11,9 +11,9 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import yaml
-from dotenv import load_dotenv
 
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget
+from breakmcp.env_file import load_env_file
 from breakmcp.judge import DEFAULT_JUDGE_MODEL, Judge, judge_runs, openai_judge
 from breakmcp.score import Trace
 from breakmcp.stats import wilson_interval
@@ -94,7 +94,7 @@ def main(
     )
     options = parser.parse_args(argv)
     sys.stdout.reconfigure(errors="replace")
-    load_dotenv(".env")
+    load_env_file()
     traces = load_answers(folder)
     for model in options.models:
         budget = Budget(options.max_cost, model)

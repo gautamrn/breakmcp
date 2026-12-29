@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from breakmcp.cases import Case
+from breakmcp.clean import clean
 from breakmcp.faults import FaultPlan
 from breakmcp.models import Reply, ToolCall, ToolResult
 from breakmcp.servers import hide
@@ -170,4 +171,4 @@ def format_run(run: Run) -> str:
         f"Tokens: {totals['input_tokens']:,} in, {totals['output_tokens']:,} out",
         f"Cost: {format_cost(totals['cost'])}",
     ]
-    return "\n".join(lines)
+    return clean("\n".join(lines))

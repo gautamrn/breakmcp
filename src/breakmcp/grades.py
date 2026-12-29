@@ -4,6 +4,8 @@ import json
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from breakmcp.advice import marks_advice
+from breakmcp.clean import clean
 from breakmcp.failures import find_failures
 from breakmcp.report import build_report, grade_run
 from breakmcp.score import ScoreError, Trace
@@ -26,10 +28,25 @@ def load_traces(folder: Path) -> list[Trace]:
             raise ScoreError(f"'{path}' is not valid JSON: {error}") from error
         if not isinstance(trace, dict) or trace.get("version") != TRACE_VERSION:
             raise ScoreError(f"'{path}' is not a trace this BreakMCP can read")
+        _check_trace(trace, path)
         traces.append(trace)
     if not traces:
         raise ScoreError(f"'{folder}' has no traces")
     return sorted(traces, key=lambda trace: (trace["case_number"], trace["repeat"]))
+
+
+def _check_trace(trace: Trace, path: Path) -> None:
+    """Raise ScoreError if something that grading needs is missing or damaged."""
+    try:
+        whole = all(type(trace[name]) is int for name in ("case_number", "repeat"))
+        whole = (
+            whole and {"answer", "error", "model", "server", "totals"} <= trace.keys()
+        )
+        find_failures(trace, grade_run(trace))
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        whole = False
+    if not whole:
+        raise ScoreError(f"'{path}' is damaged; delete it, or run that case again")
 
 
 def format_scores(
@@ -84,7 +101,9 @@ def format_scores(
     finished = {t["case_number"] for t in traces if t["error"] is None}
     if report.runs > len(finished):
         lines.append(f"Changed between repeats: {', '.join(report.flaky) or 'none'}")
-    return "\n".join(lines)
+    if advice := marks_advice(traces):
+        lines.append(f"\n{advice}")
+    return clean("\n".join(lines))
 
 
 def _align(rows: Sequence[Sequence[str]], columns: int) -> list[str]:

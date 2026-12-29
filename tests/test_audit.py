@@ -8,7 +8,7 @@ from mcp import StdioServerParameters
 
 from breakmcp.audit import pick_sample, verify_keys
 from breakmcp.audit_score import format_miss_rate
-from breakmcp.batch import Budget
+from breakmcp.budget import Budget
 from breakmcp.cases import Answer, Case
 from breakmcp.cli import main
 from breakmcp.models import ModelError
