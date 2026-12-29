@@ -14,13 +14,13 @@ from breakmcp.budget import Budget
 from breakmcp.cases import Case, CaseError, load_cases, save_cases
 from breakmcp.connect import fetch_tools
 from breakmcp.env_file import load_env_file
-from breakmcp.generate import openai_case_writer
+from breakmcp.generate import case_writer
 from breakmcp.generate_command import fill_case_file
 from breakmcp.grades import load_traces
 from breakmcp.introspect import is_deprecated
-from breakmcp.models import openai_model
 from breakmcp.problems import case_problems
 from breakmcp.provenance import describe_settings
+from breakmcp.providers import connect_model
 from breakmcp.review import unfair_reason
 from breakmcp.run_command import attempt_jobs
 from breakmcp.safety import guard_writes
@@ -42,7 +42,7 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
     # Writing the cases and running them share one limit.
     budget = Budget(options.max_cost, options.model)
     load_env_file()
-    openai_model(options.model, [])  # Fails now if there's no API key.
+    connect_model(options.model, [])  # Fails now if there's no API key.
     tools = asyncio.run(fetch_tools(server, options.timeout))
     guard_writes(tools, None, options.files, options.allow_writes)
 
@@ -86,7 +86,7 @@ def write_fair_cases(
     partial = path.with_name(f"{path.stem}.partial{path.suffix}")
     done = load_cases(partial) if partial.exists() else []
     files = describe_files(options.files) if options.files else None
-    writer = openai_case_writer(options.model, files, budget)
+    writer = case_writer(options.model, files, budget)
     fill_case_file(partial, done, tools, writer, "run this again to write the rest")
     print(f"Cost: {format_cost(budget.spent if budget.priced else None)}")
 

@@ -24,7 +24,7 @@ def workspace(tmp_path, monkeypatch):
     """Work in an empty folder, with a model that greets John."""
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
-    monkeypatch.setattr("breakmcp.generate.OpenAI", lambda **_: pytest.fail("paid"))
+    monkeypatch.setattr("breakmcp.openai_api.OpenAI", lambda **_: pytest.fail("paid"))
     use_model(monkeypatch, call("greet", {"name": "John"}), Reply("Hi, John!"))
 
 
@@ -46,13 +46,11 @@ def use_model(monkeypatch, *replies):
 
         return model
 
-    monkeypatch.setattr("breakmcp.run_command.openai_model", start)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", start)
 
 
 def use_writer(monkeypatch, write_case):
-    monkeypatch.setattr(
-        "breakmcp.test_command.openai_case_writer", lambda *_: write_case
-    )
+    monkeypatch.setattr("breakmcp.test_command.case_writer", lambda *_: write_case)
 
 
 def write_files_case(plan, tools):
@@ -104,7 +102,7 @@ def test_runs_that_finished_are_scored_even_if_a_later_one_stops_it(
         return model
 
     monkeypatch.setattr(
-        "breakmcp.run_command.openai_model", lambda _, tools, *rest: start(tools)
+        "breakmcp.run_command.connect_model", lambda _, tools, *rest: start(tools)
     )
 
     assert main(["test", "--allow-writes", *DEMO]) == 1

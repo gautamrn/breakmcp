@@ -15,10 +15,11 @@ from breakmcp.env_file import load_env_file
 from breakmcp.generate import (
     CaseWriter,
     GenerateError,
+    case_writer,
     generate_cases,
-    openai_case_writer,
 )
 from breakmcp.introspect import is_deprecated
+from breakmcp.models import ModelError
 from breakmcp.plans import CasePlan, plan_cases, remaining_plans
 from breakmcp.review import review_hints
 from breakmcp.sandbox import describe_files
@@ -40,7 +41,7 @@ def write_cases(options: argparse.Namespace, server: Server) -> int:
     files = describe_files(options.files) if options.files else None
     budget = Budget(options.max_cost, model)
     load_env_file()
-    writer = openai_case_writer(model, files, budget)
+    writer = case_writer(model, files, budget)
     tools = asyncio.run(fetch_tools(server, options.timeout))
     print(f"Writing cases with {model}...")
     saved, skipped = fill_case_file(
@@ -85,7 +86,7 @@ def fill_case_file(
                 return writer(plan, tools)
 
             skipped = generate_cases(plans, tools, write_next, save)
-    except (BudgetError, GenerateError, KeyboardInterrupt):
+    except (BudgetError, GenerateError, ModelError, KeyboardInterrupt):
         print(f"{saved} cases saved to {path} so far; {how_to_finish}")
         raise
     for reason in skipped:

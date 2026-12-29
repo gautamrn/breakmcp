@@ -1,23 +1,20 @@
 """Generate test cases from a server's tool schemas."""
 
 import json
-import os
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 
 from mcp import Tool
-from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.budget import Budget, count_tokens
 from breakmcp.cases import Case, CaseError
 from breakmcp.introspect import is_deprecated
-from breakmcp.models import to_usage
 from breakmcp.plans import CasePlan
 from breakmcp.problems import case_problems
+from breakmcp.providers import connect_asker
 
 DEFAULT_MODEL = "gpt-6-luna"
-MAX_OUTPUT_TOKENS = 4000
 
 TOOL_INSTRUCTIONS = """\
 You write test cases that check whether an AI agent picks the right tool and uses
@@ -140,42 +137,35 @@ def generate_cases(
     return skipped
 
 
-def openai_case_writer(model: str, files: str | None, budget: Budget) -> CaseWriter:
-    """Return a writer that asks an OpenAI model for each case.
+def case_writer(model: str, files: str | None, budget: Budget) -> CaseWriter:
+    """Return a writer that asks a model for each case.
 
     `files` describes the folder the agent will work in, if it has one.
     """
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise GenerateError("OPENAI_API_KEY is not set; add it to a .env file")
-    client = OpenAI(timeout=60)
+    ask = connect_asker(model)
 
     def write_case(plan: CasePlan, tools: Sequence[Tool]) -> Case:
         instructions = TOOL_INSTRUCTIONS if plan.tool else NO_TOOL_INSTRUCTIONS
         if files:
             instructions += FILES_INSTRUCTIONS
-        prompt = _describe(plan, tools, files)
-        budget.check(count_tokens(instructions + prompt))
+        shared, task = _describe(plan, tools, files)
+        budget.check(count_tokens(instructions + shared + task))
+        form = _ToolCase if plan.tool else _NoToolCase
         try:
-            response = client.responses.parse(
-                model=model,
-                instructions=instructions,
-                input=prompt,
-                text_format=_ToolCase if plan.tool else _NoToolCase,
-                max_output_tokens=MAX_OUTPUT_TOKENS,
-            )
-        except OpenAIError as error:
-            raise GenerateError(f"OpenAI request failed: {error}") from error
+            written, usage = ask(instructions, shared, task, form)
         except ValidationError as error:
             # The library doesn't say what this one cost, so it goes uncounted.
             raise CaseError("the model's reply was incomplete") from error
-        budget.spent += to_usage(model, response.usage).cost or 0
-        return _to_case(plan, response.output_parsed)
+        budget.spent += usage.cost or 0
+        return _to_case(plan, written)
 
     return write_case
 
 
-def _describe(plan: CasePlan, tools: Sequence[Tool], files: str | None) -> str:
-    # The tools and files come first: OpenAI charges less for a repeated beginning.
+def _describe(
+    plan: CasePlan, tools: Sequence[Tool], files: str | None
+) -> tuple[str, str]:
+    """Return what every case shares, which costs less when repeated, and the task."""
     catalog = [
         {
             "name": tool.name,
@@ -189,7 +179,7 @@ def _describe(plan: CasePlan, tools: Sequence[Tool], files: str | None) -> str:
         argument=plan.argument, value=plan.value, topic=plan.topic
     )
     folder = f"The agent's files:\n\n{files}\n\n" if files else ""
-    return f"Tools: {json.dumps(catalog)}\n\n{folder}{target}{task}"
+    return f"Tools: {json.dumps(catalog)}\n\n{folder}", f"{target}{task}"
 
 
 def _to_case(plan: CasePlan, written: _ToolCase | _NoToolCase | None) -> Case:

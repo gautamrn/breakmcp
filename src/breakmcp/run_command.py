@@ -16,8 +16,9 @@ from breakmcp.connect import fetch_tools
 from breakmcp.env_file import load_env_file
 from breakmcp.faults import FaultError, FaultPlan
 from breakmcp.live import LiveView
-from breakmcp.models import Model, openai_model
+from breakmcp.models import Model
 from breakmcp.provenance import describe_settings, unfinished_jobs
+from breakmcp.providers import connect_model
 from breakmcp.run import run_request
 from breakmcp.safety import guard_writes
 from breakmcp.screen import terminal
@@ -34,7 +35,7 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
     jobs = plan_jobs(cases, options.case, options.repeat)
     budget = Budget(options.max_cost, options.model)
     load_env_file()
-    openai_model(options.model, [])  # Fails now if there's no API key.
+    connect_model(options.model, [])  # Fails now if there's no API key.
     settings = describe_settings(
         options.model, cases, server, options.files, options.timeout, fault
     )
@@ -83,7 +84,7 @@ def attempt_jobs(
 
     def start_model(tools: Sequence[Tool], instructions: str | None) -> Model:
         opening = json.dumps([t.model_dump(mode="json") for t in tools])
-        model = openai_model(options.model, tools, instructions)
+        model = connect_model(options.model, tools, instructions)
         return budget.guard(model, opening + (instructions or ""))
 
     def save(job: Job, run: Run) -> Path:

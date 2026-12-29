@@ -106,7 +106,7 @@ def cases(tmp_path):
 def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     model = ScriptedModel(call("delete", '{"path": "old.txt"}'), Reply("Deleted."))
-    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: model)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", lambda *_: model)
     folder = tmp_path / "practice"
     folder.mkdir()
     (folder / "old.txt").touch()
@@ -128,7 +128,7 @@ def test_run_command_changes_only_the_copy(cases, tmp_path, monkeypatch, capsys)
 
 def test_run_command_saves_a_run_that_fails(cases, tmp_path, monkeypatch, capsys):
     model = ScriptedModel(call("crash", "{}"))
-    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: model)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", lambda *_: model)
 
     options = ["--allow-writes", "--case", "1", "--traces", str(tmp_path / "saved")]
     exit_code = main(["run", *options, cases, FILES.command, *FILES.args])
@@ -168,7 +168,7 @@ def test_a_cut_off_reply_ends_the_run():
 def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(
-        "breakmcp.run_command.openai_model",
+        "breakmcp.run_command.connect_model",
         lambda *_: ScriptedModel(call("greet", '{"name": "John"}'), Reply("Hi.")),
     )
     cases = tmp_path / "cases.yaml"
@@ -240,7 +240,7 @@ def test_run_command_records_fault_in_trace_and_output(
     monkeypatch.chdir(tmp_path)
     delete = call("delete", '{"path": "old.txt"}')
     model = ScriptedModel(delete, Reply("Could not delete old.txt."))
-    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: model)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", lambda *_: model)
 
     options = ["--case", "1", "--fault", "timeout", cases]
     exit_code = main(["run", *options, FILES.command, *FILES.args])
@@ -263,7 +263,7 @@ def test_fault_times_without_fault_is_rejected(cases, capsys):
 
 def test_a_typo_in_a_case_is_not_blamed_on_the_agent(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: None)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", lambda *_: None)
     Path("cases.yaml").write_text(
         "- {intent: Greet John., expected_tool: gret, arguments: {name: John}}", "utf-8"
     )

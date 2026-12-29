@@ -82,7 +82,7 @@ def test_a_key_reaches_the_server_but_no_saved_file(tmp_path, monkeypatch):
 
         return model
 
-    monkeypatch.setattr("breakmcp.run_command.openai_model", start_model)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", start_model)
     monkeypatch.setenv("DEMO_KEY", KEY)
     case = "- {intent: Say who I am., expected_tool: whoami, arguments: {}}\n"
     (tmp_path / "cases.yaml").write_text(case * 2, encoding="utf-8")
@@ -173,7 +173,7 @@ def test_an_outage_is_not_blamed_on_the_agent(
         assert isinstance(message, str), "the model must not see the outage"
         return Reply("", (ToolCall("1", "look", "{}"),))
 
-    monkeypatch.setattr("breakmcp.run_command.openai_model", lambda *_: model)
+    monkeypatch.setattr("breakmcp.run_command.connect_model", lambda *_: model)
     case = "- {intent: Look., expected_tool: look, arguments: {}}\n"
     (tmp_path / "cases.yaml").write_text(case * 5, encoding="utf-8")
 

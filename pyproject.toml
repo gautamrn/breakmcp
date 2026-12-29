@@ -23,6 +23,7 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 dependencies = [
+    "anthropic>=2,<3",
     "httpx2>=2.18,<3",
     "jsonschema>=4,<5",
     "mcp>=2.4,<3",

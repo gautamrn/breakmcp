@@ -5,6 +5,7 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 - [Quick start](#quick-start)
 - [One step at a time](#one-step-at-a-time)
 - [Connect to your server](#connect-to-your-server)
+- [Choose a model](#choose-a-model)
 - [Commands](#commands)
 - [Test cases](#test-cases)
 - [What is graded](#what-is-graded)
@@ -17,7 +18,7 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 
 ## Quick start
 
-You need Python 3.11+, an OpenAI key, and Node.js for the example server.
+You need Python 3.11+, an OpenAI or Anthropic key, and Node.js for the example server.
 
 ```sh
 pip install breakmcp
@@ -74,6 +75,25 @@ If the server needs a key, add it to `.env` and name it. BreakMCP's options go b
 breakmcp list --env GITHUB_TOKEN npx -y some-local-server
 breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.com/mcp
 ```
+
+## Choose a model
+
+`test`, `generate`, and `run` use OpenAI's `gpt-6-luna` unless you add `--model`:
+
+```sh
+breakmcp test --model claude-haiku-5-5 https://learn.microsoft.com/api/mcp
+```
+
+| Models | Key in `.env` |
+|---|---|
+| OpenAI, such as `gpt-6-luna` | `OPENAI_API_KEY` |
+| Claude, such as `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
+
+A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models. For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
+
+Claude support is experimental: it follows Anthropic's docs, but hasn't been run against the real API yet. Please [report problems](https://github.com/gautamrn/breakmcp/issues).
+
+The judge and the AI reviewer only use OpenAI models, so `score --judge` and `audit --ai` need an OpenAI key.
 
 ## Commands
 
@@ -195,6 +215,8 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
+For Claude, set `model` and pass `ANTHROPIC_API_KEY` instead.
+
 It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. It also fails if the baseline is for another server, model, or fault, or for other cases, since those scores can't be compared. So save a new baseline whenever you change the cases. A new version of the same server is fine.
 
 Install what your server needs in an earlier step. To test several servers, give each a `name`. For keys, use `server-env` or `server-headers`. [`action.yml`](../action.yml) lists every input.
@@ -204,7 +226,7 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 ## Safety and cost
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
-- `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
+- `--files` gives each run a fresh copy of a folder. Its contents may be sent to the company whose model you use. The server starts inside the copy, so use absolute paths to local server scripts.
 - `test`, `audit`, and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
 - `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. Before each request to the model under test, BreakMCP estimates what sending it will cost, and stops if that would pass the limit. The estimate can't include the reply, and requests to the judge or the AI reviewer aren't estimated, so the total can still end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
@@ -214,7 +236,7 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 - Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
 - `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
-- OpenAI only accepts letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
-- Only OpenAI models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
+- Models only accept letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
+- Only OpenAI and Claude models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
 
 Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).

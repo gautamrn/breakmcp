@@ -9,9 +9,9 @@ from breakmcp.models import (
     ModelError,
     ToolCall,
     ToolResult,
-    openai_model,
-    to_openai_names,
+    safe_names,
 )
+from breakmcp.openai_api import openai_model
 
 LOOK = Tool(name="look", description="See a photo.", input_schema={"type": "object"})
 
@@ -39,7 +39,7 @@ def openai(monkeypatch):
         async def __aexit__(self, *error):
             fake.open -= 1
 
-    monkeypatch.setattr("breakmcp.models.AsyncOpenAI", Client)
+    monkeypatch.setattr("breakmcp.openai_api.AsyncOpenAI", Client)
     monkeypatch.setenv("OPENAI_API_KEY", "fake")
     yield fake
     assert fake.open == 0, "every connection must be closed"
@@ -146,7 +146,7 @@ def test_names_that_openai_rejects_are_changed_only_for_openai(openai):
 def test_changed_names_stay_short_and_different():
     names = ["a_b", "a.b", "a/b", "x" * 100, "x" * 101, "é"]
 
-    sent = to_openai_names(names)
+    sent = safe_names(names)
 
     assert sent["a_b"] == "a_b", "a good name is kept"
     assert len(set(sent.values())) == len(names)

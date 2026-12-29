@@ -2,7 +2,8 @@
 
 from collections.abc import Sequence
 
-from breakmcp.models import LONG_INPUT, PRICES, Model, Reply, ToolResult
+from breakmcp.models import Model, Reply, ToolResult
+from breakmcp.prices import PRICES
 
 # Rough on purpose. English has about 4 characters per token, and JSON has fewer.
 CHARACTERS_PER_TOKEN = 3
@@ -78,8 +79,8 @@ class Budget:
     def _estimate(self, new_tokens: int, seen_tokens: int) -> float:
         if not self.priced:
             return 0.0
-        new_price, cached_price, write_price, _ = PRICES[self.model]
-        dollars = new_tokens * max(new_price, write_price) + seen_tokens * cached_price
-        if new_tokens + seen_tokens > LONG_INPUT:
-            dollars *= 2
+        price = PRICES[self.model]
+        dollars = new_tokens * max(price.new, price.saved) + seen_tokens * price.cached
+        if new_tokens + seen_tokens > price.long_over:
+            dollars *= price.long_input
         return dollars / 1_000_000

@@ -1,20 +1,20 @@
 """Ask a model what it would do with a request, without showing it the answer key."""
 
 import json
-import os
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
 from mcp import Tool
-from openai import OpenAI, OpenAIError
+from openai import OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.arguments import grade_arguments
 from breakmcp.batch import MAX_FAILURES_IN_A_ROW
 from breakmcp.budget import Budget
 from breakmcp.cases import Case
-from breakmcp.models import ModelError, to_usage
+from breakmcp.models import ModelError
+from breakmcp.openai_api import openai_client, to_usage
 
 # Different from the default generator/tested model so they don't share blind spots.
 DEFAULT_REVIEW_MODEL = "gpt-6.1-terra"
@@ -155,9 +155,7 @@ def compare_opinion(
 
 
 def openai_case_reviewer(model: str) -> CaseReviewer:
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise ModelError("OPENAI_API_KEY is not set; add it to a .env file")
-    client = OpenAI(timeout=60)
+    client = openai_client(model)
 
     def review(
         intent: str, tools: Sequence[Tool], files: str | None

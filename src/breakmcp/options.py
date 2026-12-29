@@ -50,13 +50,13 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI model that writes the cases (default: %(default)s)",
+        help="OpenAI or Claude model that writes the cases (default: %(default)s)",
     )
     generate_parser.add_argument(
         "--files",
         type=Path,
         metavar="FOLDER",
-        help="folder the cases should be about; its contents are sent to OpenAI",
+        help="folder the cases should be about; its contents are sent to the model",
     )
     generate_parser.add_argument(
         "--max-cost",
@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI model to test (default: %(default)s)",
+        help="OpenAI or Claude model to test (default: %(default)s)",
     )
     run_parser.add_argument(
         "--files",

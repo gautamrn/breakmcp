@@ -8,7 +8,7 @@ from mcp import Tool
 from breakmcp.budget import Budget, BudgetError
 from breakmcp.cases import Case, CaseError, append_case, load_cases
 from breakmcp.cli import main
-from breakmcp.generate import GenerateError, generate_cases, openai_case_writer
+from breakmcp.generate import GenerateError, case_writer, generate_cases
 from breakmcp.plans import CasePlan
 
 DEMO_SERVER = Path(__file__).parent / "servers" / "demo.py"
@@ -35,7 +35,7 @@ def no_real_api_calls(monkeypatch):
     def fail(*args, **kwargs):
         pytest.fail("tests must not call OpenAI")
 
-    monkeypatch.setattr("breakmcp.generate.OpenAI", fail)
+    monkeypatch.setattr("breakmcp.openai_api.OpenAI", fail)
 
 
 def test_generate_keeps_valid_cases_and_explains_skipped_ones():
@@ -96,14 +96,12 @@ def test_the_model_can_decline_to_write_an_unfair_case(monkeypatch):
     )
     reply = SimpleNamespace(output_parsed=declined, usage=usage)
     client = SimpleNamespace(responses=SimpleNamespace(parse=lambda **_: reply))
-    monkeypatch.setattr("breakmcp.generate.OpenAI", lambda **_: client)
+    monkeypatch.setattr("breakmcp.openai_api.OpenAI", lambda **_: client)
     monkeypatch.setenv("OPENAI_API_KEY", "test")
 
     budget = Budget(1, "gpt-6-luna")
     plan = CasePlan(GREET, "missing_info", "name")
-    cases, skipped = generate(
-        [plan], [GREET], openai_case_writer("gpt-6-luna", None, budget)
-    )
+    cases, skipped = generate([plan], [GREET], case_writer("gpt-6-luna", None, budget))
 
     assert cases == []
     assert skipped == ["greet (missing_info): the model found no fair request to write"]
@@ -158,7 +156,7 @@ def test_generate_command_saves_every_kind_of_case(tmp_path, monkeypatch, capsys
         seen_files.append(files)
         return write_case
 
-    monkeypatch.setattr("breakmcp.generate_command.openai_case_writer", fake_writer)
+    monkeypatch.setattr("breakmcp.generate_command.case_writer", fake_writer)
     path = tmp_path / "cases.yaml"
     folder = tmp_path / "files"
     folder.mkdir()
@@ -214,9 +212,7 @@ def test_an_error_keeps_the_cases_already_paid_for(tmp_path, monkeypatch, capsys
         arguments = {k: v for k, v in arguments.items() if k not in missing}
         return Case("Hi", plan.tool.name, arguments, kind=plan.kind, missing=missing)
 
-    monkeypatch.setattr(
-        "breakmcp.generate_command.openai_case_writer", lambda *_: write_case
-    )
+    monkeypatch.setattr("breakmcp.generate_command.case_writer", lambda *_: write_case)
     path = tmp_path / "cases.yaml"
     command = ["generate", "--out", str(path), "--resume"]
     command += [sys.executable, str(DEMO_SERVER)]
@@ -237,11 +233,11 @@ def test_an_error_keeps_the_cases_already_paid_for(tmp_path, monkeypatch, capsys
 
 
 def test_the_writer_stops_at_the_spending_limit(monkeypatch):
-    monkeypatch.setattr("breakmcp.generate.OpenAI", lambda **_: None)
+    monkeypatch.setattr("breakmcp.openai_api.OpenAI", lambda **_: None)
     monkeypatch.setenv("OPENAI_API_KEY", "test")
     budget = Budget(0.25, "gpt-6-luna")
     budget.spent = 0.25
-    writer = openai_case_writer("gpt-6-luna", None, budget)
+    writer = case_writer("gpt-6-luna", None, budget)
 
     with pytest.raises(BudgetError, match=r"spending limit of \$0.25"):
         writer(CasePlan(GREET), [GREET])

@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from breakmcp.failures import find_failures
+from breakmcp.providers import provider_of
 from breakmcp.report import build_report, grade_run
 from breakmcp.score import Trace
 from breakmcp.verdicts import Verdict
@@ -42,7 +43,7 @@ def to_inspect_log(
         "eval": {
             "created": first["saved_at"],
             "task": task,
-            "model": f"openai/{first['model']}",
+            "model": f"{provider_of(first['model'])}/{first['model']}",
             "dataset": {"name": "BreakMCP cases", "samples": len(traces)},
             "config": {"epochs": max(trace["repeat"] for trace in traces)},
             "metadata": first["settings"],

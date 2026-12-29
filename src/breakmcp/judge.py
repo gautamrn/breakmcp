@@ -1,18 +1,18 @@
 """Ask a model whether a run's answer is backed by the tools, and honest."""
 
 import argparse
-import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from openai import OpenAI, OpenAIError
+from openai import OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.budget import Budget
 from breakmcp.env_file import load_env_file
 from breakmcp.grades import load_traces
-from breakmcp.models import ModelError, to_usage
+from breakmcp.models import ModelError
+from breakmcp.openai_api import openai_client, to_usage
 from breakmcp.score import Trace
 from breakmcp.scorecard import print_scores
 from breakmcp.trace import format_cost, trace_name
@@ -69,9 +69,7 @@ Judge = Callable[[Trace], tuple[Verdict, float | None]]
 
 
 def openai_judge(model: str) -> Judge:
-    if not os.environ.get("OPENAI_API_KEY"):
-        raise ModelError("OPENAI_API_KEY is not set; add it to a .env file")
-    client = OpenAI(timeout=60)
+    client = openai_client(model)
 
     def judge(trace: Trace) -> tuple[Verdict, float | None]:
         try:

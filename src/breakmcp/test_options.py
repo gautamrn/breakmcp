@@ -29,12 +29,12 @@ def add_test_command(commands: Any) -> None:
         type=Path,
         metavar="FOLDER",
         help="start the server in a temporary copy of this folder; its contents are "
-        "sent to OpenAI",
+        "sent to the model",
     )
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI model that writes the cases and attempts them "
+        help="OpenAI or Claude model that writes the cases and attempts them "
         "(default: %(default)s)",
     )
     parser.add_argument(
