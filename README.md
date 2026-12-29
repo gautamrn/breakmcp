@@ -29,7 +29,7 @@ pip install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 ```
 
-That lists a public server's tools, and needs no key. To test it, put `OPENAI_API_KEY=<your key>` in a file named `.env`, then:
+You need Python 3.11 or newer. `list` shows a public server's tools, and needs no key. To test it, put `OPENAI_API_KEY=<your key>` in a file named `.env`, then:
 
 ```sh
 breakmcp test https://learn.microsoft.com/api/mcp

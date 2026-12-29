@@ -104,4 +104,4 @@ def show_catalog(console: Console, catalog: Sequence[CatalogEntry]) -> None:
     console.print()
     console.print(table)
     count = f"{len(catalog)} tool{'' if len(catalog) == 1 else 's'}"
-    console.print(Text(f"\n{count}. Next: breakmcp test\n", style="dim"))
+    console.print(Text(f"\n{count}. Next: breakmcp test <your server>\n", style="dim"))

@@ -101,6 +101,18 @@ def test_long_descriptions_leave_room_for_names_and_needs(console):
     assert "query" in text
 
 
+def test_catalog_suggests_a_command_that_works(console):
+    show_catalog(console, [CatalogEntry("find", "Search the docs.", ())])
+    assert "Next: breakmcp test <your server>" in shown(console)
+
+
+def test_scorecard_counts_a_single_run(console, folder):
+    show_scores(console, load_traces(folder), folder)
+    text = shown(console)
+    assert "1 run" in text
+    assert "1 runs" not in text
+
+
 def test_scorecard_marks_the_failure_and_says_why(console, folder):
     show_scores(console, load_traces(folder), folder)
     text = shown(console)

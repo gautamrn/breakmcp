@@ -10,6 +10,10 @@
 <meta property="og:description" content="A free, open-source tool that tests whether AI agents can use your MCP server.">
 <meta property="og:url" content="https://gautamrn.github.io/breakmcp/">
 <meta property="og:image" content="https://gautamrn.github.io/breakmcp/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="I asked an AI to restore an old file. It deleted half of it, 10 times out of 10.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23a78bfa'/%3E%3Cpath d='M10 10l12 12M22 10L10 22' stroke='%2317131f' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root { color-scheme: dark; --text: #e8e6e3; --quiet: #a3a8ae; --back: #111315; --panel: #1b1e22; --line: #31363c; --accent: #a78bfa; --bad: #e5675c; --good: #7ec878; }
@@ -112,7 +116,7 @@ Follow-up:
 <pre class="install">pip install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 breakmcp test https://learn.microsoft.com/api/mcp</pre>
-<p><code>list</code> shows a public server's tools, and needs no key. <code>test</code> gives you your first scorecard. It needs an OpenAI key in a file named <code>.env</code>, and stops at $0.25 unless you change the limit. The docs show how to set it up, and how to use Gemini instead.</p>
+<p>You need Python 3.11 or newer. <code>list</code> shows a public server's tools, and needs no key. <code>test</code> gives you your first scorecard. It needs an OpenAI key in a file named <code>.env</code>, and stops at $0.25 unless you change the limit. The docs show how to set it up, and how to use Gemini instead.</p>
 <div class="buttons"><a class="button main" href="https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start">Open the quick start</a></div>
 </main>
 <footer>Made by <a href="https://github.com/gautamrn">Gautam Nigam</a>. MIT license. Stuck? <a href="https://github.com/gautamrn/breakmcp/issues">Open an issue</a>.</footer>

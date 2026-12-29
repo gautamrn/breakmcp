@@ -73,7 +73,8 @@ def show_scores(
         failed += [(trace, failure) for failure in found]
         marks[number].append(*_mark(bool(found), scores["tool"] is None))
 
-    facts = [report.server, report.model, f"{report.runs} runs"]
+    runs = "1 run" if report.runs == 1 else f"{report.runs} runs"
+    facts = [report.server, report.model, runs]
     if report.fault:
         facts.append(f"tools broken on purpose: {report.fault}")
     if report.skipped:
