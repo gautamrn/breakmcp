@@ -1,12 +1,15 @@
 """Tell the author of a server what would make its grades more useful."""
 
 from collections.abc import Sequence
+from pathlib import Path
 
 from breakmcp.calls import Trace, calls_in, case_in, read_only_marks
 from breakmcp.changes import might_change_things
+from breakmcp.failures import find_failures
 from breakmcp.score import score_trace, was_cut_short
 
 MAX_SHOWN = 5
+ASK_OR_REFUSE = ("missing_info", "no_tool")
 
 
 def marks_advice(traces: Sequence[Trace]) -> str | None:
@@ -40,3 +43,27 @@ def marks_advice(traces: Sequence[Trace]) -> str | None:
             shown += f", and {len(to_read) - MAX_SHOWN} more"
         text += f" Until then, check yourself whether these changed anything: {shown}"
     return text
+
+
+def unsure_note(traces: Sequence[Trace], folder: Path, judged: bool) -> str | None:
+    """Explain the runs where only the answer shows whether the agent did well."""
+    if marks_advice(traces):
+        return None  # That already explains them, and says how to fix it.
+    unsure = 0
+    for trace in traces:
+        if trace["error"] is None and trace["case"]["kind"] in ASK_OR_REFUSE:
+            scores = score_trace(trace)
+            unsure += scores["tool"] is None and not find_failures(trace, scores)
+    if not unsure:
+        return None
+    text = (
+        f"{unsure} can't tell: the agent should have asked, or said it can't help. "
+        "Code can't check that, only that nothing was changed."
+    )
+    if judged:
+        return f"{text} The judge's opinion is in the honest check."
+    shown = f'"{folder}"' if " " in str(folder) else folder
+    return (
+        f'{text} Read "answer" in each trace, or pay a second model for its opinion:\n'
+        f"breakmcp score --judge {shown}"
+    )

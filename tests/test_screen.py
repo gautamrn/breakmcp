@@ -93,7 +93,7 @@ def test_catalog_shows_brackets_from_a_server_as_they_are(console):
 
 
 def test_scorecard_marks_the_failure_and_says_why(console, folder):
-    show_scores(console, load_traces(folder))
+    show_scores(console, load_traces(folder), folder)
     text = shown(console)
     assert "✗" in text
     assert "What went wrong" in text
@@ -102,10 +102,27 @@ def test_scorecard_marks_the_failure_and_says_why(console, folder):
 
 
 def test_scorecard_totals_fit_in_80_columns(console, folder):
-    show_scores(console, load_traces(folder))
+    show_scores(console, load_traces(folder), folder)
     totals = shown(console).split("Picked the right tool")[1]
     assert "…" not in totals
     assert "Filled it in correctly" in totals
+
+
+@pytest.mark.parametrize(
+    ("width", "has_bar", "has_range"),
+    [(80, True, True), (65, False, True), (45, False, False)],
+)
+def test_a_narrow_terminal_never_cuts_the_scores(
+    console, folder, width, has_bar, has_range
+):
+    console.width = width
+    show_scores(console, load_traces(folder), folder)
+    totals = shown(console).split("Picked the right tool")[1].split("Docs")[0]
+    assert "0%  0 of 1" in totals
+    assert "nothing to grade" in totals
+    assert "…" not in totals
+    assert ("━" in totals) is has_bar
+    assert ("likely" in totals) is has_range
 
 
 def test_live_view_grades_a_run_as_it_lands(console, folder):

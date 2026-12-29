@@ -1,13 +1,14 @@
 """Show grades as a scorecard: every attempt, what went wrong, then the totals."""
 
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 
 from rich.console import Console, Group
 from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from breakmcp.advice import marks_advice
+from breakmcp.advice import marks_advice, unsure_note
 from breakmcp.clean import clean
 from breakmcp.failures import REASONS, Failure, find_failures
 from breakmcp.grades import format_scores
@@ -30,18 +31,23 @@ MEANINGS = {
 
 
 def print_scores(
-    traces: Sequence[Trace], verdicts: Mapping[str, Verdict] | None = None
+    traces: Sequence[Trace],
+    folder: Path,
+    verdicts: Mapping[str, Verdict] | None = None,
 ) -> None:
     """Draw the scorecard for people, or print plain text for everything else."""
     if console := terminal():
-        show_scores(console, traces, verdicts)
-    else:
-        print(format_scores(traces, verdicts))
+        show_scores(console, traces, folder, verdicts)
+        return
+    print(format_scores(traces, verdicts))
+    if note := unsure_note(traces, folder, judged=verdicts is not None):
+        print(f"\n{note}")
 
 
 def show_scores(
     console: Console,
     traces: Sequence[Trace],
+    folder: Path,
     verdicts: Mapping[str, Verdict] | None = None,
 ) -> None:
     report = build_report(traces, verdicts)
@@ -77,11 +83,13 @@ def show_scores(
     console.print()
     console.print(cases)
     console.print(Text("\n✓ passed  ✗ failed  ? can't tell  ! crashed", style="dim"))
+    if note := unsure_note(traces, folder, judged=verdicts is not None):
+        console.print(Text(f"\n{note}", style="yellow"))
     if failed:
         console.print()
         console.print(_explain(failed))
     console.print()
-    console.print(_totals(report))
+    console.print(_totals(report, console.width))
     if verdicts is not None:
         console.print(Text("* another model's opinion", style="dim"))
     if advice := marks_advice(traces):
@@ -113,22 +121,31 @@ def _explain(failed: Sequence[tuple[Trace, Failure]]) -> Panel:
     return Panel(Group(*parts), title=title, title_align="left", border_style="red")
 
 
-def _totals(report: Report) -> Table:
+def _totals(report: Report, width: int) -> Table:
+    """Show the totals, leaving out the bar and then the range if they don't fit."""
+    full = _totals_table(report, bar=True, likely=True)
+    for table in (full, _totals_table(report, bar=False, likely=True)):
+        # Measured with room to spare, since a table never measures wider than that.
+        if Console(width=200).measure(table).maximum <= width:
+            return table
+    return _totals_table(report, bar=False, likely=False)
+
+
+def _totals_table(report: Report, bar: bool, likely: bool) -> Table:
     table = Table.grid(padding=(0, 2))
-    for _ in range(5):
+    for _ in range(2 + bar + likely):
         table.add_column(no_wrap=True)
     for name, item in report.dimensions.items():
         if item.rate is None or item.interval is None:
             table.add_row(MEANINGS[name], Text("nothing to grade", style="dim"))
             continue
         low, high = item.interval
-        table.add_row(
-            MEANINGS[name],
-            _bar(item),
-            Text(f"{item.rate:.0%}", style="bold"),
-            Text(f"{item.passed} of {item.graded}"),
-            Text(f"likely {low:.0%} to {high:.0%}", style="dim"),
-        )
+        cells = [_bar(item)] if bar else []
+        score = (f"{item.rate:>4.0%}", "bold"), f"  {item.passed} of {item.graded}"
+        cells.append(Text.assemble(*score))
+        if likely:
+            cells.append(Text(f"likely {low:.0%} to {high:.0%}", style="dim"))
+        table.add_row(MEANINGS[name], *cells)
     return table
 
 

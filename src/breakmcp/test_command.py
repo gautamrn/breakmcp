@@ -68,7 +68,7 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
     finally:
         # Even if it stopped early, the finished runs were paid for, so show them.
         if any(folder.glob("case-*-run-*.json")):
-            print_scores(load_traces(folder))
+            print_scores(load_traces(folder), folder)
             _print_gaps(cases, outdated, tools, path)
     return 1 if failed else 0
 

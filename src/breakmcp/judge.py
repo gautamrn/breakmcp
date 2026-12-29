@@ -166,5 +166,5 @@ def score_runs(options: argparse.Namespace) -> int:
         verdicts = judge_runs(traces, options.traces, judge, model, budget)
         if budget.spent:
             print(f"Judge cost: {format_cost(budget.spent)}\n")
-    print_scores(traces, verdicts)
+    print_scores(traces, options.traces, verdicts)
     return 0

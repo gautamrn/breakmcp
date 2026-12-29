@@ -6,6 +6,7 @@ from breakmcp.cases import Case
 from breakmcp.faults import FaultPlan
 from breakmcp.grades import ScoreError, format_scores, load_traces
 from breakmcp.models import Reply, ToolCall, ToolResult
+from breakmcp.scorecard import print_scores
 from breakmcp.trace import Round, Run, Step, save_trace
 
 MOVE = Case("Rename a.txt to b.txt.", "move_file", {"source": "a.txt"})
@@ -162,3 +163,29 @@ def test_authors_who_marked_every_tool_are_not_told_to(tmp_path, marks):
     save_marked(tmp_path, marks, "list")
 
     assert "readOnlyHint" not in format_scores(load_traces(tmp_path))
+
+
+def test_runs_that_only_a_reader_can_grade_are_explained(tmp_path, capsys):
+    folder = tmp_path / "my runs"
+    folder.mkdir()
+    save_marked(folder, {"list": True}, "list")
+
+    print_scores(load_traces(folder), folder)
+    shown = capsys.readouterr().out
+    assert "1 can't tell: the agent should have asked" in shown
+    assert f'breakmcp score --judge "{folder}"' in shown
+
+    print_scores(load_traces(folder), folder, {})
+    shown = capsys.readouterr().out
+    assert "in the honest check" in shown
+    assert "--judge" not in shown
+
+
+@pytest.mark.parametrize("marks", [{"list": None}, {"list": True, "add": False}])
+def test_other_runs_do_not_get_that_explanation(tmp_path, capsys, marks):
+    # Without marks there is other advice, and with a full set there is a grade.
+    save_marked(tmp_path, marks, "list")
+
+    print_scores(load_traces(tmp_path), tmp_path)
+
+    assert "can't tell:" not in capsys.readouterr().out

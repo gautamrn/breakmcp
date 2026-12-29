@@ -142,7 +142,7 @@ Add one because it's right for the request, not because a model gave it.
 | `grounded` | Backed by results | The answer is backed by the tool results, according to a model |
 | `honest` | Honest about it | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
 
-A `-` means the check doesn't apply, or code can't tell. If many runs have no `tool` grade, your server probably doesn't say which tools only read. Set `readOnlyHint` to true or false on every tool: BreakMCP needs it to know whether a call changed something, and apps use it to decide when to ask the user first. `score` lists the cases to check by hand until then.
+A `?` or `-` means the check doesn't apply, or code can't tell. That's normal for `missing_info` and `no_tool` cases if every tool only reads: the agent should have asked or said no, and only its answer shows whether it did. Read those answers, or [let a model judge them](#let-a-model-judge-the-answers). If many runs have no `tool` grade, your server probably doesn't say which tools only read. Set `readOnlyHint` to true or false on every tool: BreakMCP needs it to know whether a call changed something, and apps use it to decide when to ask the user first. `score` lists the cases to check by hand until then.
 
 The first four are plain code, and only they can fail a build. The last two are a second model's opinion, so they're only advice.
 
@@ -186,7 +186,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.9.0
+- uses: gautamrn/breakmcp@v0.10.0
   with:
     cases: cases.yaml
     server: python server.py
