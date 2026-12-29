@@ -36,3 +36,7 @@ Thumbs.db
 AGENTS.md
 teacher.md
 
+# Written by `breakmcp test`
+/cases.yaml
+/cases.partial.yaml
+/cases.flagged.yaml
