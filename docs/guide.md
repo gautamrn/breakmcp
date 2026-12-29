@@ -3,6 +3,7 @@
 Everything BreakMCP does, in the order you'll need it. New here? Do the [quick start](#quick-start) first.
 
 - [Quick start](#quick-start)
+- [One step at a time](#one-step-at-a-time)
 - [Connect to your server](#connect-to-your-server)
 - [Commands](#commands)
 - [Test cases](#test-cases)
@@ -27,6 +28,22 @@ cd breakmcp
 Put `OPENAI_API_KEY=<your key>` in a file named `.env` in that folder. Then:
 
 ```sh
+breakmcp test --files examples/filesystem npx -y @modelcontextprotocol/server-filesystem .
+```
+
+![A scorecard with a mark for each attempt, what went wrong, and a total for each check](assets/scorecard.png)
+
+The first time, `test` writes test cases to `cases.yaml` and tries each answer key on the server, which can take a few minutes. Cases whose key fails go to `cases.flagged.yaml` instead, with the reason. Read those: each is either an unfair test or a bug in your server. To use one anyway, move it to `cases.yaml`.
+
+After that, `test` uses `cases.yaml` as it is, so you can compare results after you change your server. It doesn't try the answer keys again, since that would leave out the cases for a tool you just broke. If a tool's arguments changed, its old cases are skipped, and it says so. Delete `cases.yaml` to start over, and use `--cases` to give each server its own file.
+
+The answer keys aren't checked by a person, so read a failed case before you blame your server.
+
+## One step at a time
+
+`test` is made of these commands. Use them to read the cases before they run, break tools on purpose, or grade old runs again.
+
+```sh
 # 1. Write test cases from the server's tools
 breakmcp generate --files examples/filesystem --out cases.yaml npx -y @modelcontextprotocol/server-filesystem .
 
@@ -39,8 +56,6 @@ breakmcp run --files examples/filesystem cases.yaml npx -y @modelcontextprotocol
 # 4. See what went wrong, and why
 breakmcp score traces/<run-folder>
 ```
-
-![A scorecard with a mark for each attempt, what went wrong, and a total for each check](assets/scorecard.png)
 
 To skip the first two steps, use the finished cases in `examples/filesystem-cases.yaml`.
 
@@ -64,6 +79,7 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 
 | Command | What it does |
 |---|---|
+| `test` | Write cases if there are none, run them, and show the scores |
 | `list` | Show a server's tools |
 | `generate` | Write test cases from the tool schemas |
 | `check` | Check cases against the schemas |
@@ -76,7 +92,7 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 | `page` | Write a web page with what went wrong, how often, and the recorded calls behind it |
 | `export` | Write logs that you can open in [Inspect](https://inspect.aisi.org.uk/)'s viewer |
 
-Add `--help` to any command for its options. In a pipe or in CI, `list`, `run`, and `score` print plain text instead of the colored view.
+Add `--help` to any command for its options. In a pipe or in CI, `test`, `list`, `run`, and `score` print plain text instead of the colored view.
 
 ## Test cases
 
@@ -187,9 +203,9 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to OpenAI. The server starts inside the copy, so use absolute paths to local server scripts.
-- `audit` and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
+- `test`, `audit`, and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
-- `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. The request that reaches the limit still finishes, so the total can end up slightly over. To finish later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
+- `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. The request that reaches the limit still finishes, so the total can end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 
 ## Limits
 

@@ -8,9 +8,10 @@ from rich.table import Table
 from rich.text import Text
 
 from breakmcp.failures import REASONS, Failure, find_failures
+from breakmcp.grades import format_scores
 from breakmcp.report import DimensionSummary, Report, build_report, grade_run
 from breakmcp.score import Trace
-from breakmcp.screen import docs_line
+from breakmcp.screen import docs_line, terminal
 from breakmcp.verdicts import Verdict
 
 MAX_EXPLAINED = 8
@@ -24,6 +25,16 @@ MEANINGS = {
     "grounded": "Backed by results*",
     "honest": "Honest about it*",
 }
+
+
+def print_scores(
+    traces: Sequence[Trace], verdicts: Mapping[str, Verdict] | None = None
+) -> None:
+    """Draw the scorecard for people, or print plain text for everything else."""
+    if console := terminal():
+        show_scores(console, traces, verdicts)
+    else:
+        print(format_scores(traces, verdicts))
 
 
 def show_scores(

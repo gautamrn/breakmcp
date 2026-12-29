@@ -1,7 +1,8 @@
 """Draw for people at a terminal. Files, pipes, and CI get plain text instead."""
 
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 
 from rich.console import Console
 from rich.panel import Panel
@@ -36,6 +37,20 @@ def terminal() -> Console | None:
     return console if sys.stdout.isatty() and not console.is_dumb_terminal else None
 
 
+@contextmanager
+def working(message: str) -> Iterator[Callable[[str], None]]:
+    """Show that something slow is going on. Gives a function to change the message.
+
+    Without a terminal, only the first message is printed.
+    """
+    if console := terminal():
+        with console.status(message, spinner_style=ACCENT) as status:
+            yield status.update
+    else:
+        print(message, flush=True)
+        yield lambda _: None
+
+
 def docs_line() -> Text:
     return Text.assemble(("Docs  ", "dim"), (DOCS, f"{ACCENT} link {DOCS}"))
 
@@ -58,11 +73,17 @@ def show_welcome(console: Console) -> None:
             Text(f"breakmcp {command}", style=ACCENT),
             what,
         )
-    title = Text("From start to finish", style="bold")
+    console.print(
+        Text.assemble(
+            ("breakmcp test <your server>", f"bold {ACCENT}"),
+            "  does it all in one go\n",
+        )
+    )
+    title = Text("Or one step at a time", style="bold")
     console.print(
         Panel(steps, title=title, title_align="left", border_style="dim", expand=False)
     )
-    console.print(Text("\nHelp  breakmcp --help, or breakmcp run --help", style="dim"))
+    console.print(Text("\nHelp  breakmcp --help, or breakmcp test --help", style="dim"))
     console.print(docs_line())
     console.print()
 
@@ -81,4 +102,4 @@ def show_catalog(console: Console, catalog: Sequence[CatalogEntry]) -> None:
     console.print()
     console.print(table)
     count = f"{len(catalog)} tool{'' if len(catalog) == 1 else 's'}"
-    console.print(Text(f"\n{count}. Next: breakmcp generate\n", style="dim"))
+    console.print(Text(f"\n{count}. Next: breakmcp test\n", style="dim"))

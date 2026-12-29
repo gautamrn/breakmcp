@@ -29,16 +29,15 @@ pip install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 ```
 
-That lists a public server's tools, and needs no key. To test a server, put `OPENAI_API_KEY=<your key>` in a file named `.env`, then:
+That lists a public server's tools, and needs no key. To test it, put `OPENAI_API_KEY=<your key>` in a file named `.env`, then:
 
-| Step | Command | What happens |
-|---|---|---|
-| 1 | `breakmcp generate` | Writes test requests from your server's tools |
-| 2 | `breakmcp audit` | Finds test cases that are broken or unfair |
-| 3 | `breakmcp run` | Lets a real model attempt them, and records every call |
-| 4 | `breakmcp score` | Shows what went wrong, and why |
+```sh
+breakmcp test https://learn.microsoft.com/api/mcp
+```
 
-The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has the full commands and a practice server to try them on.
+It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
+
+The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has a practice server to try it on. You can also [run each step yourself](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#one-step-at-a-time).
 
 ## What else it does
 

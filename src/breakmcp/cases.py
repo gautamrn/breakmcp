@@ -1,5 +1,6 @@
 """Read test cases from YAML files, and write them."""
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, ClassVar
@@ -89,6 +90,24 @@ def append_case(case: Case, path: Path) -> None:
     try:
         with path.open("a", encoding="utf-8") as file:
             file.write(f"\n{text}" if file.tell() else text)
+    except OSError as error:
+        raise CaseError(f"could not write '{path}': {error.strerror}") from error
+
+
+def save_cases(
+    cases: Sequence[Case], path: Path, comments: Sequence[str] | None = None
+) -> None:
+    """Write cases to a YAML file, replacing it. Each can have a comment above it."""
+    parts = []
+    for index, case in enumerate(cases):
+        text = yaml.safe_dump([to_item(case)], sort_keys=False, allow_unicode=True)
+        if comments:
+            # YAML allows no control characters, even in comments.
+            line = " ".join(comments[index].split())
+            text = f"# {''.join(filter(str.isprintable, line))}\n{text}"
+        parts.append(text)
+    try:
+        path.write_text("\n".join(parts), encoding="utf-8")
     except OSError as error:
         raise CaseError(f"could not write '{path}': {error.strerror}") from error
 

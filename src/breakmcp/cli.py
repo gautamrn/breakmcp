@@ -32,6 +32,7 @@ from breakmcp.sandbox import SandboxError
 from breakmcp.screen import show_catalog, show_welcome, terminal
 from breakmcp.servers import Server, ServerError, build_server, is_url
 from breakmcp.share import export_logs, write_page
+from breakmcp.test_command import run_test
 from breakmcp.trace import TraceError
 
 # Problems to report in one line instead of a traceback.
@@ -112,6 +113,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.error("put options such as --timeout before the URL")
         server = build_server(options.server, options.args, options.env, options.header)
 
+        if options.command == "test":
+            return run_test(options, server)
         if options.command == "check":
             return check_cases(options.cases, server, options.timeout)
         if options.command == "audit":

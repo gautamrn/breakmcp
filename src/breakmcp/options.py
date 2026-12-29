@@ -15,6 +15,7 @@ from breakmcp.option_types import (
 )
 from breakmcp.reviewer import DEFAULT_REVIEW_MODEL
 from breakmcp.screen import DOCS
+from breakmcp.test_options import add_test_command
 from breakmcp.trace_options import add_trace_commands
 
 
@@ -29,6 +30,7 @@ def build_parser() -> argparse.ArgumentParser:
         version=f"%(prog)s {__version__}",
     )
     commands = parser.add_subparsers(dest="command")
+    add_test_command(commands)
 
     list_parser = commands.add_parser("list", help="list a server's tools")
     add_server_arguments(list_parser)

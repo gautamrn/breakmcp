@@ -12,7 +12,7 @@ from breakmcp.grades import load_traces
 from breakmcp.introspect import CatalogEntry
 from breakmcp.live import LiveView
 from breakmcp.scorecard import show_scores
-from breakmcp.screen import DOCS, show_catalog, show_welcome, terminal
+from breakmcp.screen import DOCS, show_catalog, show_welcome, terminal, working
 
 RESTORE = "research/validation/traces/restore.json"
 
@@ -58,7 +58,7 @@ def test_the_guide_that_everything_links_to_exists(request):
 
 def test_welcome_shows_the_steps_and_the_docs(console):
     show_welcome(console)
-    for expected in ("breakmcp generate", "breakmcp score", DOCS):
+    for expected in ("breakmcp test", "breakmcp generate", "breakmcp score", DOCS):
         assert expected in shown(console)
 
 
@@ -68,6 +68,22 @@ def test_welcome_drops_the_logo_when_it_would_wrap(monkeypatch):
     show_welcome(narrow)
     assert "█" not in shown(narrow)
     assert "BreakMCP" in shown(narrow)
+
+
+def test_slow_work_is_announced_once_without_a_terminal(capsys):
+    with working("Writing 2 cases...") as update:
+        update("Writing case 1 of 2...")
+    assert capsys.readouterr().out == "Writing 2 cases...\n"
+
+
+def test_slow_work_shows_its_progress_at_a_terminal(monkeypatch):
+    monkeypatch.setenv("TERM", "xterm-256color")
+    screen = Console(file=io.StringIO(), width=80, force_terminal=True)
+    monkeypatch.setattr("breakmcp.screen.terminal", lambda: screen)
+    with working("Writing 2 cases...") as update:
+        update("Writing case 1 of 2...")
+        screen.print("skipped one")
+    assert "Writing case 1 of 2..." in shown(screen)
 
 
 def test_catalog_shows_brackets_from_a_server_as_they_are(console):

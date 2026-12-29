@@ -10,6 +10,7 @@ import random
 from collections.abc import Collection, Sequence
 from contextlib import nullcontext
 from pathlib import Path
+from typing import TextIO
 
 import yaml
 from dotenv import load_dotenv
@@ -82,11 +83,16 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
 
 
 async def verify_keys(
-    cases: Sequence[Case], server: Server, folder: Path | None, timeout: float
+    cases: Sequence[Case],
+    server: Server,
+    folder: Path | None,
+    timeout: float,
+    log: TextIO | None = None,
 ) -> list[CaseFlag]:
     """Make the calls in every right answer, and flag the cases where one fails.
 
-    Each answer runs in a fresh copy of `folder`, so it can't break the next.
+    Each answer runs in a fresh copy of `folder`, so it can't break the next. The
+    server's messages go to the file `log`, or to the terminal without one.
     """
     if folder and not isinstance(server, StdioServerParameters):
         raise SandboxError("--files only works with a server that BreakMCP starts")
@@ -97,7 +103,7 @@ async def verify_keys(
                 target = server
                 if copy and isinstance(server, StdioServerParameters):
                     target = server.model_copy(update={"cwd": str(copy)})
-                async with connect(target, timeout) as (client, _):
+                async with connect(target, timeout, log) as (client, _):
                     problem = await _try_answer(client, answer, timeout)
             if problem:
                 owner = "another answer's" if position else "the answer key's"

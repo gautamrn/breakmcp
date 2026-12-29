@@ -11,11 +11,10 @@ from openai import OpenAI, OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.batch import Budget
-from breakmcp.grades import format_scores, load_traces
+from breakmcp.grades import load_traces
 from breakmcp.models import ModelError, to_usage
 from breakmcp.score import Trace
-from breakmcp.scorecard import show_scores
-from breakmcp.screen import terminal
+from breakmcp.scorecard import print_scores
 from breakmcp.trace import format_cost, trace_name
 from breakmcp.verdicts import Verdict, load_verdicts, save_verdicts, verdicts_path
 
@@ -167,8 +166,5 @@ def score_runs(options: argparse.Namespace) -> int:
         verdicts = judge_runs(traces, options.traces, judge, model, budget)
         if budget.spent:
             print(f"Judge cost: {format_cost(budget.spent)}\n")
-    if console := terminal():
-        show_scores(console, traces, verdicts)
-    else:
-        print(format_scores(traces, verdicts))
+    print_scores(traces, verdicts)
     return 0

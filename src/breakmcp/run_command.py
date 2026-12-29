@@ -4,6 +4,7 @@ import argparse
 import asyncio
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from dotenv import load_dotenv
 from mcp import Tool
@@ -46,6 +47,21 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         tools = asyncio.run(fetch_tools(server, options.timeout))
         guard_writes(tools, None, options.files, options.allow_writes)
     traces = options.resume or new_trace_folder(options.traces)
+    failed = attempt_jobs(jobs, options, server, budget, settings, traces, fault)
+    return 1 if failed else 0
+
+
+def attempt_jobs(
+    jobs: Sequence[Job],
+    options: argparse.Namespace,
+    server: Server,
+    budget: Budget,
+    settings: dict[str, Any],
+    traces: Path,
+    fault: FaultPlan | None = None,
+    scores_follow: bool = False,
+) -> int:
+    """Let the model attempt each job, saving to `traces`. Returns how many failed."""
     secrets = secrets_of(server)
 
     def start_model(tools: Sequence[Tool], instructions: str | None) -> Model:
@@ -85,9 +101,9 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
 
     # A single run shows its calls and answer instead of a progress bar.
     console = terminal() if len(jobs) > 1 else None
-    view = LiveView(console) if console else None
+    view = LiveView(console, scores_follow) if console else None
     try:
-        return 1 if run_batch(jobs, attempt, save, view) else 0
+        return run_batch(jobs, attempt, save, view)
     finally:
         if log:
             log.close()

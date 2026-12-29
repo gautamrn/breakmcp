@@ -27,8 +27,10 @@ MARKS = {
 
 
 class LiveView:
-    def __init__(self, console: Console) -> None:
+    def __init__(self, console: Console, scores_follow: bool = False) -> None:
         self.console = console
+        # Whether the scorecard comes next, so there's no need to say how to get it.
+        self.scores_follow = scores_follow
         self.outcomes: Counter[str] = Counter()
         self.spent = 0.0
         self.progress = Progress(
@@ -88,9 +90,12 @@ class LiveView:
         lines = [
             Text("   ").join(counts),
             Text(f"{len(runs)} of {len(jobs)} runs, {cost}", style="dim"),
-            Text.assemble("\nSee why  ", (f"breakmcp score {folder}", ACCENT)),
-            docs_line(),
         ]
+        if self.scores_follow:
+            lines.append(Text(f"Saved in {folder}", style="dim"))
+        else:
+            command = (f"breakmcp score {folder}", ACCENT)
+            lines += [Text.assemble("\nSee why  ", command), docs_line()]
         style = "red" if self.outcomes[FAILED] else "green"
         title = Text("Done" if len(runs) == len(jobs) else "Stopped early", "bold")
         body = Text("\n").join(lines)
