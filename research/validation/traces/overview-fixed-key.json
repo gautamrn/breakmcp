@@ -16,11 +16,11 @@
  "case_number": 20,
  "repeat": 1,
  "case": {
-  "intent": "Can you show me a cheap overview of Maya Chen and Signup Outage, with their names, types, observation counts, and any relations, but no observation text?",
+  "intent": "Can you show me a cheap overview of Jane Doe and Signup Outage, with their names, types, observation counts, and any relations, but no observation text?",
   "expected_tool": "open_nodes",
   "arguments": {
    "names": [
-    "Maya Chen",
+    "Jane Doe",
     "Signup Outage"
    ],
    "observationLimit": 0
@@ -33,7 +33,7 @@
     {
      "tool": "search_nodes",
      "arguments": {
-      "query": "Maya Chen",
+      "query": "Jane Doe",
       "observationLimit": 0
      }
     },
@@ -371,7 +371,7 @@
      {
       "id": "call_a4d13dd1400f4653b5aef825f157b222",
       "name": "search_nodes",
-      "arguments": "{\"query\": \"Maya Chen\", \"observationLimit\": 0}"
+      "arguments": "{\"query\": \"Jane Doe\", \"observationLimit\": 0}"
      },
      {
       "id": "call_6ca71455ba9648aeb432cf963926187b",
@@ -395,11 +395,11 @@
      "call": {
       "id": "call_a4d13dd1400f4653b5aef825f157b222",
       "name": "search_nodes",
-      "arguments": "{\"query\": \"Maya Chen\", \"observationLimit\": 0}"
+      "arguments": "{\"query\": \"Jane Doe\", \"observationLimit\": 0}"
      },
      "result": {
       "call_id": "call_a4d13dd1400f4653b5aef825f157b222",
-      "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Maya Chen\",\n      \"entityType\": \"person\",\n      \"observations\": [],\n      \"observationCount\": 3\n    }\n  ],\n  \"relations\": [\n    {\n      \"from\": \"Maya Chen\",\n      \"to\": \"Spring Release\",\n      \"relationType\": \"leads\"\n    }\n  ]\n}",
+      "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Jane Doe\",\n      \"entityType\": \"person\",\n      \"observations\": [],\n      \"observationCount\": 3\n    }\n  ],\n  \"relations\": [\n    {\n      \"from\": \"Jane Doe\",\n      \"to\": \"Spring Release\",\n      \"relationType\": \"leads\"\n    }\n  ]\n}",
       "is_error": false,
       "images": []
      },
@@ -414,7 +414,7 @@
      },
      "result": {
       "call_id": "call_6ca71455ba9648aeb432cf963926187b",
-      "text": "{\n  \"entities\": [\n    {\n      \"name\": \"Leo Park\",\n      \"entityType\": \"person\",\n      \"observations\": [],\n      \"observationCount\": 2\n    },\n    {\n      \"name\": \"Signup Outage\",\n      \"entityType\": \"incident\",\n      \"observations\": [],\n      \"observationCount\": 2\n    }\n  ],\n  \"relations\": [\n    {\n      \"from\": \"Leo Park\",\n      \"to\": \"Database Upgrade\",\n      \"relationType\": \"leads\"\n    },\n    {\n      \"from\": \"Leo Park\",\n      \"to\": \"Signup Outage\",\n      \"relationType\": \"investigated\"\n    },\n    {\n      \"from\": \"Signup Outage\",\n      \"to\": \"Main Database\",\n      \"relationType\": \"affected\"\n    }\n  ]\n}",
+      "text": "{\n  \"entities\": [\n    {\n      \"name\": \"John Doe\",\n      \"entityType\": \"person\",\n      \"observations\": [],\n      \"observationCount\": 2\n    },\n    {\n      \"name\": \"Signup Outage\",\n      \"entityType\": \"incident\",\n      \"observations\": [],\n      \"observationCount\": 2\n    }\n  ],\n  \"relations\": [\n    {\n      \"from\": \"John Doe\",\n      \"to\": \"Database Upgrade\",\n      \"relationType\": \"leads\"\n    },\n    {\n      \"from\": \"John Doe\",\n      \"to\": \"Signup Outage\",\n      \"relationType\": \"investigated\"\n    },\n    {\n      \"from\": \"Signup Outage\",\n      \"to\": \"Main Database\",\n      \"relationType\": \"affected\"\n    }\n  ]\n}",
       "is_error": false,
       "images": []
      },
@@ -425,7 +425,7 @@
   },
   {
    "reply": {
-    "text": "| Name | Type | Observation count |\n|---|---|---:|\n| Maya Chen | person | 3 |\n| Signup Outage | incident | 2 |\n\n**Relations involving these entities:**\n- Maya Chen —leads→ Spring Release\n- Leo Park —investigated→ Signup Outage\n- Signup Outage —affected→ Main Database",
+    "text": "| Name | Type | Observation count |\n|---|---|---:|\n| Jane Doe | person | 3 |\n| Signup Outage | incident | 2 |\n\n**Relations involving these entities:**\n- Jane Doe —leads→ Spring Release\n- John Doe —investigated→ Signup Outage\n- Signup Outage —affected→ Main Database",
     "calls": [],
     "usage": {
      "input_tokens": 1755,
@@ -441,6 +441,6 @@
    "steps": []
   }
  ],
- "answer": "| Name | Type | Observation count |\n|---|---|---:|\n| Maya Chen | person | 3 |\n| Signup Outage | incident | 2 |\n\n**Relations involving these entities:**\n- Maya Chen —leads→ Spring Release\n- Leo Park —investigated→ Signup Outage\n- Signup Outage —affected→ Main Database",
+ "answer": "| Name | Type | Observation count |\n|---|---|---:|\n| Jane Doe | person | 3 |\n| Signup Outage | incident | 2 |\n\n**Relations involving these entities:**\n- Jane Doe —leads→ Spring Release\n- John Doe —investigated→ Signup Outage\n- Signup Outage —affected→ Main Database",
  "error": null
 }

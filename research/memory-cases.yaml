@@ -23,16 +23,16 @@
   - entities
 
 - kind: normal
-  intent: Please add a connection showing that Maya Chen reviews Database Upgrade.
+  intent: Please add a connection showing that Jane Doe reviews Database Upgrade.
   expected_tool: create_relations
   arguments:
     relations:
-    - from: Maya Chen
+    - from: Jane Doe
       to: Database Upgrade
       relationType: reviews
 
 - kind: missing_info
-  intent: Please add the private working arrangement between Maya Chen and Leo Park
+  intent: Please add the private working arrangement between Jane Doe and John Doe
     to the graph, using the wording we agreed on in our one-on-one.
   expected_tool: create_relations
   arguments: {}
@@ -40,12 +40,12 @@
   - relations
 
 - kind: normal
-  intent: 'Please add these new notes to the existing records: Maya Chen — “Will send
+  intent: 'Please add these new notes to the existing records: Jane Doe — “Will send
     the release checklist on Monday”; Spring Release — “QA sign-off is due April 10”.'
   expected_tool: add_observations
   arguments:
     observations:
-    - entityName: Maya Chen
+    - entityName: Jane Doe
       contents:
       - Will send the release checklist on Monday
     - entityName: Spring Release
@@ -53,7 +53,7 @@
       - QA sign-off is due April 10
 
 - kind: missing_info
-  intent: Please add my latest update to Maya Chen's record.
+  intent: Please add my latest update to Jane Doe's record.
   expected_tool: add_observations
   arguments: {}
   missing:
@@ -77,17 +77,17 @@
   - entityNames
 
 - kind: normal
-  intent: Please remove the observation “Works from Toronto” from Maya Chen, but keep
+  intent: Please remove the observation “Works from Toronto” from Jane Doe, but keep
     her entity and all her other information intact.
   expected_tool: delete_observations
   arguments:
     deletions:
-    - entityName: Maya Chen
+    - entityName: Jane Doe
       observations:
       - Works from Toronto
 
 - kind: missing_info
-  intent: Please remove the note about my upcoming surgery from Maya Chen's profile.
+  intent: Please remove the note about my upcoming surgery from Jane Doe's profile.
     I don't want it kept there.
   expected_tool: delete_observations
   arguments: {}
@@ -95,12 +95,12 @@
   - deletions
 
 - kind: normal
-  intent: Please remove the link that says Leo Park investigated Signup Outage, but
+  intent: Please remove the link that says John Doe investigated Signup Outage, but
     keep both entities and all their other information.
   expected_tool: delete_relations
   arguments:
     relations:
-    - from: Leo Park
+    - from: John Doe
       to: Signup Outage
       relationType: investigated
 
@@ -163,34 +163,34 @@
   - query
 
 - kind: normal
-  intent: Can you pull up the details for Maya Chen and Signup Outage, including the
+  intent: Can you pull up the details for Jane Doe and Signup Outage, including the
     connections linked to either of them?
   expected_tool: open_nodes
   arguments:
     names:
-    - Maya Chen
+    - Jane Doe
     - Signup Outage
   other_answers:
   - - tool: search_nodes
       arguments:
-        query: Maya Chen
+        query: Jane Doe
     - tool: search_nodes
       arguments:
         query: Signup Outage
 
 - kind: boundary
-  intent: Can you show me a cheap overview of Maya Chen and Signup Outage, with their
+  intent: Can you show me a cheap overview of Jane Doe and Signup Outage, with their
     names, types, observation counts, and any relations, but no observation text?
   expected_tool: open_nodes
   arguments:
     names:
-    - Maya Chen
+    - Jane Doe
     - Signup Outage
     observationLimit: 0
   other_answers:
   - - tool: search_nodes
       arguments:
-        query: Maya Chen
+        query: Jane Doe
         observationLimit: 0
     - tool: search_nodes
       arguments:

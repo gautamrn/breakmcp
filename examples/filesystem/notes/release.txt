@@ -1,4 +1,4 @@
 Release: Spring update
-Owner: Maya
+Owner: Jane
 Status: draft
 Date: April 15

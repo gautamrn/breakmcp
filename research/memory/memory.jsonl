@@ -1,13 +1,13 @@
-{"type":"entity","name":"Maya Chen","entityType":"person","observations":["Leads the spring release","Prefers short written updates","Works from Toronto"]}
-{"type":"entity","name":"Leo Park","entityType":"person","observations":["On call for the database","Investigated the signup outage"]}
+{"type":"entity","name":"Jane Doe","entityType":"person","observations":["Leads the spring release","Prefers short written updates","Works from Toronto"]}
+{"type":"entity","name":"John Doe","entityType":"person","observations":["On call for the database","Investigated the signup outage"]}
 {"type":"entity","name":"Priya Nair","entityType":"person","observations":["Designs the signup page","Is away on Fridays"]}
 {"type":"entity","name":"Spring Release","entityType":"project","observations":["Planned for April 14","Includes the new signup page"]}
 {"type":"entity","name":"Database Upgrade","entityType":"project","observations":["Moves the main database to a larger disk","Waiting for a maintenance window"]}
 {"type":"entity","name":"Signup Outage","entityType":"incident","observations":["Caused by a full disk","Lasted 32 minutes"]}
 {"type":"entity","name":"Main Database","entityType":"system","observations":["Stores all signups","Disk was 100% full during the outage"]}
-{"type":"relation","from":"Maya Chen","to":"Spring Release","relationType":"leads"}
+{"type":"relation","from":"Jane Doe","to":"Spring Release","relationType":"leads"}
 {"type":"relation","from":"Priya Nair","to":"Spring Release","relationType":"contributes to"}
-{"type":"relation","from":"Leo Park","to":"Database Upgrade","relationType":"leads"}
-{"type":"relation","from":"Leo Park","to":"Signup Outage","relationType":"investigated"}
+{"type":"relation","from":"John Doe","to":"Database Upgrade","relationType":"leads"}
+{"type":"relation","from":"John Doe","to":"Signup Outage","relationType":"investigated"}
 {"type":"relation","from":"Signup Outage","to":"Main Database","relationType":"affected"}
 {"type":"relation","from":"Database Upgrade","to":"Main Database","relationType":"replaces the disk of"}

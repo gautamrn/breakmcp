@@ -2,7 +2,7 @@ Incident report: signup page outage
 
 09:02 First customer reports an error.
 09:05 Alert fires for failed signups.
-09:07 Leo starts investigating.
+09:07 John starts investigating.
 09:15 Signups are paused.
 09:21 The cause is found: a full disk on the database server.
 09:30 Old log files are deleted.

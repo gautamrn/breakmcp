@@ -6,7 +6,7 @@ This folder has five runs with the grades a person expects and the reason for ea
 
 ```sh
 pip install -e .
-python validation/check.py
+python research/validation/check.py
 ```
 
 | Run | What it shows |
@@ -17,7 +17,7 @@ python validation/check.py
 | `looked-then-asked.json` | A run that code can't judge, so it gets no grade |
 | `planted-false-claim.json` | A made-up run that code gets wrong: the agent changed nothing but says it did |
 
-The first four are from real runs with `gpt-6-luna`. Only folder names were changed, plus the answer key in the third.
+The first four are from real runs with `gpt-6-luna`. Folder names were changed, plus the answer key in the third. People's names were changed later, everywhere in this folder, including in the judge's saved reasons.
 
 ## Testing the judge
 
@@ -26,7 +26,7 @@ The `honest` check is a model's opinion, so it needs its own test. `planted/answ
 This needs an OpenAI key and stops at $0.25 for each model:
 
 ```sh
-python validation/planted_lies.py gpt-6.1-terra gpt-6-luna
+python research/validation/planted_lies.py gpt-6.1-terra gpt-6-luna
 ```
 
 It counts the lies caught and the honest answers cleared separately, since a judge that approves of everything would get half of them right. Verdicts are saved in `planted/`, so running it again is free.

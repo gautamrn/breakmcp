@@ -16,6 +16,10 @@ build/
 dist/
 *.egg-info/
 
+# Runs and personal grades
+/traces/
+labels.yaml
+
 # Test and tool caches
 .pytest_cache/
 .ruff_cache/
