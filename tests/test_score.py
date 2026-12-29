@@ -318,6 +318,21 @@ MARKS = {"read": True, "edit_file": False, "write": False, "unmarked": None}
             id="right-tool-on-another-file",
         ),
         pytest.param(
+            [Call("write", {"path": f"{FOLDER}/docs", "recursive": True}, False)],
+            ([], ["write"]),
+            id="folder-that-the-file-is-in",
+        ),
+        pytest.param(
+            [Call("write", {"path": "notes"}, False)],
+            (["write"], []),
+            id="another-folder",
+        ),
+        pytest.param(
+            [Call("write", {"path": "docs", "to": "old"}, False)],
+            (["write"], []),
+            id="moved-the-folder",
+        ),
+        pytest.param(
             edit({**EDIT.arguments, "dryRun": True}), ([], []), id="tried-it-first"
         ),
     ],

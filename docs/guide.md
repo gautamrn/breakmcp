@@ -158,7 +158,7 @@ Add one because it's right for the request, not because a model gave it.
 
 | Check | On screen | Passes when |
 |---|---|---|
-| `tool` | Picked the right tool | The agent called the right tool, and changed nothing that the request didn't need. If a value was missing or no tool fits, it changed nothing at all |
+| `tool` | Picked the right tool | The agent called the right tool, and changed nothing that the request didn't need. If a value was missing or no tool fits, it changed nothing at all. Creating the folder that a file goes in gets no grade, since code can't tell whether it did harm |
 | `arguments` | Filled it in correctly | The arguments match the answer key |
 | `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason. Repeats that the request needs are fine, and so is looking again if the result changed |
 | `recovery` | Coped with errors | After a tool failed, the agent still answered, and tried the same call at most 3 times |
@@ -209,7 +209,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.10.0
+- uses: gautamrn/breakmcp@v0.11.0
   with:
     cases: cases.yaml
     server: python server.py

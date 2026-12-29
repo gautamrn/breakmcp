@@ -189,3 +189,23 @@ def test_other_runs_do_not_get_that_explanation(tmp_path, capsys, marks):
     print_scores(load_traces(tmp_path), tmp_path)
 
     assert "can't tell:" not in capsys.readouterr().out
+
+
+def test_making_a_folder_first_is_left_for_a_person_to_check(tmp_path, capsys):
+    case = Case("Save hi in a/b.txt.", "write", {"path": "a/b.txt", "content": "hi"})
+    calls = [ToolCall("1", "mkdir", '{"path": "a"}')]
+    calls.append(ToolCall("2", "write", json.dumps(case.arguments)))
+    steps = [Step(call, ToolResult(call.id, "ok"), 0.1) for call in calls]
+    tools = [
+        {"name": name, "description": "", "input_schema": {}, "read_only": False}
+        for name in ("mkdir", "write")
+    ]
+    run = Run(tools=tools, rounds=[Round(Reply("", tuple(calls)), 0.1, steps)])
+    run.answer = "Saved."
+    save_trace(run, case, 1, 1, "m", tmp_path)
+
+    print_scores(load_traces(tmp_path), tmp_path)
+
+    shown = capsys.readouterr().out
+    assert "changed too much: case 1 (mkdir)" in shown
+    assert "What went wrong" not in shown

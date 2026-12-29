@@ -43,6 +43,23 @@ def same_arguments(
     return not differences(expected, actual, schema, folder)
 
 
+def only_names_parents(
+    arguments: dict[str, Any], wanted: dict[str, Any], folder: str | None
+) -> bool:
+    """Whether `arguments` only name folders that a file in `wanted` goes in."""
+    # Options such as recursive=true don't name anything.
+    named = [value for value in arguments.values() if not isinstance(value, bool)]
+    if not named or not all(isinstance(value, str) for value in named):
+        return False
+    files = [
+        _relative_path(value, folder).replace("\\", "/")
+        for name, value in wanted.items()
+        if isinstance(value, str) and name.casefold() not in TEXT_NAMES
+    ]
+    parents = [_relative_path(value, folder).replace("\\", "/") for value in named]
+    return all(any(f.startswith(f"{parent}/") for f in files) for parent in parents)
+
+
 def differences(
     expected: dict[str, Any],
     actual: dict[str, Any] | None,
