@@ -24,6 +24,7 @@ classifiers = [
 ]
 dependencies = [
     "anthropic>=2,<3",
+    "google-genai>=3.12,<4",
     "httpx2>=2.18,<3",
     "jsonschema>=4,<5",
     "mcp>=2.4,<3",

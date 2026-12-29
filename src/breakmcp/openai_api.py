@@ -25,7 +25,7 @@ MAX_OUTPUT_TOKENS = 4000
 
 
 def openai_client(model: str) -> OpenAI:
-    if model.startswith("claude-"):
+    if model.startswith(("claude-", "gemini-")):
         raise ModelError(f"only OpenAI models can judge or review, not '{model}'")
     require_key("OPENAI_API_KEY")
     return OpenAI(timeout=60)

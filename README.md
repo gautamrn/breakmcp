@@ -37,7 +37,7 @@ breakmcp test https://learn.microsoft.com/api/mcp
 
 It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
 
-The model is OpenAI's `gpt-6-luna` unless you choose another. For Claude, put `ANTHROPIC_API_KEY` in `.env` and add a model such as `--model claude-haiku-5-5` before the server. Scores are for that model only, so test with the one your users have, if you can.
+The model is OpenAI's `gpt-6-luna` unless you choose another. For Gemini or Claude, put `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in `.env`, and add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Scores are for that model only, so test with the one your users have, if you can.
 
 The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has a practice server to try it on. You can also [run each step yourself](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#one-step-at-a-time).
 
@@ -48,11 +48,10 @@ The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#q
 - **Doubts its own tests.** `audit` tries each answer key on the real server, and results you mark as unfair aren't counted.
 - **Makes a [results page](https://gautamrn.github.io/breakmcp/results.html)** that you can share, with the recorded calls behind each failure.
 
-BreakMCP really calls your server's tools, so read [Safety and cost](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#safety-and-cost) before you test one that can change real data. OpenAI and Claude models are supported so far. Claude support is experimental: it hasn't been run against the real API yet, so please [report problems](https://github.com/gautamrn/breakmcp/issues).
+BreakMCP really calls your server's tools, so read [Safety and cost](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#safety-and-cost) before you test one that can change real data. OpenAI, Gemini, and Claude models are supported. Claude support is experimental: it hasn't been run against the real API yet, so please [report problems](https://github.com/gautamrn/breakmcp/issues).
 
 ## Roadmap
 
-- Support Gemini models.
 - Show the judge the server's tools, so it stops doubting answers such as "I have no tool for that".
 - Test about 10 public MCP servers, and publish what goes wrong and how often.
 

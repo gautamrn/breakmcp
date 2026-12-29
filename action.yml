@@ -18,7 +18,7 @@ inputs:
   files:
     description: Folder of practice files. The server starts in a copy of it.
   model:
-    description: OpenAI or Claude model to test.
+    description: OpenAI, Claude, or Gemini model to test.
   repeat:
     description: Attempts at each case.
     default: "1"

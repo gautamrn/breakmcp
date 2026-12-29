@@ -78,17 +78,21 @@ def full_instructions(server_instructions: str | None) -> str:
     )
 
 
-def safe_names(names: Sequence[str]) -> dict[str, str]:
+def safe_names(names: Sequence[str], letter_first: bool = False) -> dict[str, str]:
     """Give each tool a name that every company accepts, changing as few as possible.
 
     MCP allows names such as files.look, but one of those gets a request rejected.
+    With `letter_first`, a name can't start with a digit or a dash either.
     """
-    valid = re.compile(r"[a-zA-Z0-9_-]{1,64}")
+    first = r"(?![0-9-])" if letter_first else ""
+    valid = re.compile(first + r"[a-zA-Z0-9_-]{1,64}")
     sent = {name: name for name in names if valid.fullmatch(name)}
     for name in names:
         if name in sent:
             continue
         base = re.sub(r"[^a-zA-Z0-9_-]", "_", name)[:60] or "tool"
+        if letter_first and base[0] in "-0123456789":
+            base = f"_{base[:59]}"
         new, number = base, 2
         while new in sent.values():
             new, number = f"{base}_{number}", number + 1

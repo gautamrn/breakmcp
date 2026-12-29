@@ -39,6 +39,18 @@ PRICES = {
     "claude-fable-5": Price(10.00, 1.00, 12.50, 50.00),
     "claude-fable-5-1": Price(10.00, 0.25, 12.50, 50.00),
     "claude-fable-5-2": Price(8.00, 0.20, 10.00, 40.00),
+    # From https://ai.google.dev/gemini-api/docs/pricing on 2026-12-29. Saving input
+    # costs nothing extra. The Flash prices are the ones from January 2027.
+    "gemini-2.5-flash-lite": Price(0.10, 0.01, 0.10, 0.40),
+    "gemini-3.1-flash-lite": Price(0.25, 0.025, 0.25, 1.50),
+    "gemini-3.5-flash-lite": Price(0.30, 0.03, 0.30, 2.50),
+    "gemini-3.6-flash": Price(1.50, 0.15, 1.50, 7.50),
+    "gemini-3.8-flash": Price(1.50, 0.15, 1.50, 7.50),
+    "gemini-helium": Price(1.50, 0.075, 1.50, 7.50),
+    "gemini-4-hydrogen": Price(1.50, 0.075, 1.50, 7.50),
+    "gemini-3.1-pro-preview": Price(2.00, 0.20, 2.00, 12.00, 200_000, 2, 1.5),
+    "gemini-4-neon": Price(3.00, 0.15, 3.00, 15.00),
+    "gemini-4-carbon": Price(4.00, 0.20, 4.00, 20.00),
 }
 
 

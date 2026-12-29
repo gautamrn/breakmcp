@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI or Claude model that writes the cases (default: %(default)s)",
+        help="OpenAI, Claude, or Gemini model that writes the cases (default: %(default)s)",
     )
     generate_parser.add_argument(
         "--files",
@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI or Claude model to test (default: %(default)s)",
+        help="OpenAI, Claude, or Gemini model to test (default: %(default)s)",
     )
     run_parser.add_argument(
         "--files",

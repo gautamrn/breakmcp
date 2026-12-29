@@ -2,11 +2,9 @@
 
 import asyncio
 import json
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from types import SimpleNamespace
 
 import pytest
+from fake_api import fake_api
 from mcp import Tool
 
 from breakmcp.budget import Budget
@@ -24,31 +22,11 @@ THINKING = {"type": "thinking", "thinking": "Hmm.", "signature": "signed"}
 @pytest.fixture
 def claude(monkeypatch):
     """Answer with prepared replies, and record what was asked."""
-    fake = SimpleNamespace(replies=[], requests=[])
-
-    class Handler(BaseHTTPRequestHandler):
-        def do_POST(self):
-            size = int(self.headers["Content-Length"])
-            fake.requests.append(json.loads(self.rfile.read(size)))
-            status, data = fake.replies.pop(0)
-            body = json.dumps(data).encode()
-            self.send_response(status)
-            self.send_header("Content-Type", "application/json")
-            self.send_header("Content-Length", str(len(body)))
-            self.end_headers()
-            self.wfile.write(body)
-
-        def log_message(self, *args):
-            pass
-
-    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "fake")
-    monkeypatch.setenv("ANTHROPIC_BASE_URL", f"http://127.0.0.1:{server.server_port}")
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    yield fake
-    server.shutdown()
-    server.server_close()
+    with fake_api() as fake:
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "fake")
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", fake.url)
+        monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+        yield fake
 
 
 def reply(*content, stop="end_turn", new=0, cached=0, saved=0, output=0):

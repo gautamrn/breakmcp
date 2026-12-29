@@ -34,7 +34,7 @@ def add_test_command(commands: Any) -> None:
     parser.add_argument(
         "--model",
         default=DEFAULT_MODEL,
-        help="OpenAI or Claude model that writes the cases and attempts them "
+        help="OpenAI, Claude, or Gemini model that writes the cases and attempts them "
         "(default: %(default)s)",
     )
     parser.add_argument(

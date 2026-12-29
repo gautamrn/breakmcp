@@ -18,7 +18,7 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 
 ## Quick start
 
-You need Python 3.11+, an OpenAI or Anthropic key, and Node.js for the example server.
+You need Python 3.11+, an OpenAI, Gemini, or Anthropic key, and Node.js for the example server.
 
 ```sh
 pip install breakmcp
@@ -81,15 +81,18 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 `test`, `generate`, and `run` use OpenAI's `gpt-6-luna` unless you add `--model`:
 
 ```sh
-breakmcp test --model claude-haiku-5-5 https://learn.microsoft.com/api/mcp
+breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
 ```
 
 | Models | Key in `.env` |
 |---|---|
 | OpenAI, such as `gpt-6-luna` | `OPENAI_API_KEY` |
+| Gemini, such as `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
 | Claude, such as `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
 
 A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models. For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
+
+Google has a free tier for some Gemini models. It limits requests per minute, so runs can be slow, and Google may use what you send to improve its products, so don't use it with private files. BreakMCP can't tell that you're on it, so it still shows what the paid tier would cost, and `--max-cost` counts that.
 
 Claude support is experimental: it follows Anthropic's docs, but hasn't been run against the real API yet. Please [report problems](https://github.com/gautamrn/breakmcp/issues).
 
@@ -215,7 +218,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-For Claude, set `model` and pass `ANTHROPIC_API_KEY` instead.
+For Gemini or Claude, set `model` and pass `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` instead.
 
 It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. It also fails if the baseline is for another server, model, or fault, or for other cases, since those scores can't be compared. So save a new baseline whenever you change the cases. A new version of the same server is fine.
 
@@ -237,6 +240,6 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 - `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - Models only accept letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
-- Only OpenAI and Claude models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
+- Only OpenAI, Gemini, and Claude models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
 
 Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).
