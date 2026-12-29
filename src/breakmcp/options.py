@@ -4,10 +4,10 @@ import argparse
 from pathlib import Path
 
 from breakmcp import __version__
-from breakmcp.faults import FAULT_MODES
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.keys import DefaultModel
 from breakmcp.option_types import (
+    add_fault_options,
     add_server_arguments,
     add_write_option,
     dollars,
@@ -110,17 +110,7 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="FOLDER",
         help="where to save a recording of each run (default: %(default)s)",
     )
-    run_parser.add_argument(
-        "--fault",
-        choices=FAULT_MODES,
-        help="inject a tool fault to test recovery",
-    )
-    run_parser.add_argument(
-        "--fault-times",
-        type=whole_number,
-        metavar="N",
-        help="fault each tool N times instead of every call",
-    )
+    add_fault_options(run_parser)
     run_parser.add_argument(
         "--resume",
         type=Path,

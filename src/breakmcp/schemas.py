@@ -41,6 +41,22 @@ def is_optional(name: str, schema: dict[str, Any]) -> bool:
     return name in properties_of(schema) and name not in required
 
 
+# Options that say how much to return, where more than asked for still includes it.
+LIMIT_NAMES = frozenset(
+    ("limit", "max_results", "maxresults", "page_size", "pagesize", "per_page")
+    + ("max_length", "max_bytes", "max_items", "top_k", "topk")
+)
+
+
+def covers_limit(name: str, wanted: Any, given: Any) -> bool:
+    """Whether `given` is a limit at least as large as `wanted`."""
+    numbers = all(
+        isinstance(value, int | float) and not isinstance(value, bool)
+        for value in (wanted, given)
+    )
+    return numbers and name.casefold() in LIMIT_NAMES and given >= wanted
+
+
 def show_pair(given: Any, wanted: Any) -> tuple[str, str]:
     """Write two values, starting near where they differ if they're long."""
     texts = [json.dumps(value, ensure_ascii=False) for value in (given, wanted)]

@@ -5,7 +5,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from breakmcp.review import SEARCH_NAMES, is_quoted, is_stated
-from breakmcp.schemas import is_optional, properties_of, resolve, show_pair
+from breakmcp.schemas import (
+    covers_limit,
+    is_optional,
+    properties_of,
+    resolve,
+    show_pair,
+)
 
 # Arguments that hold what to write, where "./a/" and "a" aren't the same.
 TEXT_NAMES = frozenset(
@@ -27,9 +33,10 @@ def grade_arguments(
     folder: str | None,
     intent: str,
     read_only: bool = False,
+    exact: bool = False,
 ) -> bool | None:
     """Whether the arguments are right for a request. None if code can't tell."""
-    found = differences(expected, actual, schema, folder, intent, read_only)
+    found = differences(expected, actual, schema, folder, intent, read_only, exact)
     if not found:
         return True
     return False if any(difference.certain for difference in found) else None
@@ -68,11 +75,13 @@ def differences(
     folder: str | None,
     intent: str | None = None,
     read_only: bool = False,
+    exact: bool = False,
 ) -> list[Difference]:
     """Describe each argument that is missing, extra, or has another value.
 
     Every one counts as a sure mistake, unless the request is given as `intent`.
     On a `read_only` tool, an extra option such as a limit may be harmless.
+    A larger limit passes, unless `exact` is set.
     """
     if actual is None:
         return [Difference("the arguments weren't a JSON object")]
@@ -88,7 +97,9 @@ def differences(
                 found.append(Difference(f"{where} is missing"))
                 continue
             if name in wanted:
-                compare(name, where, wanted[name], given[name], inner)
+                larger = covers_limit(name, wanted[name], given[name])
+                if not (larger and intent is not None and not exact):
+                    compare(name, where, wanted[name], given[name], inner)
                 continue
             before = len(found)
             if "default" in inner:

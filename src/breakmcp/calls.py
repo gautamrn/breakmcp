@@ -45,6 +45,11 @@ class Call:
         """Whether the call returned an error or hit an injected fault."""
         return self.failed or self.fault is not None
 
+    @property
+    def refused(self) -> bool:
+        """Whether the server itself turned the call down, so it changed nothing."""
+        return self.failed and self.fault is None
+
 
 def case_in(trace: Trace) -> Case:
     item = trace["case"]

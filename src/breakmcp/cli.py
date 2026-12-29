@@ -31,7 +31,7 @@ from breakmcp.problems import find_problems
 from breakmcp.publish import run_report
 from breakmcp.review import review_hints
 from breakmcp.run_command import run_cases
-from breakmcp.safety import SafetyError
+from breakmcp.safety import SafetyError, safer_command
 from breakmcp.sandbox import SandboxError
 from breakmcp.screen import show_catalog, show_welcome, terminal
 from breakmcp.servers import Server, ServerError, build_server, is_url
@@ -141,6 +141,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return list_tools(server, options.timeout)
     except ERRORS as error:
         print(f"error: {clean(str(error))}", file=sys.stderr)
+        if isinstance(error, SafetyError):
+            typed = list(sys.argv[1:] if argv is None else argv)
+            print(clean(safer_command(typed, is_url(options.server))), file=sys.stderr)
         return 1
     except KeyboardInterrupt:
         print("interrupted", file=sys.stderr)

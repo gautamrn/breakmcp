@@ -378,8 +378,8 @@ def test_wording_that_the_agent_had_to_choose_is_not_a_mistake(
 
 
 def test_a_reworded_search_does_not_excuse_another_mistake():
-    expected = {"query": "blob upload", "limit": 5}
-    actual = {"query": "upload blobs", "limit": 50}
+    expected = {"query": "blob upload", "limit": 50}
+    actual = {"query": "upload blobs", "limit": 5}
 
     assert grade_arguments(expected, actual, None, None, "Find 5 docs.") is False
 

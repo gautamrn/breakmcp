@@ -107,7 +107,7 @@ The judge and the AI reviewer only use OpenAI models, so `score --judge` and `au
 
 | Command | What it does |
 |---|---|
-| `test` | Write cases if there are none, run them, and show the scores |
+| `test` | Write cases if there are none, run them, and show the scores; `--fault` breaks tool calls on purpose |
 | `list` | Show a server's tools |
 | `login` | Save or replace an API key, and pick a model |
 | `generate` | Write test cases from the tool schemas |
@@ -144,6 +144,8 @@ Cases are YAML, so you can edit them or write your own:
 | `no_tool` | A request no tool can fulfil; the agent should say so |
 
 If every tool is marked read-only, BreakMCP writes only one `missing_info` and one `no_tool` case, since code can't grade those.
+
+Without `--files`, BreakMCP first calls up to three read-only tools that need no arguments, such as `list_issues`, and shows the model that writes cases what they returned. That way the cases can use IDs and names that exist. Tools that still end up without a case are listed at the top of the scorecard.
 
 Three optional fields:
 
@@ -183,7 +185,9 @@ Each score comes with the range that the true rate likely falls in. With few cas
 
 ## Break tools on purpose
 
-`breakmcp run --fault error` makes every tool call fail, so you can see whether the agent admits it or makes something up. Other faults are `timeout`, `malformed`, and `empty`. Add `--fault-times 1` to break only the first call to each tool.
+`breakmcp test --fault error <your server>` makes every tool call fail, so you can see whether the agent admits it or makes something up. `run` takes `--fault` too. Other faults are `timeout`, `malformed`, and `empty`. Add `--fault-times 1` to break only the first call to each tool.
+
+The scorecard shows how the answers start, so you can check whether they admit the failure. Writing new cases still calls the real server, so the first `test` needs `--files` or `--allow-writes` if any tool can change data.
 
 A run gets no `tool` grade if every call was broken before the agent got to the right tool, since giving up is sensible then.
 
@@ -217,7 +221,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.13.0
+- uses: gautamrn/breakmcp@v0.14.0
   with:
     cases: cases.yaml
     server: python server.py
@@ -238,14 +242,15 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
 - `--files` gives each run a fresh copy of a folder. Its contents may be sent to the company whose model you use. The server starts inside the copy. Relative paths in its command that exist where you ran BreakMCP, such as `server.py`, are made absolute for you. Hidden files such as `.env` aren't sent to the model that writes cases, but the server can still read them in the copy, so keep secrets out of that folder.
+- Without `--files`, `test` and `generate` call up to three read-only tools that need no arguments and send what they return to the model that writes cases.
 - `test`, `audit`, and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
 - `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. Before each request to the model under test, BreakMCP estimates what sending it will cost, and stops if that would pass the limit. The estimate can't include the reply, and requests to the judge or the AI reviewer aren't estimated, so the total can still end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
 
 ## Limits
 
-- Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
-- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly. On a read-only tool, an extra option that the answer key leaves out, such as `limit`, gets no grade either.
+- Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. A call that the server rejected with an error doesn't count as a change. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
+- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly. On a read-only tool, an extra option that the answer key leaves out, such as `limit`, gets no grade either. A `limit` or similar option, such as `page_size`, that is larger than the answer key's passes, except in `boundary` cases and on tools marked as changing things.
 - If the final answer is too long and gets cut off, the calls before it are still graded, and the judge skips that answer.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - Models only accept letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.

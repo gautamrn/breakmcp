@@ -6,6 +6,7 @@ from typing import Any
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.keys import DefaultModel
 from breakmcp.option_types import (
+    add_fault_options,
     add_server_arguments,
     add_write_option,
     dollars,
@@ -59,5 +60,6 @@ def add_test_command(commands: Any) -> None:
         metavar="FOLDER",
         help="where to save a recording of each run (default: %(default)s)",
     )
+    add_fault_options(parser)
     add_write_option(parser)
     add_server_arguments(parser)

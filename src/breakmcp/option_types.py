@@ -5,6 +5,7 @@ import re
 from collections.abc import Sequence
 
 from breakmcp.connect import DEFAULT_TIMEOUT
+from breakmcp.faults import FAULT_MODES
 
 # Everything after a local server's command goes to the server, even these.
 OWN_OPTIONS = frozenset(
@@ -51,6 +52,20 @@ def misplaced_options(args: Sequence[str]) -> list[str]:
     """Name BreakMCP's options that were typed after a local server's command."""
     names = [arg.partition("=")[0] for arg in args]
     return [name for name in dict.fromkeys(names) if name in OWN_OPTIONS]
+
+
+def add_fault_options(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--fault",
+        choices=FAULT_MODES,
+        help="inject a tool fault to test recovery",
+    )
+    parser.add_argument(
+        "--fault-times",
+        type=whole_number,
+        metavar="N",
+        help="fault each tool N times instead of every call",
+    )
 
 
 def add_write_option(parser: argparse.ArgumentParser) -> None:

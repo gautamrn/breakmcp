@@ -35,6 +35,9 @@ def unfair_reason(case: Case) -> str | None:
     Stricter than the hints. An agent can choose the words of a search, but can't know
     an address or a code that the request leaves out.
     """
+    # "Delete." can be a real request, so only the exact identifier counts.
+    if case.expected_tool and case.intent.strip(" `") == case.expected_tool:
+        return "the request is only the tool's name"
     for path, value in _simple_values(case.arguments):
         if (
             isinstance(value, str)

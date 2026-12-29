@@ -111,7 +111,8 @@ def _explain_tool(trace: Trace) -> Failure:
     case, marks = case_in(trace), read_only_marks(trace)
     names = list(dict.fromkeys(call.name for call in calls_in(trace)))
     called = f"called {', '.join(names)}" if names else "called nothing"
-    changed = [name for name in names if changes_things(name, marks)]
+    worked = {call.name for call in calls_in(trace) if not call.refused}
+    changed = [n for n in names if n in worked and changes_things(n, marks)]
     if case.kind == "no_tool":
         return Failure(CHANGED_ANYWAY, f"called {', '.join(changed)}")
     if case.kind == "missing_info":
@@ -134,11 +135,12 @@ def _closest_call(trace: Trace) -> str:
 
     def problems(part: Answer) -> list[str]:
         schema, folder = _schemas(trace).get(part.tool), trace["folder"]
-        only_reads = read_only_marks(trace).get(part.tool) is True
+        mark = read_only_marks(trace).get(part.tool)
+        only_reads = mark is True
+        exact = case.kind == "boundary" or mark is False
+        how = (schema, folder, case.intent, only_reads, exact)
         found = [
-            differences(
-                part.arguments, call.arguments, schema, folder, case.intent, only_reads
-            )
+            differences(part.arguments, call.arguments, *how)
             for call in calls
             if call.name == part.tool
         ]

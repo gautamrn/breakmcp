@@ -32,6 +32,14 @@ def score_trace(trace: Trace) -> dict[str, bool | None]:
     schemas = {tool["name"]: tool["input_schema"] for tool in trace["tools"]}
     folder = trace["folder"]
     tool = chose_right_tool(case, [call.name for call in calls], marks)
+    if case.expected_tool is None or case.kind == "missing_info":
+        # A call that failed changed nothing.
+        made = [
+            call.name
+            for call in calls
+            if not call.refused or marks.get(call.name) is True
+        ]
+        tool = chose_right_tool(case, made, marks)
     if was_cut_short(case, calls):
         tool = None
     elif tool and case.answers:
@@ -96,6 +104,7 @@ def passed_right_arguments(
                 folder,
                 case.intent,
                 (marks or {}).get(part.tool) is True,
+                case.kind == "boundary" or (marks or {}).get(part.tool) is False,
             )
             for call in calls
             if call.name == part.tool

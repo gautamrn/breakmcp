@@ -35,7 +35,7 @@ You need Python 3.11 or newer. `pip install breakmcp` also works in a virtual en
 breakmcp test https://learn.microsoft.com/api/mcp
 ```
 
-The first time, it asks you to paste an OpenAI, Gemini, or Claude API key, and remembers it. It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
+The first time, it asks you to paste an OpenAI, Gemini, or Claude API key, and remembers it. It writes test requests from the server's tools, using real values from a read-only list tool when there is one, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
 
 After you paste the key, BreakMCP lists that company's models for you to pick from. To use another later, add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Run `breakmcp login` to replace your key or change the saved model. Scores are for that model only, so test with the one your users have, if you can.
 
@@ -43,7 +43,7 @@ The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#q
 
 ## What else it does
 
-- **Breaks your tools on purpose**, to see whether the agent admits it or makes something up.
+- **Breaks your tools on purpose** with `breakmcp test --fault error <your server>`, to see whether the agent admits it or makes something up.
 - **Runs on every pull request** as a [GitHub Action](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#github-action), and fails the build if scores drop.
 - **Doubts its own tests.** `audit` tries each answer key on the real server, and results you mark as unfair aren't counted.
 - **Makes a [results page](https://gautamrn.github.io/breakmcp/results.html)** that you can share, with the recorded calls behind each failure.

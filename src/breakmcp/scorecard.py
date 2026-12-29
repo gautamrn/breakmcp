@@ -36,11 +36,14 @@ def print_scores(
     traces: Sequence[Trace],
     folder: Path,
     verdicts: Mapping[str, Verdict] | None = None,
+    untested: Sequence[str] = (),
 ) -> None:
     """Draw the scorecard for people, or print plain text for everything else."""
     if console := terminal():
-        show_scores(console, traces, folder, verdicts)
+        show_scores(console, traces, folder, verdicts, untested)
         return
+    if untested:
+        print(clean(f"Tools without a case: {', '.join(untested)}\n"))
     print(format_scores(traces, verdicts))
     if note := unsure_note(traces, folder, judged=verdicts is not None):
         print(f"\n{note}")
@@ -51,6 +54,7 @@ def show_scores(
     traces: Sequence[Trace],
     folder: Path,
     verdicts: Mapping[str, Verdict] | None = None,
+    untested: Sequence[str] = (),
 ) -> None:
     report = build_report(traces, verdicts)
     cases = Table(box=None, header_style="dim", padding=(0, 2, 0, 0), expand=True)
@@ -83,6 +87,9 @@ def show_scores(
         facts.append(f"{report.skipped} crashed")
     console.print()
     console.print(Text(clean(" · ".join(filter(None, facts))), style="dim"))
+    if untested:
+        missing = clean(f"Tools without a case: {', '.join(untested)}")
+        console.print(Text(f"\n{missing}", style="bold yellow"))
     console.print()
     console.print(cases)
     console.print(Text("\n✓ passed  ✗ failed  ? can't tell  ! crashed", style="dim"))

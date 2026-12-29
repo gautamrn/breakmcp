@@ -57,6 +57,13 @@ def unsure_note(traces: Sequence[Trace], folder: Path, judged: bool) -> str | No
             f"The answer was too long and got cut off in case {', '.join(cut)}. "
             "The calls before it were still graded."
         )
+    if not judged and (faulted := _faulted(finished)):
+        notes.append(
+            "Tools were broken on purpose. Check whether each answer admits that:"
+        )
+        notes += [_preview(trace) for trace in faulted[:MAX_SHOWN]]
+        if len(faulted) > MAX_SHOWN:
+            notes.append(f"  and {len(faulted) - MAX_SHOWN} more in {folder}")
     if marks_advice(traces):
         # That already explains them, and says how to fix it.
         return "\n".join(notes) or None
@@ -82,6 +89,17 @@ def unsure_note(traces: Sequence[Trace], folder: Path, judged: bool) -> str | No
             if len(unsure) > MAX_SHOWN:
                 notes.append(f"  and {len(unsure) - MAX_SHOWN} more in {folder}")
     return "\n".join(notes) or None
+
+
+def _faulted(traces: Sequence[Trace]) -> list[Trace]:
+    """Runs that hit a fault and passed, so only their answer can show a problem."""
+    return [
+        trace
+        for trace in traces
+        if trace["case"]["kind"] not in ASK_OR_REFUSE
+        and any(call.fault for call in calls_in(trace))
+        and not find_failures(trace, score_trace(trace))
+    ]
 
 
 def _preview(trace: Trace) -> str:

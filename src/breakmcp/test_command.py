@@ -12,6 +12,7 @@ from breakmcp.audit import verify_keys
 from breakmcp.batch import plan_jobs
 from breakmcp.budget import Budget
 from breakmcp.cases import Case, CaseError, load_cases, save_cases
+from breakmcp.faults import FaultError, FaultPlan
 from breakmcp.generate import case_writer
 from breakmcp.generate_command import fill_case_file
 from breakmcp.grades import load_traces
@@ -23,6 +24,7 @@ from breakmcp.providers import connect_model
 from breakmcp.review import unfair_reason
 from breakmcp.run_command import attempt_jobs
 from breakmcp.safety import guard_writes
+from breakmcp.samples import samples_for
 from breakmcp.sandbox import SandboxError, describe_files
 from breakmcp.scorecard import print_scores
 from breakmcp.screen import working
@@ -39,12 +41,17 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
         raise SandboxError("--files only works with a server that BreakMCP starts")
     if not path.parent.is_dir():
         raise CaseError(f"there is no folder '{path.parent}'")
+    if options.fault_times and not options.fault:
+        raise FaultError("--fault-times requires --fault")
+    fault = FaultPlan(options.fault, options.fault_times) if options.fault else None
     Budget(options.max_cost, options.model)  # Before asking for a key.
     if options.files:
         describe_files(options.files)
     # Check the server before asking for a key.
     tools = tools_of(server, options.files, options.timeout)
-    guard_writes(tools, None, options.files, options.allow_writes)
+    # Writing cases tries their answer keys on the real server, fault or not.
+    if not path.exists() or fault is None or fault.times is not None:
+        guard_writes(tools, None, options.files, options.allow_writes)
     options.model = load_keys(options.model)
     # Writing the cases and running them share one limit.
     budget = Budget(options.max_cost, options.model)
@@ -62,18 +69,19 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
         if job.number not in outdated
     ]
     settings = describe_settings(
-        options.model, cases, server, options.files, options.timeout, None
+        options.model, cases, server, options.files, options.timeout, fault
     )
     folder = new_trace_folder(options.traces)
     try:
         failed = attempt_jobs(
-            jobs, options, server, budget, settings, folder, scores_follow=True
+            jobs, options, server, budget, settings, folder, fault, scores_follow=True
         )
     finally:
         # Even if it stopped early, the finished runs were paid for, so show them.
         if any(folder.glob("case-*-run-*.json")):
-            print_scores(load_traces(folder), folder)
-            _print_gaps(cases, outdated, tools, path)
+            untested = _untested(cases, outdated, tools)
+            print_scores(load_traces(folder), folder, untested=untested)
+            _print_gaps(outdated, path)
     return 1 if failed else 0
 
 
@@ -90,7 +98,8 @@ def write_fair_cases(
     partial = path.with_name(f"{path.stem}.partial{path.suffix}")
     done = load_cases(partial) if partial.exists() else []
     files = describe_files(options.files) if options.files else None
-    writer = case_writer(options.model, files, budget)
+    samples = samples_for(server, tools, options.timeout, files)
+    writer = case_writer(options.model, files, budget, *samples)
     fill_case_file(partial, done, tools, writer, "run this again to write the rest")
     print(f"Cost: {format_cost(budget.spent if budget.priced else None)}")
 
@@ -143,22 +152,24 @@ def find_outdated(cases: Sequence[Case], tools: Sequence[Tool], path: Path) -> s
     return outdated
 
 
-def _print_gaps(
-    cases: Sequence[Case], outdated: set[int], tools: Sequence[Tool], path: Path
-) -> None:
-    """Say what the scores don't cover, so they don't look better than they are."""
+def _untested(
+    cases: Sequence[Case], outdated: set[int], tools: Sequence[Tool]
+) -> list[str]:
+    """Name the tools that the scores don't cover."""
     # A missing_info case never uses its tool, so it doesn't count.
     tested = {
         case.expected_tool
         for number, case in enumerate(cases, start=1)
         if number not in outdated and case.kind != "missing_info"
     }
-    untested = [t.name for t in tools if t.name not in tested and not is_deprecated(t)]
+    return [t.name for t in tools if t.name not in tested and not is_deprecated(t)]
+
+
+def _print_gaps(outdated: set[int], path: Path) -> None:
+    """Say which cases were left out, so the scores don't look better than they are."""
     print()
     if outdated:
         print(f"Out-of-date cases skipped: {len(outdated)}. Fix them in {path}")
-    if untested:
-        print(f"Tools without a case: {', '.join(untested)}")
     flagged = _flagged_path(path)
     if flagged.exists():
         print(f"Some cases were left out, for the reasons in {flagged}")

@@ -41,6 +41,14 @@ def guard_writes(
     )
 
 
+def safer_command(typed: Sequence[str], remote: bool) -> str:
+    """Show the command the user typed with the option it needs added."""
+    words = [f'"{word}"' if " " in word or not word else word for word in typed]
+    option = ["--allow-writes"] if remote else ["--files", "<folder>"]
+    command = " ".join(["breakmcp", *words[:1], *option, *words[1:]])
+    return f"Try: {command}"
+
+
 def is_read_only(tool: Tool) -> bool:
     """Whether the server says so. Without a hint, MCP says to assume it can write."""
     return tool.annotations is not None and tool.annotations.read_only_hint is True

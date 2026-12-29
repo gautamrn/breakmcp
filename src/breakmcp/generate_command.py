@@ -22,6 +22,7 @@ from breakmcp.keys import load_keys
 from breakmcp.models import ModelError
 from breakmcp.plans import CasePlan, plan_cases, remaining_plans
 from breakmcp.review import review_hints
+from breakmcp.samples import samples_for
 from breakmcp.sandbox import describe_files
 from breakmcp.screen import working
 from breakmcp.servers import Server
@@ -43,7 +44,8 @@ def write_cases(options: argparse.Namespace, server: Server) -> int:
     tools = asyncio.run(fetch_tools(server, options.timeout))
     model = load_keys(model)
     budget = Budget(options.max_cost, model)
-    writer = case_writer(model, files, budget)
+    samples = samples_for(server, tools, options.timeout, files)
+    writer = case_writer(model, files, budget, *samples)
     print(f"Writing cases with {model}...")
     saved, skipped = fill_case_file(
         path, done, tools, writer, "add --resume to write the rest"
