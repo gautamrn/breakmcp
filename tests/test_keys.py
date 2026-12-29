@@ -4,6 +4,7 @@ import pytest
 
 from breakmcp import keys
 from breakmcp.cli import main
+from breakmcp.model_choice import models_of
 from breakmcp.models import ModelError
 from breakmcp.options import build_parser
 
@@ -21,6 +22,7 @@ def no_keys(tmp_path, monkeypatch):
 def typing(monkeypatch, key):
     monkeypatch.setattr(keys, "_can_ask", lambda: True)
     monkeypatch.setattr(keys.getpass, "getpass", lambda _: key)
+    monkeypatch.setattr("builtins.input", lambda _: "")
 
 
 def test_only_a_model_nobody_chose_is_the_default():
@@ -56,6 +58,23 @@ def test_a_key_from_another_company_picks_its_model(monkeypatch, key, model):
     assert keys.load_keys(DEFAULT) == model
 
 
+def test_the_user_picks_a_model_that_is_remembered(monkeypatch, capsys):
+    typing(monkeypatch, "AQ.test")
+    answers = iter(["99", "2"])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
+    second = models_of("Gemini", "gemini-3.5-flash-lite")[1]
+
+    assert keys.load_keys(DEFAULT) == second
+    shown = capsys.readouterr().out
+    assert "gemini-3.6-flash" in shown
+    assert "gpt-6-luna" not in shown
+
+    monkeypatch.setattr(keys, "_can_ask", lambda: False)
+    os.environ["OPENAI_API_KEY"] = "sk-other"
+    assert keys.load_keys(DEFAULT) == second
+    assert keys.load_keys("gpt-6-luna") == "gpt-6-luna"
+
+
 def test_a_chosen_model_is_never_switched(monkeypatch):
     os.environ["GEMINI_API_KEY"] = "AQ.test"
     assert keys.load_keys("gpt-6-luna") == "gpt-6-luna"
@@ -67,7 +86,8 @@ def test_a_chosen_model_is_never_switched(monkeypatch):
 
 def test_an_unknown_kind_of_key_asks_for_its_company(monkeypatch):
     typing(monkeypatch, "mystery")
-    monkeypatch.setattr("builtins.input", lambda _: "2")
+    answers = iter(["2", ""])
+    monkeypatch.setattr("builtins.input", lambda _: next(answers))
 
     assert keys.load_keys(DEFAULT) == "gemini-3.5-flash-lite"
 

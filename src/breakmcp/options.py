@@ -32,7 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command")
     add_test_command(commands)
-    commands.add_parser("login", help="save or replace an API key")
+    commands.add_parser("login", help="save or replace an API key, and pick a model")
 
     list_parser = commands.add_parser("list", help="list a server's tools")
     add_server_arguments(list_parser)

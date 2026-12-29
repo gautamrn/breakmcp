@@ -78,7 +78,7 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 
 ## Choose a model
 
-`test`, `generate`, and `run` use OpenAI's `gpt-6-luna` unless you add `--model`. If you only have a Gemini or Claude key, they use `gemini-3.5-flash-lite` or `claude-haiku-5-5`.
+After you paste a key, BreakMCP lists that company's models and remembers the one you pick. To use another, add `--model`. Without a saved choice, `test`, `generate`, and `run` use OpenAI's `gpt-6-luna`, or `gemini-3.5-flash-lite` or `claude-haiku-5-5` if you only have a Gemini or Claude key.
 
 ```sh
 breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
@@ -90,7 +90,7 @@ breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
 | Gemini, such as `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
 | Claude, such as `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
 
-When a key is missing, BreakMCP asks for it in the terminal and saves it in `~/.breakmcp/keys.env`. Run `breakmcp login` to replace it. You can also set the key as an environment variable, or put it in a `.env` file in the folder you run BreakMCP from. Those come before the saved key.
+When a key is missing, BreakMCP asks for it in the terminal and saves it in `~/.breakmcp/keys.env`. Run `breakmcp login` to replace it or pick another model. You can also set the key as an environment variable, or put it in a `.env` file in the folder you run BreakMCP from. Those come before the saved key.
 
 A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models. For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
 
@@ -106,7 +106,7 @@ The judge and the AI reviewer only use OpenAI models, so `score --judge` and `au
 |---|---|
 | `test` | Write cases if there are none, run them, and show the scores |
 | `list` | Show a server's tools |
-| `login` | Save or replace an API key |
+| `login` | Save or replace an API key, and pick a model |
 | `generate` | Write test cases from the tool schemas |
 | `check` | Check cases against the schemas |
 | `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |

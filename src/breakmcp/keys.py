@@ -9,6 +9,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from breakmcp.env_file import EnvFileError, load_env_file
+from breakmcp.model_choice import choose_model, saved_model
 from breakmcp.models import ModelError
 
 SAVED_KEYS = Path.home() / ".breakmcp" / "keys.env"
@@ -63,16 +64,20 @@ def provider_for(model: str) -> Provider:
 def load_keys(model: str) -> str:
     """Make the key for `model` available, asking a person at a terminal if needed.
 
-    Returns the model to use. If the user didn't choose one and only has a key from
-    another company, that's a model from that company.
+    Returns the model to use. If the user didn't choose one with --model, that's the
+    one they picked when they saved their key.
     """
     load_env_file()
     for name, value in _saved().items():
         os.environ.setdefault(name, value)
+    chosen = not isinstance(model, DefaultModel)
+    remembered = None if chosen else saved_model(_model_file())
+    if remembered and os.environ.get(provider_for(remembered).variable):
+        print(f"Using {remembered}. Add --model to try another one.")
+        return remembered
     wanted = provider_for(model)
     if os.environ.get(wanted.variable):
         return model
-    chosen = not isinstance(model, DefaultModel)
     if not chosen:
         for other in (GEMINI, CLAUDE):
             if os.environ.get(other.variable):
@@ -81,13 +86,20 @@ def load_keys(model: str) -> str:
         return model  # The model then says which key is missing.
     print("BreakMCP needs an API key to talk to an AI model.")
     provider = _ask_and_save(wanted if chosen else None)
-    return model if provider is wanted else _switch(provider)
+    if chosen:
+        return model
+    return choose_model(provider.name, provider.model, _model_file())
 
 
 def login() -> int:
-    """Save a key, replacing one saved before."""
-    _ask_and_save(None)
+    """Save a key, replacing one saved before, and pick a model."""
+    provider = _ask_and_save(None)
+    choose_model(provider.name, provider.model, _model_file())
     return 0
+
+
+def _model_file() -> Path:
+    return SAVED_KEYS.with_name("model")
 
 
 def _switch(provider: Provider) -> str:
