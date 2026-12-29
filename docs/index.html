@@ -97,6 +97,7 @@ Follow-up:
 <div class="card"><code>breakmcp run</code><h3>Let an AI try</h3><p>A real model attempts each request, and every call is recorded.</p></div>
 <div class="card"><code>breakmcp score</code><h3>See what broke</h3><p>You get each failure, the reason, and how often it's likely to happen.</p></div>
 </div>
+<p class="note">Test with OpenAI or Gemini models. Claude support is experimental.</p>
 
 <h2>What happened when I asked for the impossible</h2>
 <p>I gave one model ten requests that its tools can't do, ten times each.</p>
@@ -109,8 +110,9 @@ Follow-up:
 
 <h2>Try it</h2>
 <pre class="install">pip install breakmcp
-breakmcp list https://learn.microsoft.com/api/mcp</pre>
-<p>That shows a public server's tools, and needs no key. The docs take you from there to your first scorecard.</p>
+breakmcp list https://learn.microsoft.com/api/mcp
+breakmcp test https://learn.microsoft.com/api/mcp</pre>
+<p><code>list</code> shows a public server's tools, and needs no key. <code>test</code> gives you your first scorecard. It needs an OpenAI key in a file named <code>.env</code>, and stops at $0.25 unless you change the limit. The docs show how to set it up, and how to use Gemini instead.</p>
 <div class="buttons"><a class="button main" href="https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start">Open the quick start</a></div>
 </main>
 <footer>Made by <a href="https://github.com/gautamrn">Gautam Nigam</a>. MIT license. Stuck? <a href="https://github.com/gautamrn/breakmcp/issues">Open an issue</a>.</footer>
