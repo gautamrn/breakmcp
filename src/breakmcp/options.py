@@ -6,6 +6,7 @@ from pathlib import Path
 from breakmcp import __version__
 from breakmcp.faults import FAULT_MODES
 from breakmcp.generate import DEFAULT_MODEL
+from breakmcp.keys import DefaultModel
 from breakmcp.option_types import (
     add_server_arguments,
     add_write_option,
@@ -31,6 +32,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     commands = parser.add_subparsers(dest="command")
     add_test_command(commands)
+    commands.add_parser("login", help="save or replace an API key")
 
     list_parser = commands.add_parser("list", help="list a server's tools")
     add_server_arguments(list_parser)
@@ -49,7 +51,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     generate_parser.add_argument(
         "--model",
-        default=DEFAULT_MODEL,
+        default=DefaultModel(DEFAULT_MODEL),
         help="OpenAI, Claude, or Gemini model that writes the cases (default: %(default)s)",
     )
     generate_parser.add_argument(
@@ -92,7 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     run_parser.add_argument(
         "--model",
-        default=DEFAULT_MODEL,
+        default=DefaultModel(DEFAULT_MODEL),
         help="OpenAI, Claude, or Gemini model to test (default: %(default)s)",
     )
     run_parser.add_argument(

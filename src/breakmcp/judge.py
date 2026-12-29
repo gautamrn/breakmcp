@@ -9,8 +9,9 @@ from openai import OpenAIError
 from pydantic import BaseModel, ValidationError
 
 from breakmcp.budget import Budget
-from breakmcp.env_file import load_env_file
+from breakmcp.calls import was_cut_off
 from breakmcp.grades import load_traces
+from breakmcp.keys import load_keys
 from breakmcp.models import ModelError
 from breakmcp.openai_api import openai_client, to_usage
 from breakmcp.score import Trace
@@ -131,6 +132,7 @@ def judge_runs(
         for trace in traces
         if trace["answer"] is not None
         and trace["error"] is None
+        and not was_cut_off(trace)
         and trace_name(trace["case_number"], trace["repeat"]) not in verdicts
     ]
     if waiting:
@@ -156,7 +158,7 @@ def score_runs(options: argparse.Namespace) -> int:
     if options.judge:
         model = options.judge_model
         budget = Budget(options.max_cost, model)
-        load_env_file()
+        load_keys(model)
         judge = openai_judge(model)
         if model in {trace["model"] for trace in traces}:
             print(f"warning: {model} is judging its own runs, so it may miss its own")

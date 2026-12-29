@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from breakmcp.generate import DEFAULT_MODEL
+from breakmcp.keys import DefaultModel
 from breakmcp.option_types import (
     add_server_arguments,
     add_write_option,
@@ -33,7 +34,7 @@ def add_test_command(commands: Any) -> None:
     )
     parser.add_argument(
         "--model",
-        default=DEFAULT_MODEL,
+        default=DefaultModel(DEFAULT_MODEL),
         help="OpenAI, Claude, or Gemini model that writes the cases and attempts them "
         "(default: %(default)s)",
     )

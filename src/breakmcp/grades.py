@@ -5,6 +5,7 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from breakmcp.advice import marks_advice
+from breakmcp.calls import keep_cut_off_answer
 from breakmcp.clean import clean
 from breakmcp.failures import find_failures
 from breakmcp.report import build_report, grade_run
@@ -29,6 +30,7 @@ def load_traces(folder: Path) -> list[Trace]:
         if not isinstance(trace, dict) or trace.get("version") != TRACE_VERSION:
             raise ScoreError(f"'{path}' is not a trace this BreakMCP can read")
         _check_trace(trace, path)
+        keep_cut_off_answer(trace)
         traces.append(trace)
     if not traces:
         raise ScoreError(f"'{folder}' has no traces")

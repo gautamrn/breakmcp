@@ -29,15 +29,15 @@ pip install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 ```
 
-You need Python 3.11 or newer. `list` shows a public server's tools, and needs no key. To test it, put `OPENAI_API_KEY=<your key>` in a file named `.env`, then:
+You need Python 3.11 or newer. `list` shows a public server's tools, and needs no key. To test it:
 
 ```sh
 breakmcp test https://learn.microsoft.com/api/mcp
 ```
 
-It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
+The first time, it asks you to paste an OpenAI, Gemini, or Claude API key, and remembers it. It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
 
-The model is OpenAI's `gpt-6-luna` unless you choose another. For Gemini or Claude, put `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` in `.env`, and add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Scores are for that model only, so test with the one your users have, if you can.
+The model is OpenAI's `gpt-6-luna` unless you choose another, or only have a Gemini or Claude key. To pick one, add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Scores are for that model only, so test with the one your users have, if you can.
 
 The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has a practice server to try it on. You can also [run each step yourself](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#one-step-at-a-time).
 

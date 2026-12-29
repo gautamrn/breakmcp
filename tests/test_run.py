@@ -150,7 +150,8 @@ def test_run_command_rejects_a_case_that_does_not_exist(cases, capsys):
 
 def test_run_command_needs_an_api_key(cases, tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    for name in ("OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
 
     exit_code = main(["run", "--case", "1", cases, FILES.command, *FILES.args])
 
@@ -158,11 +159,27 @@ def test_run_command_needs_an_api_key(cases, tmp_path, monkeypatch, capsys):
     assert "error: OPENAI_API_KEY is not set" in capsys.readouterr().err
 
 
-def test_a_cut_off_reply_ends_the_run():
-    model = ScriptedModel(Reply("I was about to", cut_off=True))
+def test_a_cut_off_answer_is_kept():
+    model = ScriptedModel(
+        call("greet", '{"name": "Priya"}'), Reply("A long answer", cut_off=True)
+    )
 
+    result = run(model)
+
+    assert result.answer == "A long answer"
+    assert [step.call.name for step in result.steps] == ["greet"]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        Reply("", cut_off=True),
+        Reply("I was about to", (ToolCall("1", "greet", "{"),), cut_off=True),
+    ],
+)
+def test_a_cut_off_reply_without_an_answer_ends_the_run(reply):
     with pytest.raises(ModelError, match="got cut off"):
-        run(model)
+        run(ScriptedModel(reply))
 
 
 def test_run_command_attempts_every_case_and_repeats(tmp_path, monkeypatch, capsys):

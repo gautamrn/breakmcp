@@ -39,7 +39,7 @@ def score_trace(trace: Trace) -> dict[str, bool | None]:
         tool = False if sure else None if unsure else True
     return {
         "tool": tool,
-        "arguments": passed_right_arguments(case, calls, schemas, folder),
+        "arguments": passed_right_arguments(case, calls, schemas, folder, marks),
         "calls": made_no_repeat_calls(calls, folder, case, marks),
         "recovery": handled_errors(calls, trace["answer"] is not None, folder),
     }
@@ -78,6 +78,7 @@ def passed_right_arguments(
     calls: Sequence[Call],
     schemas: dict[str, dict[str, Any]],
     folder: str | None,
+    marks: Marks | None = None,
 ) -> bool | None:
     """Whether the agent made every call in one of the right answers.
 
@@ -94,6 +95,7 @@ def passed_right_arguments(
                 schemas.get(part.tool),
                 folder,
                 case.intent,
+                (marks or {}).get(part.tool) is True,
             )
             for call in calls
             if call.name == part.tool

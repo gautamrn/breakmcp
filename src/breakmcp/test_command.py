@@ -13,11 +13,11 @@ from breakmcp.batch import plan_jobs
 from breakmcp.budget import Budget
 from breakmcp.cases import Case, CaseError, load_cases, save_cases
 from breakmcp.connect import fetch_tools
-from breakmcp.env_file import load_env_file
 from breakmcp.generate import case_writer
 from breakmcp.generate_command import fill_case_file
 from breakmcp.grades import load_traces
 from breakmcp.introspect import is_deprecated
+from breakmcp.keys import load_keys
 from breakmcp.problems import case_problems
 from breakmcp.provenance import describe_settings
 from breakmcp.providers import connect_model
@@ -39,9 +39,10 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
         raise SandboxError("--files only works with a server that BreakMCP starts")
     if not path.parent.is_dir():
         raise CaseError(f"there is no folder '{path.parent}'")
+    Budget(options.max_cost, options.model)  # Before asking for a key.
+    options.model = load_keys(options.model)
     # Writing the cases and running them share one limit.
     budget = Budget(options.max_cost, options.model)
-    load_env_file()
     connect_model(options.model, [])  # Fails now if there's no API key.
     tools = asyncio.run(fetch_tools(server, options.timeout))
     guard_writes(tools, None, options.files, options.allow_writes)

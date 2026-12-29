@@ -134,8 +134,11 @@ def _closest_call(trace: Trace) -> str:
 
     def problems(part: Answer) -> list[str]:
         schema, folder = _schemas(trace).get(part.tool), trace["folder"]
+        only_reads = read_only_marks(trace).get(part.tool) is True
         found = [
-            differences(part.arguments, call.arguments, schema, folder, case.intent)
+            differences(
+                part.arguments, call.arguments, schema, folder, case.intent, only_reads
+            )
             for call in calls
             if call.name == part.tool
         ]

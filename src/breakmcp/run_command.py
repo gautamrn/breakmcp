@@ -13,8 +13,8 @@ from breakmcp.batch import Job, plan_jobs, run_batch
 from breakmcp.budget import Budget
 from breakmcp.cases import CaseError, load_cases
 from breakmcp.connect import fetch_tools
-from breakmcp.env_file import load_env_file
 from breakmcp.faults import FaultError, FaultPlan
+from breakmcp.keys import load_keys
 from breakmcp.live import LiveView
 from breakmcp.models import Model
 from breakmcp.provenance import describe_settings, unfinished_jobs
@@ -33,8 +33,9 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
     fault = FaultPlan(options.fault, options.fault_times) if options.fault else None
     cases = load_cases(options.cases)
     jobs = plan_jobs(cases, options.case, options.repeat)
+    Budget(options.max_cost, options.model)  # Before asking for a key.
+    options.model = load_keys(options.model)
     budget = Budget(options.max_cost, options.model)
-    load_env_file()
     connect_model(options.model, [])  # Fails now if there's no API key.
     settings = describe_settings(
         options.model, cases, server, options.files, options.timeout, fault

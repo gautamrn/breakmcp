@@ -21,8 +21,8 @@ from breakmcp.budget import Budget
 from breakmcp.cases import Answer, Case, CaseError, load_cases, to_item
 from breakmcp.clean import clean
 from breakmcp.connect import connect, fetch_tools
-from breakmcp.env_file import load_env_file
 from breakmcp.generate import DEFAULT_MODEL
+from breakmcp.keys import load_keys
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
 from breakmcp.safety import guard_writes
 from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
@@ -45,7 +45,7 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
     model, review, spent = options.reviewer_model, AiReview(), 0.0
     if options.ai:
         budget = Budget(options.max_cost, model)
-        load_env_file()
+        load_keys(model)
         reviewer = openai_case_reviewer(model)
         if model == DEFAULT_MODEL:
             print(f"warning: {model} writes cases by default, so it may miss its own")

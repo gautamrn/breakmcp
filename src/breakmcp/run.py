@@ -12,6 +12,7 @@ from mcp import Client, MCPError, StdioServerParameters, Tool
 from mcp.shared.exceptions import ConnectionClosedError
 from pydantic import ValidationError
 
+from breakmcp.calls import CUT_OFF
 from breakmcp.connect import ConnectError, connect
 from breakmcp.faults import FaultPlan, FaultProxy
 from breakmcp.models import Model, ModelError, ToolCall, ToolResult
@@ -81,7 +82,11 @@ async def agent_loop(
         round_ = Round(reply, time.perf_counter() - start)
         run.rounds.append(round_)
         if reply.cut_off:
-            raise ModelError("the model's reply was too long and got cut off")
+            # A long final answer still leaves the calls before it to grade.
+            if reply.calls or not reply.text.strip():
+                raise ModelError(CUT_OFF)
+            run.answer = reply.text
+            return
         if not reply.calls:
             run.answer = reply.text
             return

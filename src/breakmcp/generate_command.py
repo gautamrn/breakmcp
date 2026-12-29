@@ -11,7 +11,6 @@ from mcp import Tool
 from breakmcp.budget import Budget, BudgetError
 from breakmcp.cases import Case, CaseError, append_case, load_cases
 from breakmcp.connect import fetch_tools
-from breakmcp.env_file import load_env_file
 from breakmcp.generate import (
     CaseWriter,
     GenerateError,
@@ -19,6 +18,7 @@ from breakmcp.generate import (
     generate_cases,
 )
 from breakmcp.introspect import is_deprecated
+from breakmcp.keys import load_keys
 from breakmcp.models import ModelError
 from breakmcp.plans import CasePlan, plan_cases, remaining_plans
 from breakmcp.review import review_hints
@@ -39,8 +39,9 @@ def write_cases(options: argparse.Namespace, server: Server) -> int:
         raise CaseError(f"there is no folder '{path.parent}'")
     done = load_cases(path) if path.exists() else []
     files = describe_files(options.files) if options.files else None
+    Budget(options.max_cost, model)  # Before asking for a key.
+    model = load_keys(model)
     budget = Budget(options.max_cost, model)
-    load_env_file()
     writer = case_writer(model, files, budget)
     tools = asyncio.run(fetch_tools(server, options.timeout))
     print(f"Writing cases with {model}...")

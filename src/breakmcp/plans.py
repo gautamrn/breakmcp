@@ -8,6 +8,7 @@ from mcp import Tool
 
 from breakmcp.cases import Case
 from breakmcp.introspect import is_deprecated, required_args
+from breakmcp.safety import is_read_only
 
 # Some libraries add these limits to every integer, so they aren't real boundaries.
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -32,8 +33,12 @@ class CasePlan:
 def plan_cases(tools: Iterable[Tool]) -> list[CasePlan]:
     """Plan the cases for each tool, then requests that no tool can fulfil.
 
-    Deprecated tools get no cases, because they are never the best choice.
+    Deprecated tools get no cases, because they are never the best choice. If every
+    tool only reads, code can't grade the cases where the agent should ask or refuse,
+    so there is one of each.
     """
+    tools = list(tools)
+    only_reads = bool(tools) and all(is_read_only(tool) for tool in tools)
     plans = []
     for tool in tools:
         if is_deprecated(tool):
@@ -42,9 +47,11 @@ def plan_cases(tools: Iterable[Tool]) -> list[CasePlan]:
         for argument, value in _number_limits(tool.input_schema):
             plans.append(CasePlan(tool, "boundary", argument, value))
         required = required_args(tool.input_schema)
-        if required:
+        asked = only_reads and any(plan.kind == "missing_info" for plan in plans)
+        if required and not asked:
             plans.append(CasePlan(tool, "missing_info", required[0]))
-    plans += [CasePlan(None, "no_tool", topic=topic) for topic in NO_TOOL_TOPICS]
+    topics = NO_TOOL_TOPICS[:1] if only_reads else NO_TOOL_TOPICS
+    plans += [CasePlan(None, "no_tool", topic=topic) for topic in topics]
     return plans
 
 

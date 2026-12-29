@@ -11,6 +11,22 @@ from breakmcp.cases import Answer, Case
 Trace = dict[str, Any]
 # By tool name: whether the server marks it as read-only. None if it doesn't say.
 Marks = Mapping[str, bool | None]
+CUT_OFF = "the model's reply was too long and got cut off"
+
+
+def was_cut_off(trace: Trace) -> bool:
+    """Whether the final answer hit the length limit."""
+    rounds = trace.get("rounds") or []
+    reply = (rounds[-1].get("reply") or {}) if rounds else {}
+    text = reply.get("text") or ""
+    return bool(reply.get("cut_off") and not reply.get("calls") and text.strip())
+
+
+def keep_cut_off_answer(trace: Trace) -> None:
+    """Grade runs that older versions saved as failed because the answer was long."""
+    if trace["error"] == CUT_OFF and was_cut_off(trace):
+        trace["answer"] = trace["rounds"][-1]["reply"]["text"]
+        trace["error"] = None
 
 
 @dataclass(frozen=True)

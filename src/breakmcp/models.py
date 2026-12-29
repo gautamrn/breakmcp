@@ -66,7 +66,7 @@ Ask = Callable[[str, str, str, type[BaseModel]], tuple[BaseModel | None, Usage]]
 
 def require_key(name: str) -> None:
     if not os.environ.get(name):
-        raise ModelError(f"{name} is not set; add it to a .env file")
+        raise ModelError(f"{name} is not set; run breakmcp login, or add it to .env")
 
 
 def full_instructions(server_instructions: str | None) -> str:

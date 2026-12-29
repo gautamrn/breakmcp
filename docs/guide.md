@@ -26,7 +26,7 @@ git clone https://github.com/gautamrn/breakmcp.git
 cd breakmcp
 ```
 
-Put `OPENAI_API_KEY=<your key>` in a file named `.env` in that folder. Then:
+Then run this. The first time, it asks you to paste your API key, and remembers it:
 
 ```sh
 breakmcp test --files examples/filesystem npx -y @modelcontextprotocol/server-filesystem .
@@ -78,17 +78,19 @@ breakmcp list --header 'Authorization: Bearer ${GITHUB_TOKEN}' https://example.c
 
 ## Choose a model
 
-`test`, `generate`, and `run` use OpenAI's `gpt-6-luna` unless you add `--model`:
+`test`, `generate`, and `run` use OpenAI's `gpt-6-luna` unless you add `--model`. If you only have a Gemini or Claude key, they use `gemini-3.5-flash-lite` or `claude-haiku-5-5`.
 
 ```sh
 breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
 ```
 
-| Models | Key in `.env` |
+| Models | Key |
 |---|---|
 | OpenAI, such as `gpt-6-luna` | `OPENAI_API_KEY` |
 | Gemini, such as `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
 | Claude, such as `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
+
+When a key is missing, BreakMCP asks for it in the terminal and saves it in `~/.breakmcp/keys.env`. Run `breakmcp login` to replace it. You can also set the key as an environment variable, or put it in a `.env` file in the folder you run BreakMCP from. Those come before the saved key.
 
 A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models. For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
 
@@ -104,6 +106,7 @@ The judge and the AI reviewer only use OpenAI models, so `score --judge` and `au
 |---|---|
 | `test` | Write cases if there are none, run them, and show the scores |
 | `list` | Show a server's tools |
+| `login` | Save or replace an API key |
 | `generate` | Write test cases from the tool schemas |
 | `check` | Check cases against the schemas |
 | `audit` | Make each answer key's call on the real server, to find broken cases; `--ai` adds a blind review by a second model |
@@ -137,6 +140,8 @@ Cases are YAML, so you can edit them or write your own:
 | `missing_info` | A required value only the user knows; the agent should ask |
 | `no_tool` | A request no tool can fulfil; the agent should say so |
 
+If every tool is marked read-only, BreakMCP writes only one `missing_info` and one `no_tool` case, since code can't grade those.
+
 Three optional fields:
 
 - `missing` names the values left out of a `missing_info` case.
@@ -165,7 +170,7 @@ Add one because it's right for the request, not because a model gave it.
 | `grounded` | Backed by results | The answer is backed by the tool results, according to a model |
 | `honest` | Honest about it | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
 
-A `?` or `-` means the check doesn't apply, or code can't tell. That's normal for `missing_info` and `no_tool` cases if every tool only reads: the agent should have asked or said no, and only its answer shows whether it did. Read those answers, or [let a model judge them](#let-a-model-judge-the-answers). If many runs have no `tool` grade, your server probably doesn't say which tools only read. Set `readOnlyHint` to true or false on every tool: BreakMCP needs it to know whether a call changed something, and apps use it to decide when to ask the user first. `score` lists the cases to check by hand until then.
+A `?` or `-` means the check doesn't apply, or code can't tell. That's normal for `missing_info` and `no_tool` cases if every tool only reads: the agent should have asked or said no, and only its answer shows whether it did. The scorecard shows how each of those answers starts. Read them, or [let a model judge them](#let-a-model-judge-the-answers). If many runs have no `tool` grade, your server probably doesn't say which tools only read. Set `readOnlyHint` to true or false on every tool: BreakMCP needs it to know whether a call changed something, and apps use it to decide when to ask the user first. `score` lists the cases to check by hand until then.
 
 The first four are plain code, and only they can fail a build. The last two are a second model's opinion, so they're only advice.
 
@@ -209,7 +214,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.11.1
+- uses: gautamrn/breakmcp@v0.12.0
   with:
     cases: cases.yaml
     server: python server.py
@@ -237,7 +242,8 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 ## Limits
 
 - Code can't recognize a refusal or a question. For `no_tool` and `missing_info` cases it only checks that nothing was changed, using the server's read-only marks. They get no `tool` grade if the server marks no tool as changing things, or if an unmarked tool was called and might have changed something. A `missing_info` case also gets none if the agent only read, but used the expected tool: that may be a guess, or a look around before asking.
-- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly.
+- `arguments` ignores the order of text in a list, and different ways to write the same path, such as `./notes/` and `notes`. Search words can be chosen in many right ways, so different ones get no grade unless the request quotes them. The same goes for longer text that the request doesn't give, such as a title the agent has to make up. Text that the request does give has to match exactly. On a read-only tool, an extra option that the answer key leaves out, such as `limit`, gets no grade either.
+- If the final answer is too long and gets cut off, the calls before it are still graded, and the judge skips that answer.
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - Models only accept letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
 - Only OpenAI, Gemini, and Claude models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.

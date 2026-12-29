@@ -22,6 +22,7 @@ from breakmcp.generate_command import write_cases
 from breakmcp.grades import ScoreError
 from breakmcp.introspect import build_catalog, format_catalog
 from breakmcp.judge import score_runs
+from breakmcp.keys import login
 from breakmcp.labels import label_runs, load_labels
 from breakmcp.models import ModelError
 from breakmcp.option_types import misplaced_options
@@ -93,6 +94,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             parser.print_help()
         return 0
     try:
+        if options.command == "login":
+            return login()
         if options.command == "score":
             return score_runs(options)
         if options.command == "report":

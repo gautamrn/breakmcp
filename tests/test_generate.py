@@ -188,7 +188,8 @@ def test_generate_command_never_overwrites_a_file(tmp_path, capsys):
 
 def test_generate_command_needs_an_api_key(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    for name in ("OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(name, raising=False)
 
     exit_code = main(
         ["generate", "--out", "new.yaml", sys.executable, str(DEMO_SERVER)]

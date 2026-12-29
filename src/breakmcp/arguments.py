@@ -5,8 +5,8 @@ from dataclasses import dataclass
 from typing import Any
 
 from breakmcp.review import SEARCH_NAMES, is_quoted, is_stated
+from breakmcp.schemas import is_optional, properties_of, resolve, show_pair
 
-MAX_SHOWN_LENGTH = 60
 # Arguments that hold what to write, where "./a/" and "a" aren't the same.
 TEXT_NAMES = frozenset(
     ("content", "contents", "text", "oldtext", "newtext", "body", "message")
@@ -26,9 +26,10 @@ def grade_arguments(
     schema: dict[str, Any] | None,
     folder: str | None,
     intent: str,
+    read_only: bool = False,
 ) -> bool | None:
     """Whether the arguments are right for a request. None if code can't tell."""
-    found = differences(expected, actual, schema, folder, intent)
+    found = differences(expected, actual, schema, folder, intent, read_only)
     if not found:
         return True
     return False if any(difference.certain for difference in found) else None
@@ -66,34 +67,65 @@ def differences(
     schema: dict[str, Any] | None,
     folder: str | None,
     intent: str | None = None,
+    read_only: bool = False,
 ) -> list[Difference]:
     """Describe each argument that is missing, extra, or has another value.
 
     Every one counts as a sure mistake, unless the request is given as `intent`.
+    On a `read_only` tool, an extra option such as a limit may be harmless.
     """
     if actual is None:
         return [Difference("the arguments weren't a JSON object")]
-    properties = (schema or {}).get("properties", {})
-    found = []
-    # A dict keeps the order and drops repeated names.
-    for name in {**expected, **actual}:
-        if name not in actual:
-            found.append(Difference(f"{name} is missing"))
-            continue
-        if name in expected:
-            wanted = expected[name]
-        elif "default" in properties.get(name, {}):
-            # Spelling out a default changes nothing, but any other extra might.
-            wanted = properties[name]["default"]
-        else:
-            found.append(Difference(f"{name} wasn't asked for"))
-            continue
+    root = schema or {}
+    found: list[Difference] = []
+
+    def fields(wanted: dict, given: dict, shape: dict, prefix: str) -> None:
+        properties = properties_of(shape)
+        # A dict keeps the order and drops repeated names.
+        for name in {**wanted, **given}:
+            where, inner = prefix + name, resolve(properties.get(name), root)
+            if name not in given:
+                found.append(Difference(f"{where} is missing"))
+                continue
+            if name in wanted:
+                compare(name, where, wanted[name], given[name], inner)
+                continue
+            before = len(found)
+            if "default" in inner:
+                # Spelling out a default changes nothing, but any other extra might.
+                compare(name, where, inner["default"], given[name], inner)
+            else:
+                found.append(Difference(f"{where} wasn't asked for"))
+            if read_only and intent is not None and is_optional(name, shape):
+                found[before:] = [Difference(d.text, False) for d in found[before:]]
+
+    def compare(name: str, where: str, wanted: Any, given: Any, shape: dict) -> None:
         # The name goes along, since it says whether the value is a path or text.
-        if canonical({name: wanted}, folder) != canonical({name: actual[name]}, folder):
-            text = f"{name} was {_show(actual[name])}, not {_show(wanted)}"
-            free = intent and _is_free_text(name, wanted, actual[name], intent)
-            found.append(Difference(text, certain=not free))
+        if canonical({name: wanted}, folder) == canonical({name: given}, folder):
+            return
+        if isinstance(wanted, dict) and isinstance(given, dict):
+            fields(wanted, given, shape, f"{where}.")
+        elif _paired_objects(wanted, given):
+            items = resolve(shape.get("items"), root)
+            for index, pair in enumerate(zip(wanted, given, strict=True)):
+                fields(*pair, items, f"{where}[{index}].")
+        else:
+            was, should = show_pair(given, wanted)
+            free = intent and _is_free_text(name, wanted, given, intent)
+            found.append(Difference(f"{where} was {was}, not {should}", not free))
+
+    fields(expected, actual, resolve(root, root), "")
     return found
+
+
+def _paired_objects(wanted: Any, given: Any) -> bool:
+    """Whether both are lists of objects that can be compared one by one."""
+    return (
+        isinstance(wanted, list)
+        and isinstance(given, list)
+        and len(wanted) == len(given)
+        and all(isinstance(item, dict) for item in (*wanted, *given))
+    )
 
 
 def _is_free_text(name: str, wanted: Any, given: Any, intent: str) -> bool:
@@ -112,13 +144,6 @@ def canonical(value: Any, folder: str | None) -> str:
     """Write a value so that two ways of saying the same thing look the same."""
     # As JSON, so that true and 1 differ, as they do to the server.
     return json.dumps(_normalize(value, folder), sort_keys=True)
-
-
-def _show(value: Any) -> str:
-    text = json.dumps(value, ensure_ascii=False)
-    if len(text) > MAX_SHOWN_LENGTH:
-        return text[:MAX_SHOWN_LENGTH] + "..."
-    return text
 
 
 def _normalize(value: Any, folder: str | None, is_text: bool = False) -> Any:
