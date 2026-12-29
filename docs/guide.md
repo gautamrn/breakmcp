@@ -15,6 +15,7 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 - [GitHub Action](#github-action)
 - [Safety and cost](#safety-and-cost)
 - [Limits](#limits)
+- [Troubleshooting](#troubleshooting)
 
 ## Quick start
 
@@ -92,7 +93,7 @@ breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
 
 When a key is missing, BreakMCP asks for it in the terminal and saves it in `~/.breakmcp/keys.env`. Run `breakmcp login` to replace it or pick another model. You can also set the key as an environment variable, or put it in a `.env` file in the folder you run BreakMCP from. Those come before the saved key.
 
-A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models. For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
+A score is for one model, so test with the one your users have, if you can. To compare models, run the same `cases.yaml` with each. BreakMCP knows the prices of most current models, [listed here](../src/breakmcp/prices.py). For others, `--max-cost` can't work, so you have to add `--max-cost inf`.
 
 Google has a free tier for some Gemini models. It limits requests per minute, so runs can be slow, and Google may use what you send to improve its products, so don't use it with private files. BreakMCP can't tell that you're on it, so it still shows what the paid tier would cost, and `--max-cost` counts that.
 
@@ -247,5 +248,22 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 - Every server gets its own test cases, so compare a server with its own past, not with other servers.
 - Models only accept letters, digits, `_`, and `-` in tool names. A tool such as `files.look` is shown to the model as `files_look`, and has its real name everywhere else.
 - Only OpenAI, Gemini, and Claude models are supported. Servers that need a login in the browser (OAuth) aren't, unless you already have a token to send with `--header`.
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `breakmcp` isn't found after installing | Install it in a virtual environment and activate that environment before you run it |
+| The API key was rejected | Run `breakmcp login` and paste it again. If you have a key in `.env` or an environment variable, fix or remove that one, since it comes first |
+| BreakMCP didn't ask for a key | It already found one. Run `breakmcp login` to change it. In a script or CI it doesn't ask, so set the key as an environment variable |
+| You want to remove a saved key | Delete the `.breakmcp` folder in your home folder. That also forgets the model you picked |
+| You want another model | Add `--model` before the server, or run `breakmcp login` to change the saved one |
+| The price of a model is unknown | Pick one of the [known models](../src/breakmcp/prices.py), or add `--max-cost inf` to run without a spending limit |
+| It stopped at the spending limit | Raise `--max-cost`, or choose a cheaper model. If it stopped while writing cases, run `test` again to finish them |
+| The server didn't respond in time | Raise `--timeout`, which is 30 seconds by default |
+| Tools aren't marked read-only | Use `--files` with a practice folder for a local server, or `--allow-writes` if changes are fine |
+| `cases.yaml` seems to be for another server | Give each server its own file, such as `--cases my-server.yaml` |
+| An option seems to be ignored | Put BreakMCP's options before the server |
+| A result looks unfair | Read the case in `cases.yaml` and the recording in `traces`. Edit or delete the case if the test is wrong |
 
 Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).

@@ -37,9 +37,9 @@ breakmcp test https://learn.microsoft.com/api/mcp
 
 The first time, it asks you to paste an OpenAI, Gemini, or Claude API key, and remembers it. It writes test requests from the server's tools, leaves out those whose answer key fails, lets a real model attempt the rest, and shows what went wrong. The requests are saved in `cases.yaml`, so the next `test` uses the same ones. It stops at $0.25 unless you change `--max-cost`.
 
-After you paste the key, BreakMCP lists that company's models for you to pick from. To use another later, add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Scores are for that model only, so test with the one your users have, if you can.
+After you paste the key, BreakMCP lists that company's models for you to pick from. To use another later, add a model such as `--model gemini-3.5-flash-lite` or `--model claude-haiku-5-5` before the server. Run `breakmcp login` to replace your key or change the saved model. Scores are for that model only, so test with the one your users have, if you can.
 
-The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has a practice server to try it on. You can also [run each step yourself](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#one-step-at-a-time).
+The [quick start](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start) has a practice server to try it on. You can also [run each step yourself](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#one-step-at-a-time). If something goes wrong, see [Troubleshooting](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#troubleshooting).
 
 ## What else it does
 
