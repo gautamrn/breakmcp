@@ -92,6 +92,15 @@ def test_catalog_shows_brackets_from_a_server_as_they_are(console):
     assert "Use [red] tags" in shown(console)
 
 
+def test_long_descriptions_leave_room_for_names_and_needs(console):
+    name = "microsoft_code_sample_search"
+    show_catalog(console, [CatalogEntry(name, "Search the docs. " * 30, ("query",))])
+    text = shown(console)
+    assert name in text
+    assert "NEEDS" in text
+    assert "query" in text
+
+
 def test_scorecard_marks_the_failure_and_says_why(console, folder):
     show_scores(console, load_traces(folder), folder)
     text = shown(console)

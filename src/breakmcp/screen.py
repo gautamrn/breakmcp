@@ -89,7 +89,9 @@ def show_welcome(console: Console) -> None:
 
 
 def show_catalog(console: Console, catalog: Sequence[CatalogEntry]) -> None:
-    table = Table(box=None, header_style="dim", padding=(0, 2, 0, 0))
+    # Rich ignores ratio unless the table expands, and then long descriptions
+    # squeeze out the names.
+    table = Table(box=None, header_style="dim", padding=(0, 2, 0, 0), expand=True)
     table.add_column("TOOL", style=ACCENT, no_wrap=True)
     table.add_column("NEEDS")
     table.add_column("WHAT IT DOES", no_wrap=True, overflow="ellipsis", ratio=1)
