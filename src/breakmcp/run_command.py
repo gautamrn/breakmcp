@@ -12,7 +12,6 @@ from mcp import Tool
 from breakmcp.batch import Job, plan_jobs, run_batch
 from breakmcp.budget import Budget
 from breakmcp.cases import CaseError, load_cases
-from breakmcp.connect import fetch_tools
 from breakmcp.faults import FaultError, FaultPlan
 from breakmcp.keys import load_keys
 from breakmcp.live import LiveView
@@ -24,6 +23,7 @@ from breakmcp.safety import guard_writes
 from breakmcp.screen import terminal
 from breakmcp.servers import Server, hide_in_file, secrets_of
 from breakmcp.trace import Run, new_trace_folder, save_trace
+from breakmcp.workspace import tools_of
 
 
 def run_cases(options: argparse.Namespace, server: Server) -> int:
@@ -34,6 +34,12 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
     cases = load_cases(options.cases)
     jobs = plan_jobs(cases, options.case, options.repeat)
     Budget(options.max_cost, options.model)  # Before asking for a key.
+    # Check the server before asking for a key.
+    tools = tools_of(server, options.files, options.timeout)
+    _check_tool_names(jobs, tools)
+    # If every call gets a fault, none of them reaches the server.
+    if fault is None or fault.times is not None:
+        guard_writes(tools, None, options.files, options.allow_writes)
     options.model = load_keys(options.model)
     budget = Budget(options.max_cost, options.model)
     connect_model(options.model, [])  # Fails now if there's no API key.
@@ -46,11 +52,6 @@ def run_cases(options: argparse.Namespace, server: Server) -> int:
         print(f"{planned - len(jobs)} of {planned} runs are already done")
         if not jobs:
             return 0
-    tools = asyncio.run(fetch_tools(server, options.timeout))
-    _check_tool_names(jobs, tools)
-    # If every call gets a fault, none of them reaches the server.
-    if fault is None or fault.times is not None:
-        guard_writes(tools, None, options.files, options.allow_writes)
     traces = options.resume or new_trace_folder(options.traces)
     failed = attempt_jobs(jobs, options, server, budget, settings, traces, fault)
     return 1 if failed else 0

@@ -153,7 +153,8 @@ def test_run_command_needs_an_api_key(cases, tmp_path, monkeypatch, capsys):
     for name in ("OPENAI_API_KEY", "GEMINI_API_KEY", "ANTHROPIC_API_KEY"):
         monkeypatch.delenv(name, raising=False)
 
-    exit_code = main(["run", "--case", "1", cases, FILES.command, *FILES.args])
+    options = ["--allow-writes", "--case", "1", cases]
+    exit_code = main(["run", *options, FILES.command, *FILES.args])
 
     assert exit_code == 1
     assert "error: OPENAI_API_KEY is not set" in capsys.readouterr().err

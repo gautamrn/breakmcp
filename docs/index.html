@@ -50,7 +50,7 @@ del { color: var(--bad); }
 .fail { border-color: var(--bad); }
 .fail span { color: var(--bad); }
 .numbers b { display: block; color: var(--accent); font-size: 38px; line-height: 1.2; }
-.install { margin: 24px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow-x: auto; }
+.install { max-width: 760px; margin: 24px 0; padding: 18px 20px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); white-space: pre-wrap; overflow-wrap: anywhere; }
 footer { margin-top: 104px; padding-top: 24px; padding-bottom: 48px; border-top: 1px solid var(--line); color: var(--quiet); font-size: 15px; }
 </style>
 </head>
@@ -64,8 +64,11 @@ footer { margin-top: 104px; padding-top: 24px; padding-bottom: 48px; border-top:
 <main>
 <h1>Can AI agents actually use your tools?</h1>
 <p class="lead">AI agents work by using tools that other people built. BreakMCP tests whether they use yours correctly, and shows you where they go wrong. It's free and open source.</p>
+<pre class="install">uvx breakmcp test https://learn.microsoft.com/api/mcp</pre>
+<p class="note">Or use <code>pip install breakmcp</code>. <a href="#try">See the full setup</a>.</p>
 <div class="buttons">
-<a class="button main" href="https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md">Read the docs</a>
+<a class="button main" href="#try">Try it</a>
+<a class="button" href="https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md">Read the docs</a>
 <a class="button" href="https://github.com/gautamrn/breakmcp">See it on GitHub</a>
 </div>
 <img class="demo" src="assets/demo.gif" width="996" height="804" alt="A terminal where a model attempts 22 requests. BreakMCP grades each one, then explains the one failure.">
@@ -112,11 +115,11 @@ Follow-up:
 </div>
 <p class="note">All from one model, <code>gpt-6-luna</code>, on two servers. <a href="results.html">Read the full results</a>, including the tests that turned out to be unfair.</p>
 
-<h2>Try it</h2>
-<pre class="install">pip install breakmcp
+<h2 id="try">Try it</h2>
+<pre class="install">pipx install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 breakmcp test https://learn.microsoft.com/api/mcp</pre>
-<p>You need Python 3.11 or newer. <code>list</code> shows a public server's tools, and needs no key. <code>test</code> gives you your first scorecard. The first time, it asks you to paste an OpenAI or Gemini API key. It stops at $0.25 unless you change the limit.</p>
+<p>With <a href="https://docs.astral.sh/uv/">uv</a>, you can skip installing and run <code>uvx breakmcp test https://learn.microsoft.com/api/mcp</code>. <code>pip install breakmcp</code> works too, in a virtual environment with Python 3.11 or newer. <code>list</code> shows a public server's tools, and needs no key. <code>test</code> gives you your first scorecard. The first time, it asks you to paste an OpenAI or Gemini API key. It stops at $0.25 unless you change the limit.</p>
 <div class="buttons"><a class="button main" href="https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#quick-start">Open the quick start</a></div>
 </main>
 <footer>Made by <a href="https://github.com/gautamrn">Gautam Nigam</a>. MIT license. Stuck? <a href="https://github.com/gautamrn/breakmcp/issues">Open an issue</a>.</footer>

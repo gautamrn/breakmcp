@@ -22,10 +22,12 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 You need Python 3.11+, an OpenAI, Gemini, or Anthropic key, and Node.js for the example server.
 
 ```sh
-pip install breakmcp
+pipx install breakmcp
 git clone https://github.com/gautamrn/breakmcp.git
 cd breakmcp
 ```
+
+`pip install breakmcp` also works in a virtual environment. With [uv](https://docs.astral.sh/uv/), you can skip installing and write `uvx breakmcp` wherever this guide says `breakmcp`.
 
 Then run this. The first time, it asks you to paste your API key, and remembers it:
 
@@ -215,7 +217,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.12.0
+- uses: gautamrn/breakmcp@v0.13.0
   with:
     cases: cases.yaml
     server: python server.py
@@ -235,7 +237,7 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 ## Safety and cost
 
 - Local servers run on your machine without a sandbox. Only run ones you trust.
-- `--files` gives each run a fresh copy of a folder. Its contents may be sent to the company whose model you use. The server starts inside the copy, so use absolute paths to local server scripts.
+- `--files` gives each run a fresh copy of a folder. Its contents may be sent to the company whose model you use. The server starts inside the copy. Relative paths in its command that exist where you ran BreakMCP, such as `server.py`, are made absolute for you. Hidden files such as `.env` aren't sent to the model that writes cases, but the server can still read them in the copy, so keep secrets out of that folder.
 - `test`, `audit`, and `run` really call the server's tools. Unless every tool they might call is marked read-only, they need `--files`, which protects only the files in that folder, or `--allow-writes`.
 - Values given with `--env` or `--header` are replaced by `[hidden]` in traces if they have at least 8 characters. Keys inside a URL or a server's arguments are not, and neither is anything else that tools return.
 - `test`, `generate`, `run`, `score --judge`, and `audit --ai` stop at `--max-cost`, $0.25 by default. Before each request to the model under test, BreakMCP estimates what sending it will cost, and stops if that would pass the limit. The estimate can't include the reply, and requests to the judge or the AI reviewer aren't estimated, so the total can still end up slightly over. If `test` stops while writing cases, run it again to write the rest. To finish the others later, add `--resume` to `generate`, or `--resume traces/<run-folder>` to `run`.
@@ -253,7 +255,7 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 
 | Problem | What to do |
 |---|---|
-| `breakmcp` isn't found after installing | Install it in a virtual environment and activate that environment before you run it |
+| `breakmcp` isn't found after installing | Run `python -m breakmcp`, or install it with `pipx install breakmcp` |
 | The API key was rejected | Run `breakmcp login` and paste it again. If you have a key in `.env` or an environment variable, fix or remove that one, since it comes first |
 | BreakMCP didn't ask for a key | It already found one. Run `breakmcp login` to change it. In a script or CI it doesn't ask, so set the key as an environment variable |
 | You want to remove a saved key | Delete the `.breakmcp` folder in your home folder. That also forgets the model you picked |
@@ -264,6 +266,6 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 | Tools aren't marked read-only | Use `--files` with a practice folder for a local server, or `--allow-writes` if changes are fine |
 | `cases.yaml` seems to be for another server | Give each server its own file, such as `--cases my-server.yaml` |
 | An option seems to be ignored | Put BreakMCP's options before the server |
-| A result looks unfair | Read the case in `cases.yaml` and the recording in `traces`. Edit or delete the case if the test is wrong |
+| A result looks unfair | The scorecard shows the request, calls, and answer for the first few failures. `breakmcp page --out results.html traces/<run-folder>` shows all of them. Edit or delete the case in `cases.yaml` if the test is wrong |
 
 Stuck, or found a bug? [Open an issue](https://github.com/gautamrn/breakmcp/issues).

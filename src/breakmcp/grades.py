@@ -7,6 +7,7 @@ from pathlib import Path
 from breakmcp.advice import marks_advice
 from breakmcp.calls import keep_cut_off_answer
 from breakmcp.clean import clean
+from breakmcp.details import judge_reason
 from breakmcp.failures import find_failures
 from breakmcp.report import build_report, grade_run
 from breakmcp.score import ScoreError, Trace
@@ -71,7 +72,8 @@ def format_scores(
         scores = grade_run(trace, verdicts)
         rows.append([*start, *(MARKS[result] for result in scores.values())])
         for failure in find_failures(trace, scores):
-            detail = f" ({failure.detail})" if failure.detail else ""
+            why = failure.detail or judge_reason(trace, failure, verdicts)
+            detail = f" ({why})" if why else ""
             explained.append(
                 f"case {start[0]} run {start[1]}: {failure.reason}{detail}"
             )

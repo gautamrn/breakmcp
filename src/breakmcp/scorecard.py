@@ -10,6 +10,7 @@ from rich.text import Text
 
 from breakmcp.advice import marks_advice, unsure_note
 from breakmcp.clean import clean
+from breakmcp.details import judge_reason, page_command, what_happened
 from breakmcp.failures import REASONS, Failure, find_failures
 from breakmcp.grades import format_scores
 from breakmcp.report import DimensionSummary, Report, build_report, grade_run
@@ -18,6 +19,7 @@ from breakmcp.screen import docs_line, terminal
 from breakmcp.verdicts import Verdict
 
 MAX_EXPLAINED = 8
+MAX_DETAILED = 3  # More would bury the totals.
 BAR_WIDTH = 16  # The totals then fit in 80 columns.
 # What each check means, for people who haven't read the docs.
 MEANINGS = {
@@ -88,7 +90,8 @@ def show_scores(
         console.print(Text(f"\n{note}", style="yellow"))
     if failed:
         console.print()
-        console.print(_explain(failed))
+        console.print(_explain(failed, verdicts))
+        console.print(Text(f"Every failure in full: {page_command(folder)}", "dim"))
     console.print()
     console.print(_totals(report, console.width))
     if verdicts is not None:
@@ -105,17 +108,31 @@ def _mark(failed: bool, unsure: bool) -> tuple[str, str]:
     return ("?", "yellow") if unsure else ("✓", "green")
 
 
-def _explain(failed: Sequence[tuple[Trace, Failure]]) -> Panel:
-    """List failures, worst first."""
+def _explain(
+    failed: Sequence[tuple[Trace, Failure]],
+    verdicts: Mapping[str, Verdict] | None = None,
+) -> Panel:
+    """List failures, worst first, and show what happened in the first few."""
     order = list(REASONS)
     ranked = sorted(failed, key=lambda item: order.index(item[1].reason))
-    parts = []
+    parts: list[Text | Table] = []
+    detailed: list[int] = []
     for trace, failure in ranked[:MAX_EXPLAINED]:
+        if parts:
+            parts.append(Text())
         where = f"case {trace['case_number']}, attempt {trace['repeat']}  "
         reason = failure.reason[0].upper() + failure.reason[1:]
         parts.append(Text.assemble((where, "dim"), (reason, "bold red")))
-        if failure.detail:
-            parts.append(Text(clean(f"  {failure.detail}")))
+        if detail := failure.detail or judge_reason(trace, failure, verdicts):
+            parts.append(Text(clean(f"  {detail}")))
+        if id(trace) not in detailed and len(detailed) < MAX_DETAILED:
+            detailed.append(id(trace))
+            happened = Table.grid(padding=(0, 1))
+            happened.add_column(no_wrap=True, style="dim")
+            happened.add_column(overflow="fold")
+            for label, text in what_happened(trace):
+                happened.add_row(f"  {label}", Text(text))
+            parts.append(happened)
     if len(ranked) > MAX_EXPLAINED:
         parts.append(Text(f"and {len(ranked) - MAX_EXPLAINED} more", style="dim"))
     title = Text("What went wrong", style="bold")

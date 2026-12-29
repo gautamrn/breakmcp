@@ -25,11 +25,11 @@ It guessed what the old version said, deleted everything else, and called the fi
 ## Try it
 
 ```sh
-pip install breakmcp
+pipx install breakmcp
 breakmcp list https://learn.microsoft.com/api/mcp
 ```
 
-You need Python 3.11 or newer. `list` shows a public server's tools, and needs no key. To test it:
+You need Python 3.11 or newer. `pip install breakmcp` also works in a virtual environment. With [uv](https://docs.astral.sh/uv/), skip installing and put `uvx` before each command, as in `uvx breakmcp list https://learn.microsoft.com/api/mcp`. `list` shows a public server's tools, and needs no key. To test it:
 
 ```sh
 breakmcp test https://learn.microsoft.com/api/mcp

@@ -40,10 +40,10 @@ def write_cases(options: argparse.Namespace, server: Server) -> int:
     done = load_cases(path) if path.exists() else []
     files = describe_files(options.files) if options.files else None
     Budget(options.max_cost, model)  # Before asking for a key.
+    tools = asyncio.run(fetch_tools(server, options.timeout))
     model = load_keys(model)
     budget = Budget(options.max_cost, model)
     writer = case_writer(model, files, budget)
-    tools = asyncio.run(fetch_tools(server, options.timeout))
     print(f"Writing cases with {model}...")
     saved, skipped = fill_case_file(
         path, done, tools, writer, "add --resume to write the rest"

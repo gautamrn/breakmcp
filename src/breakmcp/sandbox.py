@@ -32,16 +32,20 @@ def fresh_copy(folder: Path) -> Iterator[Path]:
 
 
 def describe_files(folder: Path) -> str:
-    """List every file in a folder, with the contents of the text files."""
+    """List the files in a folder, with the contents of the text files.
+
+    Hidden files such as .env are left out, since they often hold secrets.
+    """
     if not folder.is_dir():
         raise SandboxError(f"'{folder}' is not a folder")
     parts: list[str] = []
     length = 0
     try:
         for path in sorted(folder.rglob("*")):
-            if not path.is_file():
+            inside = path.relative_to(folder)
+            if not path.is_file() or any(p.startswith(".") for p in inside.parts):
                 continue
-            part = _describe_file(path, path.relative_to(folder).as_posix())
+            part = _describe_file(path, inside.as_posix())
             parts.append(part)
             length += len(part)
             if length > MAX_DESCRIPTION_LENGTH:

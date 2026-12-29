@@ -3,7 +3,6 @@
 import json
 import time
 from collections.abc import Callable, Sequence
-from contextlib import nullcontext
 from pathlib import Path
 from typing import TextIO
 
@@ -16,9 +15,9 @@ from breakmcp.calls import CUT_OFF
 from breakmcp.connect import ConnectError, connect
 from breakmcp.faults import FaultPlan, FaultProxy
 from breakmcp.models import Model, ModelError, ToolCall, ToolResult
-from breakmcp.sandbox import SandboxError, fresh_copy
 from breakmcp.servers import Server
 from breakmcp.trace import Round, Run, Step
+from breakmcp.workspace import in_workspace
 
 # Each round is a paid request, so a confused model can't be left to go on forever.
 MAX_ROUNDS = 10
@@ -38,14 +37,11 @@ async def run_request(
 
     The server works in a fresh copy of `folder`.
     """
-    if folder and not isinstance(server, StdioServerParameters):
-        raise SandboxError("--files only works with a server that BreakMCP starts")
     run.fault = fault
-    with fresh_copy(folder) if folder else nullcontext() as copy:
-        if copy and isinstance(server, StdioServerParameters):
-            server = server.model_copy(update={"cwd": str(copy)})
-            run.folder = str(copy)
-        async with connect(server, timeout, log) as (client, tools):
+    with in_workspace(server, folder) as target:
+        if folder and isinstance(target, StdioServerParameters):
+            run.folder = str(target.cwd)
+        async with connect(target, timeout, log) as (client, tools):
             info = client.server_info
             run.server = f"{info.name} {info.version}".strip() if info else "unnamed"
             run.tools = [

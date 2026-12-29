@@ -9,7 +9,6 @@ import asyncio
 import os
 import random
 from collections.abc import Collection, Sequence
-from contextlib import nullcontext
 from pathlib import Path
 from typing import TextIO
 
@@ -20,14 +19,15 @@ from pydantic import ValidationError
 from breakmcp.budget import Budget
 from breakmcp.cases import Answer, Case, CaseError, load_cases, to_item
 from breakmcp.clean import clean
-from breakmcp.connect import connect, fetch_tools
+from breakmcp.connect import connect
 from breakmcp.generate import DEFAULT_MODEL
 from breakmcp.keys import load_keys
 from breakmcp.reviewer import AiReview, CaseFlag, openai_case_reviewer, review_cases
 from breakmcp.safety import guard_writes
-from breakmcp.sandbox import SandboxError, describe_files, fresh_copy
+from breakmcp.sandbox import SandboxError, describe_files
 from breakmcp.servers import Server
 from breakmcp.trace import format_cost
+from breakmcp.workspace import in_workspace, tools_of
 
 HEADER = """\
 # Set each `bad` to true or false: is the case unfair, or its answer key wrong?
@@ -45,15 +45,16 @@ def run_audit(options: argparse.Namespace, server: Server) -> int:
     model, review, spent = options.reviewer_model, AiReview(), 0.0
     if options.ai:
         budget = Budget(options.max_cost, model)
+    tools = tools_of(server, options.files, options.timeout)
+    called = {part.tool for case in cases for answer in case.answers for part in answer}
+    guard_writes(tools, called, options.files, options.allow_writes)
+    if options.ai:
         load_keys(model)
         reviewer = openai_case_reviewer(model)
         if model == DEFAULT_MODEL:
             print(f"warning: {model} writes cases by default, so it may miss its own")
             print("mistakes; choose another with --reviewer-model\n")
 
-    tools = asyncio.run(fetch_tools(server, options.timeout))
-    called = {part.tool for case in cases for answer in case.answers for part in answer}
-    guard_writes(tools, called, options.files, options.allow_writes)
     flags = asyncio.run(verify_keys(cases, server, options.files, options.timeout))
     if options.ai:
         files = describe_files(options.files) if options.files else None
@@ -112,10 +113,7 @@ async def _find_bad_keys(
     flags: list[CaseFlag] = []
     for number, case in enumerate(cases, start=1):
         for position, answer in enumerate(case.answers):
-            with fresh_copy(folder) if folder else nullcontext() as copy:
-                target = server
-                if copy and isinstance(server, StdioServerParameters):
-                    target = server.model_copy(update={"cwd": str(copy)})
+            with in_workspace(server, folder) as target:
                 async with connect(target, timeout, log) as (client, _):
                     problem = await _try_answer(client, answer, timeout)
             if problem:

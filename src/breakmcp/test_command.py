@@ -12,7 +12,6 @@ from breakmcp.audit import verify_keys
 from breakmcp.batch import plan_jobs
 from breakmcp.budget import Budget
 from breakmcp.cases import Case, CaseError, load_cases, save_cases
-from breakmcp.connect import fetch_tools
 from breakmcp.generate import case_writer
 from breakmcp.generate_command import fill_case_file
 from breakmcp.grades import load_traces
@@ -29,6 +28,7 @@ from breakmcp.scorecard import print_scores
 from breakmcp.screen import working
 from breakmcp.servers import Server
 from breakmcp.trace import format_cost, new_trace_folder
+from breakmcp.workspace import tools_of
 
 
 # Not named test_..., which pytest would take for a test.
@@ -40,12 +40,15 @@ def run_test(options: argparse.Namespace, server: Server) -> int:
     if not path.parent.is_dir():
         raise CaseError(f"there is no folder '{path.parent}'")
     Budget(options.max_cost, options.model)  # Before asking for a key.
+    if options.files:
+        describe_files(options.files)
+    # Check the server before asking for a key.
+    tools = tools_of(server, options.files, options.timeout)
+    guard_writes(tools, None, options.files, options.allow_writes)
     options.model = load_keys(options.model)
     # Writing the cases and running them share one limit.
     budget = Budget(options.max_cost, options.model)
     connect_model(options.model, [])  # Fails now if there's no API key.
-    tools = asyncio.run(fetch_tools(server, options.timeout))
-    guard_writes(tools, None, options.files, options.allow_writes)
 
     if path.exists():
         print(f"Using the cases in {path}")
@@ -144,10 +147,11 @@ def _print_gaps(
     cases: Sequence[Case], outdated: set[int], tools: Sequence[Tool], path: Path
 ) -> None:
     """Say what the scores don't cover, so they don't look better than they are."""
+    # A missing_info case never uses its tool, so it doesn't count.
     tested = {
         case.expected_tool
         for number, case in enumerate(cases, start=1)
-        if number not in outdated
+        if number not in outdated and case.kind != "missing_info"
     }
     untested = [t.name for t in tools if t.name not in tested and not is_deprecated(t)]
     print()
