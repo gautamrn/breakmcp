@@ -1,0 +1,5 @@
+Weekly meeting, March 4
+
+- Jane will finish the signup page by Friday.
+- John is moving the database on Tuesday night.
+- We still need a name for the spring release.

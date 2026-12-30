@@ -1,0 +1,100 @@
+# Every server in the benchmark. Local servers are installed into .cache/pkgs and
+# started by launch.py inside a fresh temporary copy of their fixture.
+# {cwd} is that copy. {site} is the local web server for fixtures/site.
+# at_once limits parallel batches. cost_factor raises each batch's spending limit.
+site_port: 8765
+
+servers:
+  filesystem:
+    title: Filesystem
+    npm: "@modelcontextprotocol/server-filesystem"
+    version: 2.6.0
+    args: ["--allow-unconfirmed-delete", "{cwd}"]
+    fixture: filesystem
+
+  memory:
+    title: Memory
+    npm: "@modelcontextprotocol/server-memory"
+    version: 2.2.4
+    env: {MEMORY_FILE_PATH: "{cwd}/memory.jsonl"}
+    fixture: memory
+
+  git:
+    title: Git
+    pypi: mcp-server-git
+    version: "2026.12.25"
+    args: ["--repository", "{cwd}"]
+    fixture: git
+
+  sqlite:
+    title: SQLite
+    pypi: mcp-server-sqlite
+    version: "2025.4.25"
+    # The last release of this archived server needs the 1.x MCP SDK.
+    with: ["mcp<2"]
+    args: ["--db-path", "{cwd}/shop.db"]
+    fixture: sqlite
+
+  excel:
+    title: Excel
+    pypi: excel-mcp-server
+    version: 2.6.6
+    args: ["stdio", "--allow-dir", "{cwd}", "--tools", "workbooks,sheets,data"]
+    fixture: excel
+
+  everything:
+    title: Everything
+    npm: "@modelcontextprotocol/server-everything"
+    version: 2.5.1
+    args: ["stdio"]
+    env: {GZIP_ALLOWED_DOMAINS: "example.com", BENCH_STAGE: "demo"}
+    bare_env: true
+
+  time:
+    title: Time
+    pypi: mcp-server-time
+    version: "2026.12.25"
+    args: ["--local-timezone", "America/New_York"]
+
+  fetch:
+    title: Fetch
+    pypi: mcp-server-fetch
+    version: "2026.12.25"
+    args: ["--allow-private-ips", "--no-readability-js", "--allowed-hosts", "127.0.0.1"]
+    site: true
+
+  wikipedia:
+    title: Wikipedia
+    pypi: wikipedia-mcp
+    version: 2.0.1
+    args: ["--transport", "stdio", "--language", "en", "--log-level", "ERROR"]
+
+  chrome:
+    title: Chrome DevTools
+    npm: chrome-devtools-mcp
+    version: 1.17.0
+    args:
+      - --headless
+      - --isolated
+      - --no-usage-statistics
+      - --no-performance-crux
+      - --no-javascript-evaluation
+      - --no-file-navigations
+      - --no-category-performance
+      - --no-category-memory
+      - --no-category-debugging
+      - "--allowed-url-pattern={site}/*"
+      - "--workspace={cwd}"
+    site: true
+    at_once: 4
+
+  learn:
+    title: Microsoft Learn
+    url: https://learn.microsoft.com/api/mcp
+    cost_factor: 3
+
+  openai-docs:
+    title: OpenAI Docs
+    url: https://developers.openai.com/mcp
+    # Searches without a limit can return hundreds of thousands of characters.
+    cost_factor: 8

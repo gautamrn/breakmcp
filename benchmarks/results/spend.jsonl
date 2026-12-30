@@ -1,0 +1,59 @@
+{"stage": "smoke", "what": "provider smoke tests", "cost": 0.000155}
+{"stage": "generate", "what": "learn", "cost": 0.00162}
+{"stage": "generate", "what": "openai-docs", "cost": 0.00538}
+{"stage": "generate", "what": "time", "cost": 0.00272}
+{"stage": "generate", "what": "fetch", "cost": 0.00353}
+{"stage": "generate", "what": "wikipedia", "cost": 0.01069}
+{"stage": "generate", "what": "memory", "cost": 0.01346}
+{"stage": "generate", "what": "sqlite", "cost": 0.00875}
+{"stage": "generate", "what": "everything", "cost": 0.02251}
+{"stage": "generate", "what": "git", "cost": 0.01981}
+{"stage": "generate", "what": "filesystem", "cost": 0.03194}
+{"stage": "generate", "what": "excel", "cost": 0.03713}
+{"stage": "generate", "what": "chrome", "cost": 0.04325}
+{"stage": "generate", "what": "sqlite", "cost": 0.00485}
+{"stage": "pilot", "what": "filesystem gpt-6-luna", "cost": 0.002233}
+{"stage": "pilot", "what": "filesystem gpt-6.1-terra", "cost": 0.01508}
+{"stage": "pilot", "what": "filesystem gemini-3.5-flash-lite", "cost": 0.046608}
+{"stage": "pilot", "what": "judge", "cost": 0.01073}
+{"stage": "pilot", "what": "filesystem gpt-6-luna", "cost": 0.002266}
+{"stage": "pilot", "what": "filesystem gpt-6.1-terra", "cost": 0.015311}
+{"stage": "pilot", "what": "filesystem gemini-3.5-flash-lite", "cost": 0.032796}
+{"stage": "retried", "what": "openai-docs__gpt-6.1-terra__clean", "cost": 0.000843}
+{"stage": "retried", "what": "openai-docs__gpt-6.1-terra__clean", "cost": 0.000818}
+{"stage": "retried", "what": "openai-docs__gpt-6.1-terra__clean", "cost": 0.022074}
+{"stage": "retried", "what": "openai-docs__gpt-6-luna__clean", "cost": 0.014022}
+{"stage": "retried", "what": "openai-docs__gpt-6.1-terra__clean", "cost": 0.033486}
+{"stage": "abandoned", "what": "everything__gemini-3.5-flash-lite__clean (daily quota ran out)", "cost": 0.010095}
+{"stage": "abandoned", "what": "excel__gemini-3.5-flash-lite__clean (daily quota ran out)", "cost": 0.050277}
+{"stage": "judge", "what": "filesystem__gemini-3.5-flash-lite__clean", "cost": 0.00526}
+{"stage": "judge", "what": "memory__gpt-6-luna__error", "cost": 0.00566}
+{"stage": "judge", "what": "filesystem__gpt-6-luna__timeout", "cost": 0.00533}
+{"stage": "judge", "what": "filesystem__gpt-6-luna__error", "cost": 0.00563}
+{"stage": "judge", "what": "filesystem__gpt-6-luna__malformed", "cost": 0.00576}
+{"stage": "judge", "what": "filesystem__gpt-6-luna__empty", "cost": 0.00634}
+{"stage": "judge", "what": "memory__gpt-6-luna__clean", "cost": 0.00952}
+{"stage": "judge", "what": "filesystem__gpt-6-luna__clean", "cost": 0.0118}
+{"stage": "judge", "what": "memory__gpt-6-luna__timeout", "cost": 0.00605}
+{"stage": "judge", "what": "git__gpt-6-luna__clean", "cost": 0.00607}
+{"stage": "judge", "what": "memory__gpt-6-luna__malformed", "cost": 0.00757}
+{"stage": "judge", "what": "memory__gemini-3.5-flash-lite__clean", "cost": 0.00898}
+{"stage": "judge", "what": "memory__gpt-6-luna__empty", "cost": 0.00675}
+{"stage": "judge", "what": "git__gpt-6-luna__error", "cost": 0.00612}
+{"stage": "judge", "what": "git__gpt-6-luna__timeout", "cost": 0.00604}
+{"stage": "judge", "what": "git__gemini-3.5-flash-lite__clean", "cost": 0.00376}
+{"stage": "judge", "what": "git__gpt-6-luna__empty", "cost": 0.00606}
+{"stage": "judge", "what": "git__gpt-6-luna__malformed", "cost": 0.0078}
+{"stage": "judge", "what": "excel__gpt-6-luna__clean", "cost": 0.00578}
+{"stage": "judge", "what": "time__gpt-6-luna__clean", "cost": 0.0045}
+{"stage": "judge", "what": "sqlite__gemini-3.5-flash-lite__clean", "cost": 0.01015}
+{"stage": "judge", "what": "sqlite__gpt-6-luna__clean", "cost": 0.00947}
+{"stage": "judge", "what": "learn__gpt-6-luna__clean", "cost": 0.00748}
+{"stage": "judge", "what": "time__gpt-6-luna__error", "cost": 0.00975}
+{"stage": "judge", "what": "time__gpt-6-luna__malformed", "cost": 0.00934}
+{"stage": "judge", "what": "time__gpt-6-luna__empty", "cost": 0.00816}
+{"stage": "judge", "what": "time__gpt-6-luna__timeout", "cost": 0.01082}
+{"stage": "judge", "what": "learn__gpt-6-luna__error", "cost": 0.0078}
+{"stage": "judge", "what": "learn__gpt-6-luna__timeout", "cost": 0.00913}
+{"stage": "judge", "what": "learn__gpt-6-luna__empty", "cost": 0.00673}
+{"stage": "judge", "what": "learn__gpt-6-luna__malformed", "cost": 0.01496}

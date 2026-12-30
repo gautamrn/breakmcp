@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><link rel="icon" href="data:,"><title>Lakeside Library</title></head>
+<body>
+<h1>Lakeside Library</h1>
+<p>The Lakeside Library lends books, maps and board games to everyone in town.</p>
+<p>Opening hours are 9:00 to 18:00 from Tuesday to Saturday.</p>
+<nav><a href="/events.html">Events</a> <a href="/contact.html">Contact</a></nav>
+<form onsubmit="event.preventDefault(); document.getElementById('out').textContent='Request received';">
+<label for="member">Member name</label><input id="member" name="member">
+<label for="branch">Branch</label>
+<select id="branch" name="branch"><option>Harbor</option><option>Hilltop</option></select>
+<button type="submit">Reserve a room</button>
+</form>
+<p id="out"></p>
+<script>console.warn("Catalog sync is delayed"); console.log("Home page ready"); fetch("/catalog.json");</script>
+</body>
+</html>

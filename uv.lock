@@ -74,7 +74,6 @@ name = "breakmcp"
 version = "0.14.0"
 source = { editable = "." }
 dependencies = [
-    { name = "anthropic" },
     { name = "google-genai" },
     { name = "httpx2" },
     { name = "jsonschema" },
@@ -87,14 +86,19 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+claude = [
+    { name = "anthropic" },
+]
 dev = [
+    { name = "anthropic" },
     { name = "pytest" },
     { name = "ruff" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", specifier = ">=2,<3" },
+    { name = "anthropic", marker = "extra == 'claude'", specifier = ">=2,<3" },
+    { name = "breakmcp", extras = ["claude"], marker = "extra == 'dev'" },
     { name = "google-genai", specifier = ">=3.12,<4" },
     { name = "httpx2", specifier = ">=2.18,<3" },
     { name = "jsonschema", specifier = ">=4,<5" },
@@ -107,7 +111,7 @@ requires-dist = [
     { name = "rich", specifier = ">=14,<16" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17,<0.18" },
 ]
-provides-extras = ["dev"]
+provides-extras = ["claude", "dev"]
 
 [[package]]
 name = "certifi"

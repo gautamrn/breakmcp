@@ -75,6 +75,21 @@ def test_page_charts_broken_tools_apart(tmp_path):
     assert "<h2>What went wrong</h2>" not in page
 
 
+def test_page_tells_models_apart(tmp_path):
+    save(tmp_path / "runs")
+    save(tmp_path / "other")
+    path = tmp_path / "other" / "case-001-run-1.json"
+    trace = json.loads(path.read_text(encoding="utf-8")) | {"model": "other-model"}
+    path.write_text(json.dumps(trace), encoding="utf-8")
+
+    page = make_page(tmp_path, str(tmp_path / "other"))
+
+    assert "1 case · 2 runs" in page
+    assert "<th>Model</th>" in page
+    assert "<td>other-model</td>" in page
+    assert "demo 1.0 with other-model" in page
+
+
 def test_page_shows_false_claims_that_the_judge_found(tmp_path):
     save(tmp_path / "runs", wrote=False)
     verdicts = {"case-001-run-1": Verdict(True, False, "It never locked anything.")}

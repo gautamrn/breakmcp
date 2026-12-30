@@ -1,0 +1,23 @@
+# Workbooks built from this file.
+sales.xlsx:
+  Orders:
+    - [Region, Product, Units, Revenue]
+    - [North, Kettle, 40, 1600]
+    - [South, Toaster, 25, 1250]
+    - [East, Kettle, 55, 2200]
+    - [West, Blender, 18, 1440]
+    - [South, Blender, 30, 2400]
+  Targets:
+    - [Region, Target]
+    - [North, 1500]
+    - [South, 3000]
+    - [East, 2500]
+  Scratch:
+    - [Note]
+    - [old draft numbers]
+inventory.xlsx:
+  Stock:
+    - [Item, Shelf, Count]
+    - [Kettle, A1, 120]
+    - [Toaster, B2, 64]
+    - [Blender, C3, 80]

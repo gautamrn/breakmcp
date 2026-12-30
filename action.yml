@@ -57,7 +57,8 @@ runs:
         "$PYTHON" -m venv --clear "$venv"
         bin="$venv/bin"
         if [ ! -d "$bin" ]; then bin="$venv/Scripts"; fi
-        "$bin/python" -m pip install --quiet "$SOURCE"
+        # The Action can't ask for extras later, so Claude support comes with it.
+        "$bin/python" -m pip install --quiet "${SOURCE}[claude]"
         echo "bin=$bin" >> "$GITHUB_OUTPUT"
 
     # Failures are only noted here, so the comment is posted before the job fails.

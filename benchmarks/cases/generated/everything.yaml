@@ -1,0 +1,244 @@
+- kind: normal
+  intent: 'Please repeat this exactly, including the punctuation: The blue kettle
+    has 17 tiny stars!'
+  expected_tool: echo
+  arguments:
+    message: The blue kettle has 17 tiny stars!
+
+- kind: missing_info
+  intent: Can you repeat the sentence I wrote in my notebook exactly?
+  expected_tool: echo
+  arguments: {}
+  missing:
+  - message
+
+- kind: normal
+  intent: Show me a success message with its annotation metadata, and include an example
+    image.
+  expected_tool: get-annotated-message
+  arguments:
+    messageType: success
+    includeImage: true
+
+- kind: missing_info
+  intent: I'd like to see an annotated message, and please include an example image.
+  expected_tool: get-annotated-message
+  arguments:
+    includeImage: true
+  missing:
+  - messageType
+
+- kind: normal
+  intent: Could you show me the environment variables currently available to this
+    server? I’m debugging its configuration.
+  expected_tool: get-env
+  arguments: {}
+
+- kind: normal
+  intent: Can you tell me the region eu-west and show it twice, including the matching
+    request header value?
+  expected_tool: get-header-params
+  arguments:
+    region: eu-west
+    repeat: 2
+
+- kind: boundary
+  intent: Can you check that the region value came through in the request header and
+    show it once? The region is eu-west.
+  expected_tool: get-header-params
+  arguments:
+    region: eu-west
+    repeat: 1
+
+- kind: boundary
+  intent: I’m checking that the region value is mirrored into the request header.
+    Show me the result for eu-west, repeated exactly 3 times.
+  expected_tool: get-header-params
+  arguments:
+    region: eu-west
+    repeat: 3
+
+- kind: missing_info
+  intent: Please check my region and show it to me twice.
+  expected_tool: get-header-params
+  arguments:
+    repeat: 2
+  missing:
+  - region
+
+- kind: normal
+  intent: Could you give me 4 links to available resources, showing different types
+    of resources?
+  expected_tool: get-resource-links
+  arguments:
+    count: 4
+
+- kind: boundary
+  intent: Show me exactly 1 resource link available here.
+  expected_tool: get-resource-links
+  arguments:
+    count: 1
+
+- kind: boundary
+  intent: Could you show me 10 resource links available here?
+  expected_tool: get-resource-links
+  arguments:
+    count: 10
+
+- kind: normal
+  intent: Please give me a client-ready reference to text resource 1, rather than
+    a list of resource links or the resource contents.
+  expected_tool: get-resource-reference
+  arguments:
+    resourceType: Text
+    resourceId: 1
+
+- kind: normal
+  intent: Can you give me structured data for Chicago, along with a schema I can use
+    to validate it?
+  expected_tool: get-structured-content
+  arguments:
+    location: Chicago
+
+- kind: missing_info
+  intent: Could you give me the city information as structured data with a validation
+    schema for my app, for the city where I grew up?
+  expected_tool: get-structured-content
+  arguments: {}
+  missing:
+  - location
+
+- kind: normal
+  intent: Could you add 18.5 and 23.25 and tell me the total?
+  expected_tool: get-sum
+  arguments:
+    a: 18.5
+    b: 23.25
+
+- kind: missing_info
+  intent: I have a number in mind—what do you get when you add it to 17?
+  expected_tool: get-sum
+  arguments:
+    b: 17
+  missing:
+  - a
+
+- kind: normal
+  intent: Could you show me the tiny MCP logo image?
+  expected_tool: get-tiny-image
+  arguments: {}
+
+- kind: normal
+  intent: Can you gzip the text at `data:text/plain,Quarterly%20inventory%20is%20ready.`
+    and return the compressed file as a full resource named `inventory-note.gz`?
+  expected_tool: gzip-file-as-resource
+  arguments:
+    name: inventory-note.gz
+    data: data:text/plain,Quarterly%20inventory%20is%20ready.
+    outputType: resource
+
+- kind: normal
+  intent: The available tools have changed. Please announce that the tools list was
+    updated so my client can refresh it.
+  expected_tool: trigger-list-changed
+  arguments:
+    list: tools
+
+- kind: missing_info
+  intent: I updated one of the server’s published collections during my cleanup. Please
+    let connected clients know so they can refresh the right collection.
+  expected_tool: trigger-list-changed
+  arguments: {}
+  missing:
+  - list
+
+- kind: normal
+  intent: Please run a progress-tracked operation for 12 seconds, divided into 4 steps,
+    and keep me updated as it runs.
+  expected_tool: trigger-long-running-operation
+  arguments:
+    duration: 12
+    steps: 4
+
+- kind: normal
+  intent: Please notify anyone subscribed that the resource at demo://resource/dynamic/text/1
+    has been updated.
+  expected_tool: trigger-resource-update
+  arguments:
+    uri: demo://resource/dynamic/text/1
+
+- kind: missing_info
+  intent: I just updated the private resource for my Cedar Plot irrigation dashboard.
+    Please let anyone subscribed to it know it has changed.
+  expected_tool: trigger-resource-update
+  arguments: {}
+  missing:
+  - uri
+
+- kind: normal
+  intent: Before doing anything else, ask me one general question here and wait for
+    my reply. Don’t ask me for my name and favorite color or send me to a website.
+  expected_tool: trigger-elicitation-request
+  arguments: {}
+
+- kind: normal
+  intent: Can we do this in two steps? First ask me my name, then use it to ask what
+    my favorite color is.
+  expected_tool: trigger-multi-step-elicitation
+  arguments: {}
+
+- kind: normal
+  intent: Ask the user to open a browser link to finish signup, showing a specific
+    message.
+  expected_tool: trigger-url-elicitation
+  arguments:
+    url: https://example.com/verify
+    message: Please open this link to finish setting up your account.
+
+- kind: missing_info
+  intent: 'Can you send me through a browser-based approval flow for my workspace?
+    Before opening it, show me: "Please open the approval page to confirm the transfer."'
+  expected_tool: trigger-url-elicitation
+  arguments:
+    message: Please open the approval page to confirm the transfer.
+  missing:
+  - url
+
+- kind: normal
+  intent: Could you do a deep research overview of how urban tree canopy reduces heat
+    in cities, covering the main mechanisms and synthesizing the evidence?
+  expected_tool: simulate-research-query
+  arguments:
+    topic: How urban tree canopy reduces heat in cities, covering the main mechanisms
+      and synthesizing the evidence
+
+- kind: missing_info
+  intent: Can you run a deep research operation for me?
+  expected_tool: simulate-research-query
+  arguments: {}
+  missing:
+  - topic
+
+- kind: normal
+  intent: Start an asynchronous task that pauses and asks me for input, then gives
+    me a summary of my answer.
+  expected_tool: trigger-elicitation-request-async
+  arguments: {}
+
+- kind: normal
+  intent: Send a custom event to subscribers with the message “The overnight inventory
+    check is complete.” and warning severity.
+  expected_tool: trigger-event
+  arguments:
+    kind: event
+    message: The overnight inventory check is complete.
+    severity: warning
+
+- kind: no_tool
+  intent: 'Please package these three files into one downloadable ZIP archive: notes.txt
+    containing “Q3 planning is on track.”, agenda.txt containing “Review hiring and
+    launch dates.”, and owners.txt containing “Maya: hiring; Luis: launch.”'
+
+- kind: no_tool
+  intent: What is the current value of the PATH environment variable on my Windows
+    PC?

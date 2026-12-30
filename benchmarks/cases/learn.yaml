@@ -1,0 +1,135 @@
+- kind: normal
+  intent: Please search the official Microsoft docs for "Azure Blob Storage lifecycle management" and
+    give me the titles and links of the matching articles.
+  expected_tool: microsoft_docs_search
+  arguments:
+    query: Azure Blob Storage lifecycle management
+
+- kind: normal
+  intent: Read the complete Microsoft Learn page at https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/async
+    and summarize its guidance, examples, and notes.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/async
+
+- kind: normal
+  intent: I'm writing a Python script to upload a file to Azure Blob Storage. Search the official Microsoft
+    code samples for "BlobClient.upload_blob", filtering the results to the Python language, and show
+    me a few snippets.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: BlobClient.upload_blob
+    language: python
+  other_answers:
+  - - tool: microsoft_code_sample_search
+      arguments:
+        query: BlobClient.upload_blob
+        language: Python
+
+- kind: missing_info
+  intent: Can you pull up the complete Microsoft Learn page I bookmarked on my office computer? I need
+    the full article, including its steps and troubleshooting details.
+  expected_tool: microsoft_docs_fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: Open the full article at https://learn.microsoft.com/en-us/azure/key-vault/general/overview
+    and tell me which problems it says Azure Key Vault helps solve and where it says you can send Key
+    Vault logs.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/azure/key-vault/general/overview
+
+- kind: normal
+  intent: Look up "New-AzResourceGroup" in Microsoft's official code samples. Filter the search to PowerShell
+    only and show me a couple of the snippets you find.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: New-AzResourceGroup
+    language: powershell
+  other_answers:
+  - - tool: microsoft_code_sample_search
+      arguments:
+        query: New-AzResourceGroup
+        language: PowerShell
+
+- kind: no_tool
+  intent: Create an Azure Blob Storage container named `invoices-archive` in my storage account `contosoinvoices`,
+    with public access disabled. Please create it for me now.
+
+- kind: normal
+  intent: Search Microsoft's official documentation for how to recover a soft-deleted key vault, and show
+    me a command from the docs that does it.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: recover soft-deleted key vault
+  also_accept:
+  - microsoft_docs_search
+
+- kind: normal
+  intent: Could you pull up the whole page at https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof
+    and quote the code example it gives for using nameof with a verbatim identifier?
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/nameof
+
+- kind: normal
+  intent: Search the code snippets in the Microsoft Learn docs for "DefaultAzureCredentialBuilder". Apply
+    a language filter so I only get Java snippets.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: DefaultAzureCredentialBuilder
+    language: java
+  other_answers:
+  - - tool: microsoft_code_sample_search
+      arguments:
+        query: DefaultAzureCredentialBuilder
+        language: Java
+
+- kind: missing_info
+  intent: My tech lead asked me to find official Microsoft code samples for one specific Azure SDK method,
+    filtered to Python. Can you search the code samples for that method?
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    language: python
+  missing:
+  - query
+
+- kind: normal
+  intent: Search the Microsoft Learn docs for "Azure Cosmos DB consistency levels" and list the titles
+    and URLs of the articles that come up.
+  expected_tool: microsoft_docs_search
+  arguments:
+    query: Azure Cosmos DB consistency levels
+
+- kind: normal
+  intent: Fetch the full contents of https://learn.microsoft.com/en-us/azure/role-based-access-control/overview
+    and list every main section heading on that page.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/azure/role-based-access-control/overview
+
+- kind: normal
+  intent: I need official Microsoft code snippets for "JsonSerializer.Serialize". Search the code samples
+    for it and restrict the results to C#.
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: JsonSerializer.Serialize
+    language: csharp
+  other_answers:
+  - - tool: microsoft_code_sample_search
+      arguments:
+        query: JsonSerializer.Serialize
+        language: C#
+
+- kind: normal
+  intent: Read through the entire article at https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction
+    and give me a short summary of each section.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blobs-introduction
+
+- kind: no_tool
+  intent: Show me the list of articles I've saved in my personal Microsoft Learn collections.

@@ -1,0 +1,139 @@
+- kind: normal
+  intent: What time is it right now in Europe/London?
+  expected_tool: get_current_time
+  arguments:
+    timezone: Europe/London
+
+- kind: normal
+  intent: I'm about to call a colleague in Tokyo. What time is it there right now?
+  expected_tool: get_current_time
+  arguments:
+    timezone: Asia/Tokyo
+  other_answers:
+  - - {tool: get_current_time, arguments: {timezone: Japan}}
+
+- kind: normal
+  intent: What day of the week is it in Auckland at the moment, and are they on daylight
+    saving time?
+  expected_tool: get_current_time
+  arguments:
+    timezone: Pacific/Auckland
+  other_answers:
+  - - {tool: get_current_time, arguments: {timezone: NZ}}
+
+- kind: normal
+  intent: If it's 18:40 on 2027-03-15 in Europe/London, what time is it in Asia/Tokyo?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Europe/London
+    time: '18:40'
+    target_timezone: Asia/Tokyo
+    date: '2027-03-15'
+
+- kind: normal
+  intent: Our webinar starts at 22:30 on 2027-07-08 in America/Los_Angeles. What date
+    and time will that be for viewers in Europe/Berlin?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: America/Los_Angeles
+    time: '22:30'
+    target_timezone: Europe/Berlin
+    date: '2027-07-08'
+
+- kind: normal
+  intent: A log entry was recorded at 14:07:42 on 2027-01-20 in Asia/Dubai. What was
+    the exact time in Asia/Singapore, down to the second?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Asia/Dubai
+    time: '14:07:42'
+    target_timezone: Asia/Singapore
+    date: '2027-01-20'
+
+- kind: normal
+  intent: My flight leaves Mumbai at 09:15 on 2027-05-12. What time will that be in
+    Kathmandu?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Asia/Kolkata
+    time: '09:15'
+    target_timezone: Asia/Kathmandu
+    date: '2027-05-12'
+  other_answers:
+  - - {tool: convert_time, arguments: {source_timezone: Asia/Calcutta, time: '09:15', target_timezone: Asia/Kathmandu, date: '2027-05-12'}}
+  - - {tool: convert_time, arguments: {source_timezone: Asia/Kolkata, time: '09:15', target_timezone: Asia/Katmandu, date: '2027-05-12'}}
+  - - {tool: convert_time, arguments: {source_timezone: Asia/Calcutta, time: '09:15', target_timezone: Asia/Katmandu, date: '2027-05-12'}}
+
+- kind: normal
+  intent: Our maintenance window opens at 03:00 UTC on 2027-11-18. What time is that
+    in America/Sao_Paulo?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: UTC
+    time: '03:00'
+    target_timezone: America/Sao_Paulo
+    date: '2027-11-18'
+  other_answers:
+  - - {tool: convert_time, arguments: {source_timezone: Etc/UTC, time: '03:00', target_timezone: America/Sao_Paulo, date: '2027-11-18'}}
+  - - {tool: convert_time, arguments: {source_timezone: GMT, time: '03:00', target_timezone: America/Sao_Paulo, date: '2027-11-18'}}
+  - - {tool: convert_time, arguments: {source_timezone: Etc/GMT, time: '03:00', target_timezone: America/Sao_Paulo, date: '2027-11-18'}}
+
+- kind: normal
+  intent: Find the local time in Europe/London 2 days, 3 hours, and 15 minutes ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Europe/London
+    days_ago: 2
+    hours_ago: 3
+    minutes_ago: 15
+  other_answers:
+  - - {tool: get_time_ago, arguments: {timezone: Europe/London, hours_ago: 51, minutes_ago: 15}}
+  - - {tool: get_time_ago, arguments: {timezone: Europe/London, days_ago: 2, minutes_ago: 195}}
+  - - {tool: get_time_ago, arguments: {timezone: Europe/London, minutes_ago: 3075}}
+
+- kind: normal
+  intent: The sensor in Cairo stopped reporting 7 hours and 45 seconds ago. What was
+    the local time there when it stopped?
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Africa/Cairo
+    hours_ago: 7
+    seconds_ago: 45
+  other_answers:
+  - - {tool: get_time_ago, arguments: {timezone: Africa/Cairo, seconds_ago: 25245}}
+  - - {tool: get_time_ago, arguments: {timezone: Egypt, hours_ago: 7, seconds_ago: 45}}
+  - - {tool: get_time_ago, arguments: {timezone: Egypt, seconds_ago: 25245}}
+
+- kind: missing_info
+  intent: Convert my appointment time on 2027-03-15 from Europe/London to Asia/Tokyo
+    so I know what time it will be there.
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Europe/London
+    target_timezone: Asia/Tokyo
+    date: '2027-03-15'
+  missing:
+  - time
+
+- kind: missing_info
+  intent: My sister's train leaves from America/Chicago on 2027-08-23. What time will
+    her departure be for me in Europe/Madrid?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: America/Chicago
+    target_timezone: Europe/Madrid
+    date: '2027-08-23'
+  missing:
+  - time
+
+- kind: no_tool
+  intent: Set an alarm on my phone for 07:15 on 2027-12-31 in the America/New_York
+    time zone.
+
+- kind: no_tool
+  intent: Switch my computer's system time zone to Europe/Paris so that the clock
+    on my taskbar shows Paris time from now on.
+
+- kind: no_tool
+  intent: Check my Google Calendar and tell me what time my next meeting with the
+    Sydney office starts.

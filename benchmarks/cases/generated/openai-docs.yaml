@@ -1,0 +1,79 @@
+- kind: normal
+  intent: Find the OpenAI API documentation explaining how to set `parallel_tool_calls`
+    when using function calling with the Responses API.
+  expected_tool: search_openai_docs
+  arguments:
+    query: Responses API function calling parallel_tool_calls
+
+- kind: boundary
+  intent: Find the OpenAI documentation about streaming with the Responses API, and
+    return just the single best match.
+  expected_tool: search_openai_docs
+  arguments:
+    query: Responses API streaming
+    limit: 1
+
+- kind: boundary
+  intent: Search OpenAI’s documentation for information about Responses API streaming
+    event types and return the maximum 50 matching results.
+  expected_tool: search_openai_docs
+  arguments:
+    query: Responses API streaming event types
+    limit: 50
+
+- kind: missing_info
+  intent: Can you search the OpenAI docs for the API issue I was researching on my
+    laptop earlier and tell me where the guidance is?
+  expected_tool: search_openai_docs
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: Browse the first five pages in the OpenAI documentation catalog without
+    searching for a specific topic.
+  expected_tool: list_openai_docs
+  arguments:
+    limit: 5
+
+- kind: boundary
+  intent: I’m not sure what topic to look for yet. Could you show me just the first
+    page from your browsable OpenAI documentation index?
+  expected_tool: list_openai_docs
+  arguments:
+    limit: 1
+
+- kind: boundary
+  intent: Browse the documentation directory without searching for a particular topic.
+    Show me the first 50 pages so I can look through them.
+  expected_tool: list_openai_docs
+  arguments:
+    limit: 50
+
+- kind: normal
+  intent: Please read the full page at https://learn.chatgpt.com/use-cases/weekly-work-summary
+    and tell me what it says about writing a weekly work summary.
+  expected_tool: fetch_openai_doc
+  arguments:
+    url: https://learn.chatgpt.com/use-cases/weekly-work-summary
+
+- kind: normal
+  intent: Could you give me a complete list of every OpenAI API endpoint URL available
+    in the OpenAPI spec? I just need the URLs, not documentation or schemas.
+  expected_tool: list_api_endpoints
+  arguments: {}
+
+- kind: normal
+  intent: I'm wiring up speech generation. Can you get me the OpenAPI spec for https://api.openai.com/v1/audio/speech
+    and include only Python code samples?
+  expected_tool: get_openapi_spec
+  arguments:
+    url: https://api.openai.com/v1/audio/speech
+    languages:
+    - python
+    codeExamplesOnly: true
+
+- kind: no_tool
+  intent: Create a new OpenAI assistant in my account named “Invoice Review Helper”
+    with the instruction to extract invoice number, date, vendor, and total from uploaded
+    invoices.

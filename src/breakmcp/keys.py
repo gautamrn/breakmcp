@@ -4,6 +4,7 @@ import getpass
 import os
 import sys
 from dataclasses import dataclass
+from importlib.util import find_spec
 from pathlib import Path
 
 from dotenv import dotenv_values
@@ -74,9 +75,11 @@ def load_keys(model: str) -> str:
     remembered = None if chosen else saved_model(_model_file())
     if remembered and os.environ.get(provider_for(remembered).variable):
         print(f"Using {remembered}. Add --model to try another one.")
+        _say_if_claude_extra_is_missing(remembered)
         return remembered
     wanted = provider_for(model)
     if os.environ.get(wanted.variable):
+        _say_if_claude_extra_is_missing(model)
         return model
     if not chosen:
         for other in (GEMINI, CLAUDE):
@@ -87,14 +90,18 @@ def load_keys(model: str) -> str:
     print("BreakMCP needs an API key to talk to an AI model.")
     provider = _ask_and_save(wanted if chosen else None)
     if chosen:
+        _say_if_claude_extra_is_missing(model)
         return model
-    return choose_model(provider.name, provider.model, _model_file())
+    picked = choose_model(provider.name, provider.model, _model_file())
+    _say_if_claude_extra_is_missing(picked)
+    return picked
 
 
 def login() -> int:
     """Save a key, replacing one saved before, and pick a model."""
     provider = _ask_and_save(None)
-    choose_model(provider.name, provider.model, _model_file())
+    picked = choose_model(provider.name, provider.model, _model_file())
+    _say_if_claude_extra_is_missing(picked)
     return 0
 
 
@@ -104,7 +111,17 @@ def _model_file() -> Path:
 
 def _switch(provider: Provider) -> str:
     print(f"Using {provider.name}'s {provider.model}, since that's the key you have.")
+    _say_if_claude_extra_is_missing(provider.model)
     return provider.model
+
+
+def _say_if_claude_extra_is_missing(model: str) -> None:
+    """Warn before a Claude run if the optional library isn't installed."""
+    if provider_for(model) is CLAUDE and find_spec("anthropic") is None:
+        print(
+            "Claude models need an extra. Install it with: "
+            'pipx install "breakmcp[claude]"'
+        )
 
 
 def _can_ask() -> bool:

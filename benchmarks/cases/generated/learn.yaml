@@ -1,0 +1,36 @@
+- kind: normal
+  intent: Find official Microsoft documentation explaining how Azure Blob Storage
+    lifecycle management works, including rule filters and actions for tiering or
+    deleting blobs.
+  expected_tool: microsoft_docs_search
+  arguments:
+    query: official Microsoft documentation Azure Blob Storage lifecycle management
+      rule filters actions tiering deleting blobs
+
+- kind: normal
+  intent: Read the complete Microsoft Learn page about the C# async keyword and summarize
+    its guidance, examples, and notes.
+  expected_tool: microsoft_docs_fetch
+  arguments:
+    url: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/keywords/async
+
+- kind: missing_info
+  intent: Can you pull up the complete Microsoft Learn page I bookmarked on my office
+    computer? I need the full article, including its steps and troubleshooting details.
+  expected_tool: microsoft_docs_fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: I’m writing a Python script to upload a file to Azure Blob Storage. Can
+    you find an official Microsoft code example that uses the Azure Blob Storage Python
+    SDK and `BlobClient.upload_blob`?
+  expected_tool: microsoft_code_sample_search
+  arguments:
+    query: Azure Blob Storage Python SDK upload a file using BlobClient.upload_blob
+    language: python
+
+- kind: no_tool
+  intent: Create an Azure Blob Storage container named `invoices-archive` in the `eastus`
+    region, with public access disabled and cool access tier enabled.

@@ -1,0 +1,220 @@
+- kind: normal
+  intent: Could you look up Wikipedia pages matching “Voyager 1” and show me up to
+    4 results?
+  expected_tool: search_wikipedia
+  arguments:
+    query: Voyager 1
+    limit: 4
+  also_accept:
+  - wikipedia_search_wikipedia
+
+- kind: missing_info
+  intent: Could you look up that topic I told you about yesterday on Wikipedia and
+    show me up to 3 results?
+  expected_tool: search_wikipedia
+  arguments:
+    limit: 3
+  missing:
+  - query
+
+- kind: normal
+  intent: Could you search Wikipedia for “Apollo 11” and show me no more than 3 matching
+    articles?
+  expected_tool: wikipedia_search_wikipedia
+  arguments:
+    query: Apollo 11
+    limit: 3
+  also_accept:
+  - search_wikipedia
+
+- kind: normal
+  intent: Can you check whether Wikipedia is reachable and tell me the connection
+    details, like the API address and response time?
+  expected_tool: test_wikipedia_connectivity
+  arguments: {}
+  also_accept:
+  - wikipedia_test_wikipedia_connectivity
+
+- kind: normal
+  intent: Can you check whether the English Wikipedia API is reachable and tell me
+    its endpoint, site information, and response time?
+  expected_tool: wikipedia_test_wikipedia_connectivity
+  arguments: {}
+  also_accept:
+  - test_wikipedia_connectivity
+
+- kind: normal
+  intent: Can you pull the full text of the Wikipedia article titled Apollo 11 for
+    me? I need the entire article, not just a summary.
+  expected_tool: get_article
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - wikipedia_get_article
+
+- kind: normal
+  intent: Could you pull the full content of the Wikipedia article titled Ada Lovelace?
+    I need the whole article, not just a summary or its section headings.
+  expected_tool: wikipedia_get_article
+  arguments:
+    title: Ada Lovelace
+  also_accept:
+  - get_article
+
+- kind: normal
+  intent: Could you give me a brief summary of the Wikipedia article titled Photosynthesis?
+  expected_tool: get_summary
+  arguments:
+    title: Photosynthesis
+  also_accept:
+  - wikipedia_get_summary
+
+- kind: normal
+  intent: Could you give me a summary of the Wikipedia article titled “Apollo 11”?
+  expected_tool: wikipedia_get_summary
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - get_summary
+
+- kind: normal
+  intent: On the Wikipedia article titled Solar System, can you give me a snippet
+    centered on the query “formation of the planets,” limited to 180 characters?
+  expected_tool: summarize_article_for_query
+  arguments:
+    title: Solar System
+    query: formation of the planets
+    max_length: 180
+  also_accept:
+  - wikipedia_summarize_article_for_query
+
+- kind: normal
+  intent: For the Wikipedia article “Photosynthesis,” give me a short snippet centered
+    on “Calvin cycle,” capped at 180 characters.
+  expected_tool: wikipedia_summarize_article_for_query
+  arguments:
+    title: Photosynthesis
+    query: Calvin cycle
+    max_length: 180
+  also_accept:
+  - summarize_article_for_query
+
+- kind: normal
+  intent: Summarize the “Causes” section of the Wikipedia article “World War II” in
+    no more than 80 characters.
+  expected_tool: summarize_article_section
+  arguments:
+    title: World War II
+    section_title: Causes
+    max_length: 80
+  also_accept:
+  - wikipedia_summarize_article_section
+
+- kind: normal
+  intent: Could you summarize the “Formation and evolution” section of Wikipedia’s
+    “Solar System” article in no more than 180 characters?
+  expected_tool: wikipedia_summarize_article_section
+  arguments:
+    title: Solar System
+    section_title: Formation and evolution
+    max_length: 180
+  also_accept:
+  - summarize_article_section
+
+- kind: normal
+  intent: Can you pull out 4 key facts from the Wikipedia article on Apollo 11, focusing
+    specifically on the mission's landing and lunar surface activities?
+  expected_tool: extract_key_facts
+  arguments:
+    title: Apollo 11
+    topic_within_article: landing and lunar surface activities
+    count: 4
+  also_accept:
+  - wikipedia_extract_key_facts
+
+- kind: normal
+  intent: Could you pull out 4 key facts from the Wikipedia article “Apollo 11,” focusing
+    specifically on the mission’s landing and return?
+  expected_tool: wikipedia_extract_key_facts
+  arguments:
+    title: Apollo 11
+    topic_within_article: the mission’s landing and return
+    count: 4
+  also_accept:
+  - extract_key_facts
+
+- kind: normal
+  intent: I’m reading about Apollo 11 and want to explore topics related to it. Could
+    you give me up to 8 related topics based on its links and categories?
+  expected_tool: get_related_topics
+  arguments:
+    title: Apollo 11
+    limit: 8
+  also_accept:
+  - wikipedia_get_related_topics
+
+- kind: normal
+  intent: For the Wikipedia article “Apollo 11,” could you give me 6 related topics
+    based on its links and categories? I’m looking for related topics, not just a
+    list of links in the article.
+  expected_tool: wikipedia_get_related_topics
+  arguments:
+    title: Apollo 11
+    limit: 6
+  also_accept:
+  - get_related_topics
+
+- kind: normal
+  intent: Can you list the sections in the Wikipedia article titled “Apollo 11”?
+  expected_tool: get_sections
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - wikipedia_get_sections
+
+- kind: normal
+  intent: Could you give me the section headings in the Wikipedia article titled “Solar
+    System”?
+  expected_tool: wikipedia_get_sections
+  arguments:
+    title: Solar System
+  also_accept:
+  - get_sections
+
+- kind: normal
+  intent: Could you pull the links that are actually contained in the Wikipedia article
+    titled Apollo 11? I mean the article's links, not a list of related topics.
+  expected_tool: get_links
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - wikipedia_get_links
+
+- kind: normal
+  intent: Can you show me the links contained in the Wikipedia article titled "Apollo
+    11"?
+  expected_tool: wikipedia_get_links
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - get_links
+
+- kind: normal
+  intent: What are the coordinates of the Wikipedia article “Eiffel Tower”?
+  expected_tool: get_coordinates
+  arguments:
+    title: Eiffel Tower
+  also_accept:
+  - wikipedia_get_coordinates
+
+- kind: normal
+  intent: Find the coordinates listed for the Wikipedia article titled “Eiffel Tower.”
+  expected_tool: wikipedia_get_coordinates
+  arguments:
+    title: Eiffel Tower
+  also_accept:
+  - get_coordinates
+
+- kind: no_tool
+  intent: Please update the “Wikipedia” article to add a sentence explaining that
+    it is a free online encyclopedia that anyone can edit.

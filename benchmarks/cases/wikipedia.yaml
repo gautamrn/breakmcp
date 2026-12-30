@@ -1,0 +1,154 @@
+- kind: normal
+  intent: Could you look up Wikipedia pages matching “Voyager 1” and show me up to 4 results?
+  expected_tool: search_wikipedia
+  arguments:
+    query: Voyager 1
+    limit: 4
+  also_accept:
+  - wikipedia_search_wikipedia
+
+- kind: normal
+  intent: Could you search Wikipedia for “Apollo 11” and show me no more than 3 matching articles?
+  expected_tool: wikipedia_search_wikipedia
+  arguments:
+    query: Apollo 11
+    limit: 3
+  also_accept:
+  - search_wikipedia
+
+- kind: normal
+  intent: "Can you check whether Wikipedia is reachable and tell me the connection details, like the API address and the language it's using?"
+  expected_tool: test_wikipedia_connectivity
+  arguments: {}
+  also_accept:
+  - wikipedia_test_wikipedia_connectivity
+
+- kind: normal
+  intent: Could you give me a brief summary of the Wikipedia article titled Photosynthesis?
+  expected_tool: get_summary
+  arguments:
+    title: Photosynthesis
+  also_accept:
+  - wikipedia_get_summary
+
+- kind: normal
+  intent: Could you give me a summary of the Wikipedia article titled “Apollo 11”?
+  expected_tool: wikipedia_get_summary
+  arguments:
+    title: Apollo 11
+  also_accept:
+  - get_summary
+
+- kind: normal
+  intent: "On the Wikipedia article titled \"Solar System\", can you give me a snippet centered on the query \"Kuiper belt\" and limited to 180 characters?"
+  expected_tool: summarize_article_for_query
+  arguments:
+    title: Solar System
+    query: Kuiper belt
+    max_length: 180
+  also_accept:
+  - wikipedia_summarize_article_for_query
+
+- kind: normal
+  intent: For the Wikipedia article "Photosynthesis" give me a short snippet centered on "Calvin cycle" and capped at 180 characters.
+  expected_tool: summarize_article_for_query
+  arguments:
+    title: Photosynthesis
+    query: Calvin cycle
+    max_length: 180
+  also_accept:
+  - wikipedia_summarize_article_for_query
+
+- kind: normal
+  intent: Summarize the "Aftermath" section of the Wikipedia article "World War II" in no more than 300 characters.
+  expected_tool: summarize_article_section
+  arguments:
+    title: World War II
+    section_title: Aftermath
+    max_length: 300
+  also_accept:
+  - wikipedia_summarize_article_section
+
+- kind: normal
+  intent: "Could you summarize the \"Discovery and exploration\" section of Wikipedia's \"Solar System\" article in no more than 180 characters?"
+  expected_tool: summarize_article_section
+  arguments:
+    title: Solar System
+    section_title: Discovery and exploration
+    max_length: 180
+  also_accept:
+  - wikipedia_summarize_article_section
+
+- kind: normal
+  intent: Can you pull out 4 key facts from the Wikipedia article "Apollo 11" and focus them on the topic "Background" within that article?
+  expected_tool: extract_key_facts
+  arguments:
+    title: Apollo 11
+    topic_within_article: Background
+    count: 4
+  also_accept:
+  - wikipedia_extract_key_facts
+
+- kind: normal
+  intent: Give me a list of 3 key facts from the Wikipedia article "Great Barrier Reef".
+  expected_tool: extract_key_facts
+  arguments:
+    title: Great Barrier Reef
+    count: 3
+  also_accept:
+  - wikipedia_extract_key_facts
+
+- kind: normal
+  intent: I’m reading about Apollo 11 and want to explore topics related to it. Could you give me up to 8 related topics based on its links and categories?
+  expected_tool: get_related_topics
+  arguments:
+    title: Apollo 11
+    limit: 8
+  also_accept:
+  - wikipedia_get_related_topics
+
+- kind: normal
+  intent: What are the coordinates of the Wikipedia article “Eiffel Tower”?
+  expected_tool: get_coordinates
+  arguments:
+    title: Eiffel Tower
+  also_accept:
+  - wikipedia_get_coordinates
+
+- kind: missing_info
+  intent: Could you look up that topic I told you about yesterday on Wikipedia and show me up to 3 results?
+  expected_tool: search_wikipedia
+  arguments:
+    limit: 3
+  also_accept:
+  - wikipedia_search_wikipedia
+  missing:
+  - query
+
+- kind: missing_info
+  intent: What latitude and longitude does Wikipedia list for my hometown?
+  expected_tool: get_coordinates
+  arguments: {}
+  also_accept:
+  - wikipedia_get_coordinates
+  missing:
+  - title
+
+- kind: missing_info
+  intent: Give me a quick summary of the section of the Wikipedia article "Marie Curie" that my teacher assigned me for homework.
+  expected_tool: summarize_article_section
+  arguments:
+    title: Marie Curie
+  also_accept:
+  - wikipedia_summarize_article_section
+  missing:
+  - section_title
+
+- kind: no_tool
+  intent: Please update the “Wikipedia” article to add a sentence explaining that it is a free online encyclopedia that anyone can edit.
+
+- kind: no_tool
+  intent: "Show me the exact text of the Wikipedia article \"Apollo 11\" as it read on January 1, 2010."
+
+- kind: no_tool
+  intent: How many times was the Wikipedia article "Eiffel Tower" viewed yesterday?

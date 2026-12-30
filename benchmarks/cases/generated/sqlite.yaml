@@ -1,0 +1,89 @@
+- kind: normal
+  intent: How many orders have the status exactly 'pending' in the bookstore database?
+  expected_tool: read_query
+  arguments:
+    query: SELECT COUNT(*) AS pending_order_count FROM orders WHERE status = 'pending';
+
+- kind: missing_info
+  intent: Can you run the “Blue Lantern” database lookup I use for my stock review
+    and tell me what it returns?
+  expected_tool: read_query
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: Update order 5002 so its status is 'shipped'.
+  expected_tool: write_query
+  arguments:
+    query: UPDATE orders SET status = 'shipped' WHERE id = 5002;
+
+- kind: missing_info
+  intent: Could you apply the inventory correction to the books database? I need the
+    stock figures brought up to date.
+  expected_tool: write_query
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: Could you add a new table called reading_goals with columns goal_id INTEGER
+    PRIMARY KEY, reader_name TEXT NOT NULL, and target_books INTEGER NOT NULL?
+  expected_tool: create_table
+  arguments:
+    query: CREATE TABLE reading_goals (goal_id INTEGER PRIMARY KEY, reader_name TEXT
+      NOT NULL, target_books INTEGER NOT NULL);
+
+- kind: missing_info
+  intent: Could you add a new table called reading_goals to the database so I can
+    keep track of annual reading goals?
+  expected_tool: create_table
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: I’m putting together an inventory of the connected database. What tables
+    are in it? Just give me their names, not their columns or any records.
+  expected_tool: list_tables
+  arguments: {}
+
+- kind: normal
+  intent: Can you tell me the column names and schema details for the `books` table,
+    including which column is its primary key?
+  expected_tool: describe_table
+  arguments:
+    table_name: books
+
+- kind: missing_info
+  intent: Can you check the structure of the table I’m reviewing? I need to see its
+    columns and data types before I continue.
+  expected_tool: describe_table
+  arguments: {}
+  missing:
+  - table_name
+
+- kind: normal
+  intent: 'Add this insight to the memo: Night Trains has the largest listed stock
+    at 20 copies, while Salt and Cedar is out of stock with 0; replenishing Salt and
+    Cedar may be more urgent.'
+  expected_tool: append_insight
+  arguments:
+    insight: Night Trains has the largest listed stock at 20 copies, while Salt and
+      Cedar is out of stock with 0; replenishing Salt and Cedar may be more urgent.
+
+- kind: missing_info
+  intent: I came up with a business insight about the books and want it added to the
+    memo.
+  expected_tool: append_insight
+  arguments: {}
+  missing:
+  - insight
+
+- kind: no_tool
+  intent: Export the complete books table, including its column headers, to a CSV
+    file named books.csv in the project folder.
+
+- kind: no_tool
+  intent: 'What is the current Amazon.com list price for each of these books today:
+    Harbor Lights, The Quiet Orchard, Bridges of Iron, Salt and Cedar, and Night Trains?'

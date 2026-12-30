@@ -1,0 +1,234 @@
+- kind: normal
+  intent: On browser page 1, click the “Reserve a room” button identified as `reserve-room-button`.
+  expected_tool: click
+  arguments:
+    pageId: 1
+    uid: reserve-room-button
+
+- kind: normal
+  intent: There are two tabs open. Please close the tab with ID 2 and leave the other
+    tab open.
+  expected_tool: close_page
+  arguments:
+    pageId: 2
+
+- kind: normal
+  intent: On page 1 of the Lakeside Library site, drag the Events link onto the Contact
+    link.
+  expected_tool: drag
+  arguments:
+    pageId: 1
+    from_uid: Events
+    to_uid: Contact
+
+- kind: missing_info
+  intent: 'I inspected the page I''m using: the card is marked `source-card-17` and
+    the drop area is marked `archive-bin`. Could you move the card onto the drop area?'
+  expected_tool: drag
+  arguments:
+    from_uid: source-card-17
+    to_uid: archive-bin
+  missing:
+  - pageId
+
+- kind: normal
+  intent: On browser page 1, make the site render in dark mode.
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    colorScheme: dark
+
+- kind: boundary
+  intent: On page 1, emulate the CPU at exactly 1x speed. I only want to set the CPU
+    slowdown factor; don’t change any other emulation settings intentionally.
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    cpuThrottlingRate: 1
+
+- kind: boundary
+  intent: I’m checking how the Lakeside Library site behaves on a very slow computer.
+    On browser page 1, set the CPU slowdown to 20×.
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    cpuThrottlingRate: 20
+
+- kind: missing_info
+  intent: For a visual test, make the site use dark mode and the reduced-motion setting.
+  expected_tool: emulate
+  arguments:
+    colorScheme: dark
+    prefersReducedMotion: reduce
+  missing:
+  - pageId
+
+- kind: normal
+  intent: On page 1 of the Lakeside Library homepage, enter Morgan Lee in the single
+    field labeled “Member name” (the field identified as `member`). Leave the branch
+    unchanged, and don’t submit the form.
+  expected_tool: fill
+  arguments:
+    pageId: 1
+    uid: member
+    value: Morgan Lee
+
+- kind: normal
+  intent: On the Lakeside Library home page that's open, put “Mira Chen” in Member
+    name and choose “Hilltop” for Branch.
+  expected_tool: fill_form
+  arguments:
+    pageId: 1
+    elements:
+    - uid: member
+      value: Mira Chen
+    - uid: branch
+      value: Hilltop
+
+- kind: missing_info
+  intent: On the Lakeside Library page, could you fill in the room reservation form
+    with member name Maya Chen and choose Hilltop for the branch?
+  expected_tool: fill_form
+  arguments:
+    elements:
+    - uid: member
+      value: Maya Chen
+    - uid: branch
+      value: Hilltop
+  missing:
+  - pageId
+
+- kind: normal
+  intent: On page 1, inspect the network request I currently have selected in DevTools
+    and tell me its request and response headers, especially any Cookie or Set-Cookie
+    headers.
+  expected_tool: get_network_request
+  arguments:
+    pageId: 1
+
+- kind: normal
+  intent: A browser prompt is open on page 2 asking “What name should I put on the
+    reservation?” Please enter “Maya Chen” and accept it.
+  expected_tool: handle_dialog
+  arguments:
+    pageId: 2
+    action: accept
+    promptText: Maya Chen
+
+- kind: normal
+  intent: On page 1, move the pointer over the Events link without opening it. Its
+    element ID in the current page snapshot is e13.
+  expected_tool: hover
+  arguments:
+    pageId: 1
+    uid: e13
+
+- kind: normal
+  intent: Show me the fetch and XHR network requests on browser page 1, including
+    requests preserved from the last three navigations.
+  expected_tool: list_network_requests
+  arguments:
+    pageId: 1
+    resourceTypes:
+    - fetch
+    - xhr
+    includePreservedRequests: true
+
+- kind: boundary
+  intent: Can you show me the first five recent fetch requests from browser page ID
+    1? Use page 0 for the results.
+  expected_tool: list_network_requests
+  arguments:
+    pageId: 1
+    pageSize: 5
+    pageIdx: 0
+    resourceTypes:
+    - fetch
+
+- kind: normal
+  intent: Can you tell me which pages I currently have open in the browser?
+  expected_tool: list_pages
+  arguments: {}
+
+- kind: normal
+  intent: Open the library catalog data in the current browser tab, replacing the
+    page I'm on rather than opening a new tab.
+  expected_tool: navigate_page
+  arguments:
+    pageId: 1
+    type: url
+    url: http://127.0.0.1:8765/catalog.json
+
+- kind: normal
+  intent: Could you open http://127.0.0.1:8765/events.html in a new tab?
+  expected_tool: new_page
+  arguments:
+    url: http://127.0.0.1:8765/events.html
+
+- kind: missing_info
+  intent: Could you open my usual account portal in a fresh tab?
+  expected_tool: new_page
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: Please press Control+Shift+R on page 1. I specifically need the hard-refresh
+    keyboard shortcut, not a normal reload.
+  expected_tool: press_key
+  arguments:
+    pageId: 1
+    key: Control+Shift+R
+
+- kind: normal
+  intent: On page 1, set the browser window to 1280 pixels wide by 800 pixels high.
+    I mean the actual page dimensions, not a simulated device viewport.
+  expected_tool: resize_page
+  arguments:
+    pageId: 1
+    width: 1280
+    height: 800
+
+- kind: missing_info
+  intent: Please set the actual browser window to 1280 pixels wide by 800 pixels high—not
+    a simulated device viewport. I mean the page I have open on my other monitor.
+  expected_tool: resize_page
+  arguments:
+    width: 1280
+    height: 800
+  missing:
+  - pageId
+
+- kind: normal
+  intent: Please select the browser page with ID 2 for the next steps, but leave it
+    in the background rather than bringing it to the front.
+  expected_tool: select_page
+  arguments:
+    pageId: 2
+    bringToFront: false
+
+- kind: normal
+  intent: On page 2, I’ve already focused the member name box. Type `Mara Chen` there,
+    but don’t submit the form.
+  expected_tool: type_text
+  arguments:
+    pageId: 2
+    text: Mara Chen
+
+- kind: normal
+  intent: On the open contact page (page 1), wait until “14 Willow Road, Lakeside.”
+    is visible.
+  expected_tool: wait_for
+  arguments:
+    pageId: 1
+    text:
+    - 14 Willow Road, Lakeside.
+    visible: true
+
+- kind: no_tool
+  intent: Please update `catalog.json.txt` so the number of maps is 311, and save
+    the change.
+
+- kind: no_tool
+  intent: Could you check whether a copy of *The Hobbit* by J.R.R. Tolkien is available
+    to borrow today at the Harbor branch?

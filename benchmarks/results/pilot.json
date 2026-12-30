@@ -1,0 +1,17 @@
+{
+  "server": "filesystem",
+  "cases": 8,
+  "cost_per_run": {
+    "gpt-6-luna": 0.000283,
+    "gemini-3.5-flash-lite": 0.0041,
+    "gpt-6.1-terra": 0.001914
+  },
+  "planned_runs": {
+    "gpt-6-luna": 831,
+    "gemini-3.5-flash-lite": 831,
+    "gpt-6.1-terra": 831
+  },
+  "projected_run_cost": 5.23,
+  "already_spent": 0.33,
+  "budget": 9.5
+}

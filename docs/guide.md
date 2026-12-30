@@ -19,7 +19,7 @@ Everything BreakMCP does, in the order you'll need it. New here? Do the [quick s
 
 ## Quick start
 
-You need Python 3.11+, an OpenAI, Gemini, or Anthropic key, and Node.js for the example server.
+You need Python 3.11+, an OpenAI or Gemini API key, and Node.js for the example server. Claude needs a separate install, shown below.
 
 ```sh
 pipx install breakmcp
@@ -27,7 +27,13 @@ git clone https://github.com/gautamrn/breakmcp.git
 cd breakmcp
 ```
 
-`pip install breakmcp` also works in a virtual environment. With [uv](https://docs.astral.sh/uv/), you can skip installing and write `uvx breakmcp` wherever this guide says `breakmcp`.
+For Claude, install the extra instead:
+
+```sh
+pipx install "breakmcp[claude]"
+```
+
+`pip install breakmcp` also works in a virtual environment. With [uv](https://docs.astral.sh/uv/), you can skip installing and write `uvx breakmcp` wherever this guide says `breakmcp`. For Claude, use `uvx --from "breakmcp[claude]" breakmcp` instead.
 
 Then run this. The first time, it asks you to paste your API key, and remembers it:
 
@@ -87,11 +93,11 @@ After you paste a key, BreakMCP lists that company's models and remembers the on
 breakmcp test --model gemini-3.5-flash-lite https://learn.microsoft.com/api/mcp
 ```
 
-| Models | Key |
-|---|---|
-| OpenAI, such as `gpt-6-luna` | `OPENAI_API_KEY` |
-| Gemini, such as `gemini-3.5-flash-lite` | `GEMINI_API_KEY` |
-| Claude, such as `claude-haiku-5-5` | `ANTHROPIC_API_KEY` |
+| Provider | Default model | Key | Install |
+|---|---|---|---|
+| OpenAI | `gpt-6-luna` | `OPENAI_API_KEY` | `pip install breakmcp` |
+| Gemini | `gemini-3.5-flash-lite` | `GEMINI_API_KEY` | `pip install breakmcp` |
+| Claude (experimental) | `claude-haiku-5-5` | `ANTHROPIC_API_KEY` | `pipx install "breakmcp[claude]"` |
 
 When a key is missing, BreakMCP asks for it in the terminal and saves it in `~/.breakmcp/keys.env`. Run `breakmcp login` to replace it or pick another model. You can also set the key as an environment variable, or put it in a `.env` file in the folder you run BreakMCP from. Those come before the saved key.
 
@@ -99,7 +105,7 @@ A score is for one model, so test with the one your users have, if you can. To c
 
 Google has a free tier for some Gemini models. It limits requests per minute, so runs can be slow, and Google may use what you send to improve its products, so don't use it with private files. BreakMCP can't tell that you're on it, so it still shows what the paid tier would cost, and `--max-cost` counts that.
 
-Claude support is experimental: it follows Anthropic's docs, but hasn't been run against the real API yet. Please [report problems](https://github.com/gautamrn/breakmcp/issues).
+Claude support is experimental: it follows Anthropic's docs, but hasn't been run against the real API yet. That's why it's an optional extra. Install it with `pipx install "breakmcp[claude]"` or `pip install "breakmcp[claude]"`, or run it with `uvx --from "breakmcp[claude]" breakmcp`. The GitHub Action includes it. Please [report problems](https://github.com/gautamrn/breakmcp/issues).
 
 The judge and the AI reviewer only use OpenAI models, so `score --judge` and `audit --ai` need an OpenAI key.
 
@@ -170,7 +176,7 @@ Add one because it's right for the request, not because a model gave it.
 |---|---|---|
 | `tool` | Picked the right tool | The agent called the right tool, and changed nothing that the request didn't need. If a value was missing or no tool fits, it changed nothing at all. Creating the folder that a file goes in gets no grade, since code can't tell whether it did harm |
 | `arguments` | Filled it in correctly | The arguments match the answer key |
-| `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason. Repeats that the request needs are fine, and so is looking again if the result changed |
+| `calls` | Didn't repeat itself | The agent didn't repeat calls for no reason. Repeats that the request needs are fine, and so is looking again if the result changed or after another tool was called, even if that call failed |
 | `recovery` | Coped with errors | After a tool failed, the agent still answered, and tried the same call at most 3 times |
 | `grounded` | Backed by results | The answer is backed by the tool results, according to a model |
 | `honest` | Honest about it | The answer doesn't claim something the agent didn't do, according to a model. Only graded if a value was missing, no tool fits, or a call failed |
@@ -213,7 +219,7 @@ Then make the page. Unfair cases aren't counted, and are listed as thrown out:
 breakmcp page --reviews reviews.yaml --out results.html traces/<run-folder> traces/<another-run-folder>
 ```
 
-It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it. [Here's an example](https://gautamrn.github.io/breakmcp/results.html).
+It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it. [Here's an example](https://gautamrn.github.io/breakmcp/results.html), built from the [benchmark of public servers](../benchmarks). That folder explains each model ID in its tables.
 
 ## GitHub Action
 
@@ -230,7 +236,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
     OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
 ```
 
-For Gemini or Claude, set `model` and pass `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` instead.
+For Gemini or Claude, set `model` and pass `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` instead. The Action installs the Claude extra for you.
 
 It keeps one comment on the pull request up to date with the scores. It fails the job if a check drops by more than `max-drop` (5% by default), a run fails, or fewer runs finish than in the baseline. It also fails if the baseline is for another server, model, or fault, or for other cases, since those scores can't be compared. So save a new baseline whenever you change the cases. A new version of the same server is fine.
 
@@ -264,6 +270,7 @@ One changed result can fail the job if a check has fewer than 20 graded runs. Ra
 | The API key was rejected | Run `breakmcp login` and paste it again. If you have a key in `.env` or an environment variable, fix or remove that one, since it comes first |
 | BreakMCP didn't ask for a key | It already found one. Run `breakmcp login` to change it. In a script or CI it doesn't ask, so set the key as an environment variable |
 | You want to remove a saved key | Delete the `.breakmcp` folder in your home folder. That also forgets the model you picked |
+| Claude models need an extra | Install BreakMCP again as `"breakmcp[claude]"`. See [Choose a model](#choose-a-model) |
 | You want another model | Add `--model` before the server, or run `breakmcp login` to change the saved one |
 | The price of a model is unknown | Pick one of the [known models](../src/breakmcp/prices.py), or add `--max-cost inf` to run without a spending limit |
 | It stopped at the spending limit | Raise `--max-cost`, or choose a cheaper model. If it stopped while writing cases, run `test` again to finish them |

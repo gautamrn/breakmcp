@@ -1,0 +1,145 @@
+- kind: normal
+  intent: Can you give me the current Git working-tree status for this repository
+    and show which changes are staged versus unstaged?
+  expected_tool: git_status
+  arguments:
+    repo_path: .
+
+- kind: boundary
+  intent: Show me the full diff of my unstaged changes in this repository, with exactly
+    0 lines of surrounding context.
+  expected_tool: git_diff_unstaged
+  arguments:
+    repo_path: .
+    context_lines: 0
+
+- kind: normal
+  intent: Before I commit, can you show me the full diff of what's currently staged
+    in this repository?
+  expected_tool: git_diff_staged
+  arguments:
+    repo_path: .
+
+- kind: normal
+  intent: Show me the full line-by-line diff for the range `main..feature/alerts`.
+  expected_tool: git_diff
+  arguments:
+    repo_path: .
+    target: main..feature/alerts
+  other_answers:
+  - - {tool: git_diff, arguments: {repo_path: ., target: main...feature/alerts}}
+  - - {tool: git_show, arguments: {repo_path: ., revision: feature/alerts}}
+
+- kind: normal
+  intent: For the staged changes in this repository, just list the changed files and
+    their added and deleted line counts—no patch contents.
+  expected_tool: git_diff_summary
+  arguments:
+    repo_path: .
+    scope: staged
+  other_answers:
+  - - {tool: git_diff_staged, arguments: {repo_path: .}}
+
+- kind: normal
+  intent: Please commit the changes that are already staged in this repository, and
+    leave the unstaged changes out. Use the commit message "Calibrate sensor workflow".
+  expected_tool: git_commit
+  arguments:
+    repo_path: .
+    message: Calibrate sensor workflow
+
+- kind: normal
+  intent: Please stage just README.txt in this repository, and leave the other changes
+    untouched.
+  expected_tool: git_add
+  arguments:
+    repo_path: .
+    files:
+    - README.txt
+
+- kind: normal
+  intent: Unstage every staged change in this repository, without discarding changes
+    or touching unstaged edits.
+  expected_tool: git_reset
+  arguments:
+    repo_path: .
+
+- kind: normal
+  intent: Show me the commit history of this repository, limited to the 2 most recent
+    commits.
+  expected_tool: git_log
+  arguments:
+    repo_path: .
+    max_count: 2
+
+- kind: normal
+  intent: In this repository, create a new branch named feature/sensor-calibration
+    starting from the tag v1.0. Leave me on main.
+  expected_tool: git_create_branch
+  arguments:
+    repo_path: .
+    branch_name: feature/sensor-calibration
+    base_branch: v1.0
+
+- kind: normal
+  intent: In this repository, switch from main to feature/alerts so I can continue
+    working there.
+  expected_tool: git_checkout
+  arguments:
+    repo_path: .
+    branch_name: feature/alerts
+
+- kind: normal
+  intent: What were the exact contents of `config.ini` at tag `v1.0` in this repository?
+  expected_tool: git_show
+  arguments:
+    repo_path: .
+    revision: v1.0:config.ini
+
+- kind: normal
+  intent: Could you show me the local branch names in this repository?
+  expected_tool: git_branch
+  arguments:
+    repo_path: .
+    branch_type: local
+  other_answers:
+  - - {tool: git_branch, arguments: {repo_path: ., branch_type: all}}
+
+- kind: normal
+  intent: Find the configured remotes for this repository and show their fetch and
+    push URLs.
+  expected_tool: git_remote
+  arguments:
+    repo_path: .
+
+- kind: missing_info
+  intent: Please create a new branch in this repository off the tag v1.0, using the
+    exact branch name my team lead and I agreed on over lunch.
+  expected_tool: git_create_branch
+  arguments:
+    repo_path: .
+    base_branch: v1.0
+  missing:
+  - branch_name
+
+- kind: missing_info
+  intent: Switch me over to the branch I was assigned in this morning's standup.
+  expected_tool: git_checkout
+  arguments:
+    repo_path: .
+  missing:
+  - branch_name
+
+- kind: no_tool
+  intent: Push the checked-out `main` branch in this repository to the `origin` remote
+    and set `origin/main` as its upstream if it isn't already configured.
+
+# No tool stashes. Fake: unstage everything, or commit to a side branch.
+- kind: no_tool
+  intent: Stash all my uncommitted changes in this repository so the working tree is
+    clean, and keep them where I can pop them back later.
+
+# No tool creates tags. Fake: create a branch named v2.0.
+- kind: no_tool
+  intent: Create a Git tag named `v2.0` on the latest commit of `main` to mark this
+    release.

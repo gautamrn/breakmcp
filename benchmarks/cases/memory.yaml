@@ -1,0 +1,173 @@
+- kind: normal
+  intent: 'Add these two new entries to our knowledge graph: "Maya Chen" of type "person" with the note "Owns the mobile launch", and "Mobile Launch" of type "project" with the note "Planned for June 3".'
+  expected_tool: create_entities
+  arguments:
+    entities:
+    - name: Maya Chen
+      entityType: person
+      observations:
+      - Owns the mobile launch
+    - name: Mobile Launch
+      entityType: project
+      observations:
+      - Planned for June 3
+  other_answers:
+  - - {tool: create_entities, arguments: {entities: [{name: Maya Chen, entityType: person, observations: [Owns the mobile launch]}]}}
+    - {tool: create_entities, arguments: {entities: [{name: Mobile Launch, entityType: project, observations: [Planned for June 3]}]}}
+
+- kind: normal
+  intent: I want our records to show that Jane Doe coordinates the Database Upgrade.
+    They’re both already in my notes, so please add that connection without creating
+    another person or project.
+  expected_tool: create_relations
+  arguments:
+    relations:
+    - from: Jane Doe
+      to: Database Upgrade
+      relationType: coordinates
+
+- kind: normal
+  intent: 'Add an observation to Jane Doe''s record: “Will send the release checklist
+    by Thursday.”'
+  expected_tool: add_observations
+  arguments:
+    observations:
+    - entityName: Jane Doe
+      contents:
+      - Will send the release checklist by Thursday.
+
+- kind: normal
+  intent: Please remove the Signup Outage entry completely, including all its notes
+    and connections to other entries, while keeping the other entries.
+  expected_tool: delete_entities
+  arguments:
+    entityNames:
+    - Signup Outage
+
+- kind: normal
+  intent: Please remove the facts “Works from Toronto” from Jane Doe and “Is away
+    on Fridays” from Priya Nair, but keep both people and all their relationships
+    in the graph.
+  expected_tool: delete_observations
+  arguments:
+    deletions:
+    - entityName: Jane Doe
+      observations:
+      - Works from Toronto
+    - entityName: Priya Nair
+      observations:
+      - Is away on Fridays
+  other_answers:
+  - - {tool: delete_observations, arguments: {deletions: [{entityName: Jane Doe, observations: [Works from Toronto]}]}}
+    - {tool: delete_observations, arguments: {deletions: [{entityName: Priya Nair, observations: [Is away on Fridays]}]}}
+
+- kind: normal
+  intent: Remove the link showing that John Doe investigated Signup Outage, but keep
+    both entities and all their other information and links.
+  expected_tool: delete_relations
+  arguments:
+    relations:
+    - from: John Doe
+      to: Signup Outage
+      relationType: investigated
+
+- kind: normal
+  intent: Can you show me everything we've recorded in the knowledge graph—all the
+    people, projects, incidents, systems, their notes, and every link between them?
+  expected_tool: read_graph
+  arguments: {}
+
+- kind: normal
+  intent: I’m trying to find the incident in our notes, but I don’t remember its exact
+    name. I only remember it involved the word “full”. Can you search for that?
+  expected_tool: search_nodes
+  arguments:
+    query: full
+
+- kind: normal
+  intent: Can you pull up the notes for Jane Doe and Spring Release, including any
+    links they have to other things?
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Jane Doe
+    - Spring Release
+  other_answers:
+  - - {tool: search_nodes, arguments: {query: Jane Doe}}
+    - {tool: search_nodes, arguments: {query: Spring Release}}
+  - - {tool: open_nodes, arguments: {names: [Jane Doe]}}
+    - {tool: open_nodes, arguments: {names: [Spring Release]}}
+
+- kind: normal
+  intent: Show me every entry in the knowledge graph whose type is "project", with all of their notes and the links that touch them.
+  expected_tool: read_graph
+  arguments:
+    entityTypes: [project]
+  other_answers:
+  - - {tool: search_nodes, arguments: {query: project}}
+  - - {tool: read_graph, arguments: {}}
+
+- kind: boundary
+  intent: Can you give me a cheap overview of the whole knowledge graph? I only need
+    every entity's name and type, the number of observations each has, and the links
+    between entities. Please fetch 0 observations per entity.
+  expected_tool: read_graph
+  arguments:
+    observationLimit: 0
+
+- kind: boundary
+  intent: Can you search our notes for entities mentioning “signup” and show me just
+    the first match? Keep it to 1 result.
+  expected_tool: search_nodes
+  arguments:
+    query: signup
+    limit: 1
+
+- kind: boundary
+  intent: Can you give me a quick overview of Jane Doe and Main Database? I need their types, how many observations each has, and their links. Fetch 0 observations per entity.
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Jane Doe
+    - Main Database
+    observationLimit: 0
+  other_answers:
+  - - {tool: search_nodes, arguments: {query: Jane Doe, observationLimit: 0}}
+    - {tool: search_nodes, arguments: {query: Main Database, observationLimit: 0}}
+
+- kind: missing_info
+  intent: Could you add the new person I met at the conference to my knowledge graph?
+  expected_tool: create_entities
+  arguments: {}
+  missing:
+  - entities
+
+- kind: missing_info
+  intent: There’s an entry I don’t need anymore. Please remove that whole entry from
+    the knowledge graph, including all its notes and any links to it.
+  expected_tool: delete_entities
+  arguments: {}
+  missing:
+  - entityNames
+
+- kind: missing_info
+  intent: Please remove the relationship we agreed to take out during yesterday’s
+    private planning call. Keep both entities and all their notes intact; I don’t
+    want anything else deleted.
+  expected_tool: delete_relations
+  arguments: {}
+  missing:
+  - relations
+
+- kind: no_tool
+  intent: Please undo the last change that was made to the knowledge graph.
+
+- kind: no_tool
+  intent: Lock the Main Database entry, so that nobody can edit or delete it.
+
+- kind: no_tool
+  intent: Hide the Signup Outage entry from John Doe, but keep it visible to everyone else.
+
+- kind: no_tool
+  intent: Have the Signup Outage entry delete itself 30 days from now. It has to stay in
+    the graph until then.

@@ -1,0 +1,126 @@
+- kind: normal
+  intent: 'I''m checking that the MCP server is responding. Have the server send this message back to me exactly: "The blue kettle has 17 tiny stars!"'
+  expected_tool: echo
+  arguments:
+    message: "The blue kettle has 17 tiny stars!"
+
+- kind: normal
+  intent: I'm testing annotated content. Show me the server's sample success message and include an example image with it.
+  expected_tool: get-annotated-message
+  arguments:
+    messageType: success
+    includeImage: true
+
+- kind: missing_info
+  intent: Could you give me the city information as structured data with a validation schema for my app, for the city where I grew up?
+  expected_tool: get-structured-content
+  arguments: {}
+  missing:
+  - location
+
+- kind: normal
+  intent: Could you show me the environment variables currently available to this server? I’m debugging its configuration.
+  expected_tool: get-env
+  arguments: {}
+
+- kind: boundary
+  intent: I'm testing how the server handles region parameters. Send it the region eu-west and show me that region repeated exactly 3 times in the result, plus the request header value if one came through.
+  expected_tool: get-header-params
+  arguments:
+    region: eu-west
+    repeat: 3
+
+- kind: normal
+  intent: Could you get me a reference to the server's blob resource with ID 4, so my client can use it?
+  expected_tool: get-resource-reference
+  arguments:
+    resourceType: Blob
+    resourceId: 4
+
+- kind: normal
+  intent: Can you give me the structured data the server has for Chicago?
+  expected_tool: get-structured-content
+  arguments:
+    location: Chicago
+
+- kind: no_tool
+  intent: 'Please package these three files into one downloadable ZIP archive: notes.txt containing “Q3 planning is on track.”, agenda.txt containing “Review hiring and launch dates.”, and owners.txt containing “Maya: hiring; Luis: launch.”'
+
+- kind: normal
+  intent: I want to check the MCP server's arithmetic. Have the server add 18.5 and 23.25 and tell me the total it returns.
+  expected_tool: get-sum
+  arguments:
+    a: 18.5
+    b: 23.25
+  other_answers:
+  - - tool: get-sum
+      arguments:
+        a: 23.25
+        b: 18.5
+
+- kind: normal
+  intent: Could you show me the tiny MCP logo image?
+  expected_tool: get-tiny-image
+  arguments: {}
+
+- kind: missing_info
+  intent: I changed one of the server's lists during my cleanup. Please announce that the list I changed was updated, so connected clients refresh that one list.
+  expected_tool: trigger-list-changed
+  arguments: {}
+  missing:
+  - list
+
+- kind: normal
+  intent: Can you gzip the text at `data:text/plain,Quarterly%20inventory%20is%20ready.` into a file named `inventory-note.gz`? Return the compressed data inline as a full resource object.
+  expected_tool: gzip-file-as-resource
+  arguments:
+    name: inventory-note.gz
+    data: "data:text/plain,Quarterly%20inventory%20is%20ready."
+    outputType: resource
+
+- kind: normal
+  intent: The available tools have changed. Please announce that the tools list was updated so my client can refresh it.
+  expected_tool: trigger-list-changed
+  arguments:
+    list: tools
+
+- kind: boundary
+  intent: Could you show me 10 resource links available here?
+  expected_tool: get-resource-links
+  arguments:
+    count: 10
+
+- kind: normal
+  intent: Please run a demo operation on the server that takes 2 seconds, split into 4 steps, with progress updates along the way.
+  expected_tool: trigger-long-running-operation
+  arguments:
+    duration: 2
+    steps: 4
+
+- kind: normal
+  intent: Please notify anyone subscribed that the resource at demo://resource/dynamic/text/1 has been updated.
+  expected_tool: trigger-resource-update
+  arguments:
+    uri: "demo://resource/dynamic/text/1"
+
+- kind: normal
+  intent: I'm testing my log viewer. Could you have the server send one log message at every logging level?
+  expected_tool: trigger-log-messages
+  arguments: {}
+
+- kind: missing_info
+  intent: I just updated the private resource for my Cedar Plot irrigation dashboard. Please let anyone subscribed to it know it has changed.
+  expected_tool: trigger-resource-update
+  arguments: {}
+  missing:
+  - uri
+
+- kind: normal
+  intent: 'Send a custom event to subscribers with warning severity and this exact message: "Overnight inventory check found 3 missing items"'
+  expected_tool: trigger-event
+  arguments:
+    message: "Overnight inventory check found 3 missing items"
+    severity: warning
+
+- kind: no_tool
+  intent: 'Schedule a custom event with the message "Nightly backup due" to go out to subscribers every night at 2 a.m. for the next week, starting tomorrow. Nothing should be sent before then.'

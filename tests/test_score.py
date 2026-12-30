@@ -218,6 +218,8 @@ def read(path, failed=False, fault=None):
         ([read("a.txt", fault="empty"), read("a.txt")], True),
         ([read("a.txt", fault="malformed"), read("a.txt")], True),
         ([read("a.txt"), Call("edit", {"path": "a.txt"}, False), read("a.txt")], True),
+        ([read("a.txt"), Call("edit", {}, True, "error"), read("a.txt")], True),
+        ([read("a.txt"), read("b.txt", failed=True), read("a.txt")], False),
         ([read("a.txt"), read("a.txt")], False),
         ([read("a.txt"), read("b.txt"), read("a.txt")], False),
         ([read("a.txt"), read(rf"{FOLDER}\a.txt")], False),

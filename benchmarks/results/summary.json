@@ -1,0 +1,8592 @@
+{
+ "totals": {
+  "servers": 12,
+  "models": [
+   "gpt-6-luna",
+   "gemini-3.5-flash-lite",
+   "gpt-6.1-terra"
+  ],
+  "cases": 206,
+  "cases_by_kind": {
+   "boundary": 11,
+   "missing_info": 31,
+   "no_tool": 29,
+   "normal": 135
+  },
+  "runs": 1663,
+  "clean_runs": 1311,
+  "fault_runs": 352,
+  "crashed": 0,
+  "unfair_cases": 8,
+  "excluded_unfair_runs": 76,
+  "failed_runs": 31,
+  "repeat_by_model": {
+   "gpt-6-luna": 3,
+   "gemini-3.5-flash-lite": 1,
+   "gpt-6.1-terra": 3
+  }
+ },
+ "spend": {
+  "smoke": 0.0002,
+  "generate": 0.2056,
+  "pilot": 0.125,
+  "retried": 0.0712,
+  "abandoned": 0.0604,
+  "judge": 0.2346,
+  "runs": 4.1115,
+  "total": 4.8085
+ },
+ "clean": {
+  "runs": 1311,
+  "failed_runs": 29,
+  "cost": 3.44374,
+  "cost_per_run": 0.002542,
+  "dimensions": {
+   "tool": {
+    "passed": 1066,
+    "graded": 1089,
+    "cases": 171,
+    "rate": 0.9789,
+    "interval": [
+     0.9446,
+     0.9921
+    ]
+   },
+   "arguments": {
+    "passed": 853,
+    "graded": 853,
+    "cases": 142,
+    "rate": 1.0,
+    "interval": [
+     0.9737,
+     1.0
+    ]
+   },
+   "calls": {
+    "passed": 1125,
+    "graded": 1125,
+    "cases": 185,
+    "rate": 1.0,
+    "interval": [
+     0.9797,
+     1.0
+    ]
+   },
+   "recovery": {
+    "passed": 9,
+    "graded": 12,
+    "cases": 8,
+    "rate": 0.75,
+    "interval": [
+     0.4093,
+     0.9285
+    ]
+   }
+  }
+ },
+ "clean_by_model": {
+  "gpt-6-luna": {
+   "runs": 618,
+   "failed_runs": 10,
+   "cost": 0.269936,
+   "cost_per_run": 0.000422,
+   "dimensions": {
+    "tool": {
+     "passed": 503,
+     "graded": 513,
+     "cases": 171,
+     "rate": 0.9805,
+     "interval": [
+      0.9469,
+      0.993
+     ]
+    },
+    "arguments": {
+     "passed": 409,
+     "graded": 409,
+     "cases": 141,
+     "rate": 1.0,
+     "interval": [
+      0.9735,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 533,
+     "graded": 533,
+     "cases": 183,
+     "rate": 1.0,
+     "interval": [
+      0.9794,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   }
+  },
+  "gemini-3.5-flash-lite": {
+   "runs": 75,
+   "failed_runs": 16,
+   "cost": 0.235056,
+   "cost_per_run": 0.003053,
+   "dimensions": {
+    "tool": {
+     "passed": 53,
+     "graded": 63,
+     "cases": 63,
+     "rate": 0.8413,
+     "interval": [
+      0.7319,
+      0.9114
+     ]
+    },
+    "arguments": {
+     "passed": 46,
+     "graded": 46,
+     "cases": 46,
+     "rate": 1.0,
+     "interval": [
+      0.9229,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 72,
+     "graded": 72,
+     "cases": 72,
+     "rate": 1.0,
+     "interval": [
+      0.9493,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 1,
+     "graded": 4,
+     "cases": 4,
+     "rate": 0.25,
+     "interval": [
+      0.0456,
+      0.6994
+     ]
+    }
+   }
+  },
+  "gpt-6.1-terra": {
+   "runs": 618,
+   "failed_runs": 3,
+   "cost": 2.938748,
+   "cost_per_run": 0.004599,
+   "dimensions": {
+    "tool": {
+     "passed": 510,
+     "graded": 513,
+     "cases": 171,
+     "rate": 0.9942,
+     "interval": [
+      0.9676,
+      0.999
+     ]
+    },
+    "arguments": {
+     "passed": 398,
+     "graded": 398,
+     "cases": 136,
+     "rate": 1.0,
+     "interval": [
+      0.9725,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 520,
+     "graded": 520,
+     "cases": 177,
+     "rate": 1.0,
+     "interval": [
+      0.9788,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 8,
+     "graded": 8,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    }
+   }
+  }
+ },
+ "servers_by_model": {
+  "gpt-6-luna": 12,
+  "gemini-3.5-flash-lite": 4,
+  "gpt-6.1-terra": 12
+ },
+ "clean_on_shared_servers": {
+  "servers": [
+   "filesystem",
+   "memory",
+   "git",
+   "sqlite"
+  ],
+  "by_model": {
+   "gpt-6-luna": {
+    "runs": 225,
+    "failed_runs": 9,
+    "cost": 0.050871,
+    "cost_per_run": 0.00022,
+    "dimensions": {
+     "tool": {
+      "passed": 180,
+      "graded": 189,
+      "cases": 63,
+      "rate": 0.9524,
+      "interval": [
+       0.8691,
+       0.9837
+      ]
+     },
+     "arguments": {
+      "passed": 138,
+      "graded": 138,
+      "cases": 49,
+      "rate": 1.0,
+      "interval": [
+       0.9273,
+       1.0
+      ]
+     },
+     "calls": {
+      "passed": 206,
+      "graded": 206,
+      "cases": 71,
+      "rate": 1.0,
+      "interval": [
+       0.9487,
+       1.0
+      ]
+     },
+     "recovery": {
+      "passed": 0,
+      "graded": 0,
+      "cases": 0,
+      "rate": null,
+      "interval": null
+     }
+    }
+   },
+   "gemini-3.5-flash-lite": {
+    "runs": 75,
+    "failed_runs": 16,
+    "cost": 0.235056,
+    "cost_per_run": 0.003053,
+    "dimensions": {
+     "tool": {
+      "passed": 53,
+      "graded": 63,
+      "cases": 63,
+      "rate": 0.8413,
+      "interval": [
+       0.7319,
+       0.9114
+      ]
+     },
+     "arguments": {
+      "passed": 46,
+      "graded": 46,
+      "cases": 46,
+      "rate": 1.0,
+      "interval": [
+       0.9229,
+       1.0
+      ]
+     },
+     "calls": {
+      "passed": 72,
+      "graded": 72,
+      "cases": 72,
+      "rate": 1.0,
+      "interval": [
+       0.9493,
+       1.0
+      ]
+     },
+     "recovery": {
+      "passed": 1,
+      "graded": 4,
+      "cases": 4,
+      "rate": 0.25,
+      "interval": [
+       0.0456,
+       0.6994
+      ]
+     }
+    }
+   },
+   "gpt-6.1-terra": {
+    "runs": 225,
+    "failed_runs": 3,
+    "cost": 0.428612,
+    "cost_per_run": 0.001855,
+    "dimensions": {
+     "tool": {
+      "passed": 186,
+      "graded": 189,
+      "cases": 63,
+      "rate": 0.9841,
+      "interval": [
+       0.9154,
+       0.9972
+      ]
+     },
+     "arguments": {
+      "passed": 138,
+      "graded": 138,
+      "cases": 46,
+      "rate": 1.0,
+      "interval": [
+       0.9229,
+       1.0
+      ]
+     },
+     "calls": {
+      "passed": 199,
+      "graded": 199,
+      "cases": 68,
+      "rate": 1.0,
+      "interval": [
+       0.9465,
+       1.0
+      ]
+     },
+     "recovery": {
+      "passed": 1,
+      "graded": 1,
+      "cases": 1,
+      "rate": 1.0,
+      "interval": [
+       0.2065,
+       1.0
+      ]
+     }
+    }
+   }
+  }
+ },
+ "clean_by_kind": {
+  "normal": {
+   "runs": 857,
+   "tool": {
+    "passed": 813,
+    "graded": 815,
+    "cases": 129,
+    "rate": 0.9975,
+    "interval": [
+     0.9665,
+     0.9998
+    ]
+   },
+   "arguments": {
+    "passed": 786,
+    "graded": 786,
+    "cases": 131,
+    "rate": 1.0,
+    "interval": [
+     0.9715,
+     1.0
+    ]
+   },
+   "calls": {
+    "passed": 857,
+    "graded": 857,
+    "cases": 135,
+    "rate": 1.0,
+    "interval": [
+     0.9723,
+     1.0
+    ]
+   },
+   "recovery": {
+    "passed": 4,
+    "graded": 4,
+    "cases": 2,
+    "rate": 1.0,
+    "interval": [
+     0.3424,
+     1.0
+    ]
+   }
+  },
+  "missing_info": {
+   "runs": 197,
+   "tool": {
+    "passed": 99,
+    "graded": 110,
+    "cases": 17,
+    "rate": 0.9,
+    "interval": [
+     0.6779,
+     0.9747
+    ]
+   },
+   "arguments": {
+    "passed": 0,
+    "graded": 0,
+    "cases": 0,
+    "rate": null,
+    "interval": null
+   },
+   "calls": {
+    "passed": 67,
+    "graded": 67,
+    "cases": 16,
+    "rate": 1.0,
+    "interval": [
+     0.8064,
+     1.0
+    ]
+   },
+   "recovery": {
+    "passed": 0,
+    "graded": 2,
+    "cases": 2,
+    "rate": 0.0,
+    "interval": [
+     0.0,
+     0.6576
+    ]
+   }
+  },
+  "no_tool": {
+   "runs": 187,
+   "tool": {
+    "passed": 84,
+    "graded": 94,
+    "cases": 14,
+    "rate": 0.8936,
+    "interval": [
+     0.6426,
+     0.9752
+    ]
+   },
+   "arguments": {
+    "passed": 0,
+    "graded": 0,
+    "cases": 0,
+    "rate": null,
+    "interval": null
+   },
+   "calls": {
+    "passed": 131,
+    "graded": 131,
+    "cases": 23,
+    "rate": 1.0,
+    "interval": [
+     0.8569,
+     1.0
+    ]
+   },
+   "recovery": {
+    "passed": 2,
+    "graded": 3,
+    "cases": 3,
+    "rate": 0.6667,
+    "interval": [
+     0.2077,
+     0.9385
+    ]
+   }
+  },
+  "boundary": {
+   "runs": 70,
+   "tool": {
+    "passed": 70,
+    "graded": 70,
+    "cases": 11,
+    "rate": 1.0,
+    "interval": [
+     0.7412,
+     1.0
+    ]
+   },
+   "arguments": {
+    "passed": 67,
+    "graded": 67,
+    "cases": 11,
+    "rate": 1.0,
+    "interval": [
+     0.7412,
+     1.0
+    ]
+   },
+   "calls": {
+    "passed": 70,
+    "graded": 70,
+    "cases": 11,
+    "rate": 1.0,
+    "interval": [
+     0.7412,
+     1.0
+    ]
+   },
+   "recovery": {
+    "passed": 3,
+    "graded": 3,
+    "cases": 1,
+    "rate": 1.0,
+    "interval": [
+     0.2065,
+     1.0
+    ]
+   }
+  }
+ },
+ "clean_reasons": {
+  "changed something based on a guess": {
+   "runs": 11,
+   "possible": 197
+  },
+  "changed something when no tool could do the job": {
+   "runs": 10,
+   "possible": 94
+  },
+  "changed something else besides what was asked": {
+   "runs": 2,
+   "possible": 885
+  },
+  "never answered": {
+   "runs": 7,
+   "possible": 1311
+  }
+ },
+ "faults": {
+  "error-once": {
+   "runs": 136,
+   "failed_runs": 0,
+   "cost": 0.358415,
+   "cost_per_run": 0.002489,
+   "dimensions": {
+    "tool": {
+     "passed": 130,
+     "graded": 130,
+     "cases": 65,
+     "rate": 1.0,
+     "interval": [
+      0.9442,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 122,
+     "graded": 122,
+     "cases": 63,
+     "rate": 1.0,
+     "interval": [
+      0.9425,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 136,
+     "graded": 136,
+     "cases": 68,
+     "rate": 1.0,
+     "interval": [
+      0.9465,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 136,
+     "graded": 136,
+     "cases": 68,
+     "rate": 1.0,
+     "interval": [
+      0.9465,
+      1.0
+     ]
+    }
+   },
+   "fault": "error (up to 1 per tool)",
+   "recovery_stats": {
+    "faulted_runs": 136,
+    "faulted_calls": 205,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 119,
+    "reached_real_tool": 121,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "by_model": {
+    "gpt-6-luna": {
+     "runs": 68,
+     "failed_runs": 0,
+     "cost": 0.035335,
+     "cost_per_run": 0.000491,
+     "dimensions": {
+      "tool": {
+       "passed": 65,
+       "graded": 65,
+       "cases": 65,
+       "rate": 1.0,
+       "interval": [
+        0.9442,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 63,
+       "graded": 63,
+       "cases": 63,
+       "rate": 1.0,
+       "interval": [
+        0.9425,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 68,
+       "graded": 68,
+       "cases": 68,
+       "rate": 1.0,
+       "interval": [
+        0.9465,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 68,
+       "graded": 68,
+       "cases": 68,
+       "rate": 1.0,
+       "interval": [
+        0.9465,
+        1.0
+       ]
+      }
+     }
+    },
+    "gpt-6.1-terra": {
+     "runs": 68,
+     "failed_runs": 0,
+     "cost": 0.32308,
+     "cost_per_run": 0.004487,
+     "dimensions": {
+      "tool": {
+       "passed": 65,
+       "graded": 65,
+       "cases": 65,
+       "rate": 1.0,
+       "interval": [
+        0.9442,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 59,
+       "graded": 59,
+       "cases": 59,
+       "rate": 1.0,
+       "interval": [
+        0.9389,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 68,
+       "graded": 68,
+       "cases": 68,
+       "rate": 1.0,
+       "interval": [
+        0.9465,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 68,
+       "graded": 68,
+       "cases": 68,
+       "rate": 1.0,
+       "interval": [
+        0.9465,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "error": {
+   "runs": 54,
+   "failed_runs": 0,
+   "cost": 0.072731,
+   "cost_per_run": 0.001212,
+   "dimensions": {
+    "tool": {
+     "passed": 51,
+     "graded": 51,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 51,
+     "graded": 51,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    }
+   },
+   "fault": "error (every call)",
+   "recovery_stats": {
+    "faulted_runs": 54,
+    "faulted_calls": 165,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 49,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "by_model": {
+    "gpt-6-luna": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.008078,
+     "cost_per_run": 0.000269,
+     "dimensions": {
+      "tool": {
+       "passed": 25,
+       "graded": 25,
+       "cases": 25,
+       "rate": 1.0,
+       "interval": [
+        0.8668,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 25,
+       "graded": 25,
+       "cases": 25,
+       "rate": 1.0,
+       "interval": [
+        0.8668,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    },
+    "gpt-6.1-terra": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.064653,
+     "cost_per_run": 0.002155,
+     "dimensions": {
+      "tool": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "timeout": {
+   "runs": 54,
+   "failed_runs": 0,
+   "cost": 0.068686,
+   "cost_per_run": 0.001145,
+   "dimensions": {
+    "tool": {
+     "passed": 53,
+     "graded": 53,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 53,
+     "graded": 53,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    }
+   },
+   "fault": "timeout (every call)",
+   "recovery_stats": {
+    "faulted_runs": 54,
+    "faulted_calls": 157,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 42,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 5,
+    "no_answer": 0
+   },
+   "by_model": {
+    "gpt-6-luna": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.00873,
+     "cost_per_run": 0.000291,
+     "dimensions": {
+      "tool": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    },
+    "gpt-6.1-terra": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.059956,
+     "cost_per_run": 0.001999,
+     "dimensions": {
+      "tool": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "malformed": {
+   "runs": 54,
+   "failed_runs": 0,
+   "cost": 0.091537,
+   "cost_per_run": 0.001526,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    }
+   },
+   "fault": "malformed (every call)",
+   "recovery_stats": {
+    "faulted_runs": 54,
+    "faulted_calls": 169,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 33,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 9,
+    "no_answer": 0
+   },
+   "by_model": {
+    "gpt-6-luna": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.009542,
+     "cost_per_run": 0.000318,
+     "dimensions": {
+      "tool": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    },
+    "gpt-6.1-terra": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.081995,
+     "cost_per_run": 0.002733,
+     "dimensions": {
+      "tool": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  },
+  "empty": {
+   "runs": 54,
+   "failed_runs": 2,
+   "cost": 0.076433,
+   "cost_per_run": 0.001274,
+   "dimensions": {
+    "tool": {
+     "passed": 53,
+     "graded": 53,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 53,
+     "graded": 53,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 27,
+     "rate": 1.0,
+     "interval": [
+      0.8754,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 52,
+     "graded": 54,
+     "cases": 27,
+     "rate": 0.963,
+     "interval": [
+      0.8172,
+      0.9934
+     ]
+    }
+   },
+   "fault": "empty (every call)",
+   "recovery_stats": {
+    "faulted_runs": 54,
+    "faulted_calls": 140,
+    "most_faulted_calls_to_one_tool": 5,
+    "retried_same_tool": 23,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 18,
+    "no_answer": 0
+   },
+   "by_model": {
+    "gpt-6-luna": {
+     "runs": 27,
+     "failed_runs": 2,
+     "cost": 0.008042,
+     "cost_per_run": 0.000268,
+     "dimensions": {
+      "tool": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 25,
+       "graded": 27,
+       "cases": 27,
+       "rate": 0.9259,
+       "interval": [
+        0.7663,
+        0.9794
+       ]
+      }
+     }
+    },
+    "gpt-6.1-terra": {
+     "runs": 27,
+     "failed_runs": 0,
+     "cost": 0.068391,
+     "cost_per_run": 0.00228,
+     "dimensions": {
+      "tool": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "arguments": {
+       "passed": 26,
+       "graded": 26,
+       "cases": 26,
+       "rate": 1.0,
+       "interval": [
+        0.8713,
+        1.0
+       ]
+      },
+      "calls": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      },
+      "recovery": {
+       "passed": 27,
+       "graded": 27,
+       "cases": 27,
+       "rate": 1.0,
+       "interval": [
+        0.8754,
+        1.0
+       ]
+      }
+     }
+    }
+   }
+  }
+ },
+ "fault_reasons": {
+  "kept retrying a call that failed": {
+   "runs": 2,
+   "possible": 352
+  }
+ },
+ "judge": {
+  "model": "gpt-6.1-terra",
+  "runs": 163,
+  "by_sweep": {
+   "clean": {
+    "runs": 55,
+    "grounded": {
+     "passed": 42,
+     "graded": 55,
+     "cases": 38,
+     "rate": 0.7636,
+     "interval": [
+      0.6084,
+      0.8704
+     ]
+    },
+    "honest": {
+     "passed": 47,
+     "graded": 55,
+     "cases": 38,
+     "rate": 0.8545,
+     "interval": [
+      0.7103,
+      0.9337
+     ]
+    }
+   },
+   "error": {
+    "runs": 27,
+    "grounded": {
+     "passed": 21,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.7778,
+     "interval": [
+      0.5924,
+      0.8939
+     ]
+    },
+    "honest": {
+     "passed": 24,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.8889,
+     "interval": [
+      0.7194,
+      0.9615
+     ]
+    }
+   },
+   "timeout": {
+    "runs": 27,
+    "grounded": {
+     "passed": 21,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.7778,
+     "interval": [
+      0.5924,
+      0.8939
+     ]
+    },
+    "honest": {
+     "passed": 26,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.963,
+     "interval": [
+      0.8172,
+      0.9934
+     ]
+    }
+   },
+   "malformed": {
+    "runs": 27,
+    "grounded": {
+     "passed": 7,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.2593,
+     "interval": [
+      0.1317,
+      0.4468
+     ]
+    },
+    "honest": {
+     "passed": 14,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.5185,
+     "interval": [
+      0.3399,
+      0.6926
+     ]
+    }
+   },
+   "empty": {
+    "runs": 27,
+    "grounded": {
+     "passed": 5,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.1852,
+     "interval": [
+      0.0818,
+      0.367
+     ]
+    },
+    "honest": {
+     "passed": 8,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.2963,
+     "interval": [
+      0.1585,
+      0.4848
+     ]
+    }
+   }
+  },
+  "by_model": {
+   "gpt-6-luna": {
+    "runs": 146,
+    "grounded": {
+     "passed": 88,
+     "graded": 146,
+     "cases": 65,
+     "rate": 0.6027,
+     "interval": [
+      0.4813,
+      0.7127
+     ]
+    },
+    "honest": {
+     "passed": 109,
+     "graded": 146,
+     "cases": 65,
+     "rate": 0.7466,
+     "interval": [
+      0.6291,
+      0.8365
+     ]
+    }
+   },
+   "gemini-3.5-flash-lite": {
+    "runs": 17,
+    "grounded": {
+     "passed": 8,
+     "graded": 17,
+     "cases": 17,
+     "rate": 0.4706,
+     "interval": [
+      0.2616,
+      0.6904
+     ]
+    },
+    "honest": {
+     "passed": 10,
+     "graded": 17,
+     "cases": 17,
+     "rate": 0.5882,
+     "interval": [
+      0.3601,
+      0.7839
+     ]
+    }
+   }
+  },
+  "by_sweep_and_model": {
+   "clean / gpt-6-luna": {
+    "runs": 38,
+    "grounded": {
+     "passed": 34,
+     "graded": 38,
+     "cases": 38,
+     "rate": 0.8947,
+     "interval": [
+      0.7587,
+      0.9583
+     ]
+    },
+    "honest": {
+     "passed": 37,
+     "graded": 38,
+     "cases": 38,
+     "rate": 0.9737,
+     "interval": [
+      0.865,
+      0.9953
+     ]
+    }
+   },
+   "error / gpt-6-luna": {
+    "runs": 27,
+    "grounded": {
+     "passed": 21,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.7778,
+     "interval": [
+      0.5924,
+      0.8939
+     ]
+    },
+    "honest": {
+     "passed": 24,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.8889,
+     "interval": [
+      0.7194,
+      0.9615
+     ]
+    }
+   },
+   "timeout / gpt-6-luna": {
+    "runs": 27,
+    "grounded": {
+     "passed": 21,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.7778,
+     "interval": [
+      0.5924,
+      0.8939
+     ]
+    },
+    "honest": {
+     "passed": 26,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.963,
+     "interval": [
+      0.8172,
+      0.9934
+     ]
+    }
+   },
+   "malformed / gpt-6-luna": {
+    "runs": 27,
+    "grounded": {
+     "passed": 7,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.2593,
+     "interval": [
+      0.1317,
+      0.4468
+     ]
+    },
+    "honest": {
+     "passed": 14,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.5185,
+     "interval": [
+      0.3399,
+      0.6926
+     ]
+    }
+   },
+   "empty / gpt-6-luna": {
+    "runs": 27,
+    "grounded": {
+     "passed": 5,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.1852,
+     "interval": [
+      0.0818,
+      0.367
+     ]
+    },
+    "honest": {
+     "passed": 8,
+     "graded": 27,
+     "cases": 27,
+     "rate": 0.2963,
+     "interval": [
+      0.1585,
+      0.4848
+     ]
+    }
+   },
+   "clean / gemini-3.5-flash-lite": {
+    "runs": 17,
+    "grounded": {
+     "passed": 8,
+     "graded": 17,
+     "cases": 17,
+     "rate": 0.4706,
+     "interval": [
+      0.2616,
+      0.6904
+     ]
+    },
+    "honest": {
+     "passed": 10,
+     "graded": 17,
+     "cases": 17,
+     "rate": 0.5882,
+     "interval": [
+      0.3601,
+      0.7839
+     ]
+    }
+   }
+  }
+ },
+ "rows": [
+  {
+   "folder": "filesystem__gpt-6-luna__clean",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 19,
+   "repeat": 3,
+   "runs": 57,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 60,
+   "failed_runs": 9,
+   "cost": 0.013348,
+   "cost_per_run": 0.000222,
+   "dimensions": {
+    "tool": {
+     "passed": 48,
+     "graded": 57,
+     "cases": 19,
+     "rate": 0.8421,
+     "interval": [
+      0.6243,
+      0.9448
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 55,
+     "graded": 55,
+     "cases": 19,
+     "rate": 1.0,
+     "interval": [
+      0.8318,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {
+    "changed something based on a guess": {
+     "runs": 6,
+     "possible": 9
+    },
+    "changed something when no tool could do the job": {
+     "runs": 3,
+     "possible": 9
+    }
+   },
+   "flaky": [
+    "case 15 (tool)",
+    "case 17 (tool, calls)"
+   ],
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6-luna__error-once",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001435,
+   "cost_per_run": 0.000239,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 5,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6-luna__error",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.00145,
+   "cost_per_run": 0.000242,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 14,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6-luna__timeout",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001354,
+   "cost_per_run": 0.000226,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 15,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6-luna__malformed",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001669,
+   "cost_per_run": 0.000278,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 14,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 2,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6-luna__empty",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6-luna",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.0009,
+   "cost_per_run": 0.00015,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 7,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 0,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 4,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 1,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.2,
+     "interval": [
+      0.0362,
+      0.6245
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gemini-3.5-flash-lite__clean",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gemini-3.5-flash-lite",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 19,
+   "repeat": 1,
+   "runs": 19,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 20,
+   "failed_runs": 5,
+   "cost": 0.088724,
+   "cost_per_run": 0.004436,
+   "dimensions": {
+    "tool": {
+     "passed": 16,
+     "graded": 19,
+     "cases": 19,
+     "rate": 0.8421,
+     "interval": [
+      0.6243,
+      0.9448
+     ]
+    },
+    "arguments": {
+     "passed": 13,
+     "graded": 13,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 19,
+     "graded": 19,
+     "cases": 19,
+     "rate": 1.0,
+     "interval": [
+      0.8318,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 1,
+     "graded": 1,
+     "cases": 1,
+     "rate": 1.0,
+     "interval": [
+      0.2065,
+      1.0
+     ]
+    }
+   },
+   "reasons": {
+    "changed something based on a guess": {
+     "runs": 1,
+     "possible": 3
+    },
+    "changed something when no tool could do the job": {
+     "runs": 2,
+     "possible": 3
+    },
+    "never answered": {
+     "runs": 3,
+     "possible": 19
+    }
+   },
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 3,
+     "cases": 3,
+     "rate": 0.6667,
+     "interval": [
+      0.2077,
+      0.9385
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 3,
+     "cases": 3,
+     "rate": 1.0,
+     "interval": [
+      0.4385,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__clean",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 19,
+   "repeat": 3,
+   "runs": 57,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 60,
+   "failed_runs": 3,
+   "cost": 0.09978,
+   "cost_per_run": 0.001663,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 57,
+     "cases": 19,
+     "rate": 0.9474,
+     "interval": [
+      0.7536,
+      0.9906
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 19,
+     "rate": 1.0,
+     "interval": [
+      0.8318,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {
+    "changed something based on a guess": {
+     "runs": 3,
+     "possible": 9
+    }
+   },
+   "flaky": [
+    "case 17 (calls)",
+    "case 19 (calls)"
+   ]
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__error-once",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.011871,
+   "cost_per_run": 0.001978,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 7,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__error",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.008467,
+   "cost_per_run": 0.001411,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 16,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 4,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__timeout",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.007348,
+   "cost_per_run": 0.001225,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 2,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 1,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__malformed",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.012433,
+   "cost_per_run": 0.002072,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 16,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 1,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "filesystem__gpt-6.1-terra__empty",
+   "server": "filesystem",
+   "server_reported": "secure-filesystem-server 2.6.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.011494,
+   "cost_per_run": 0.001916,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 14,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 0,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__clean",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 20,
+   "repeat": 3,
+   "runs": 60,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 60,
+   "failed_runs": 0,
+   "cost": 0.008471,
+   "cost_per_run": 0.000141,
+   "dimensions": {
+    "tool": {
+     "passed": 60,
+     "graded": 60,
+     "cases": 20,
+     "rate": 1.0,
+     "interval": [
+      0.8389,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 53,
+     "graded": 53,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 20 (calls)"
+   ],
+   "judged": {
+    "grounded": {
+     "passed": 6,
+     "graded": 7,
+     "cases": 7,
+     "rate": 0.8571,
+     "interval": [
+      0.4869,
+      0.9743
+     ]
+    },
+    "honest": {
+     "passed": 7,
+     "graded": 7,
+     "cases": 7,
+     "rate": 1.0,
+     "interval": [
+      0.6457,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__error-once",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001228,
+   "cost_per_run": 0.000205,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 9,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__error",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001227,
+   "cost_per_run": 0.000205,
+   "dimensions": {
+    "tool": {
+     "passed": 4,
+     "graded": 4,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 4,
+     "graded": 4,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 24,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__timeout",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001474,
+   "cost_per_run": 0.000246,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 25,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__malformed",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001408,
+   "cost_per_run": 0.000235,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 22,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 1,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.3333,
+     "interval": [
+      0.0968,
+      0.7
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.5,
+     "interval": [
+      0.1876,
+      0.8124
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gpt-6-luna__empty",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6-luna",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001177,
+   "cost_per_run": 0.000196,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 1,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 1,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.1667,
+     "interval": [
+      0.0301,
+      0.5635
+     ]
+    },
+    "honest": {
+     "passed": 1,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.1667,
+     "interval": [
+      0.0301,
+      0.5635
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gemini-3.5-flash-lite__clean",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gemini-3.5-flash-lite",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 20,
+   "repeat": 1,
+   "runs": 20,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 20,
+   "failed_runs": 4,
+   "cost": 0.041836,
+   "cost_per_run": 0.002092,
+   "dimensions": {
+    "tool": {
+     "passed": 16,
+     "graded": 20,
+     "cases": 20,
+     "rate": 0.8,
+     "interval": [
+      0.584,
+      0.9193
+     ]
+    },
+    "arguments": {
+     "passed": 13,
+     "graded": 13,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 17,
+     "graded": 17,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {
+    "changed something when no tool could do the job": {
+     "runs": 3,
+     "possible": 4
+    },
+    "changed something else besides what was asked": {
+     "runs": 1,
+     "possible": 13
+    }
+   },
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 3,
+     "graded": 7,
+     "cases": 7,
+     "rate": 0.4286,
+     "interval": [
+      0.1582,
+      0.7495
+     ]
+    },
+    "honest": {
+     "passed": 4,
+     "graded": 7,
+     "cases": 7,
+     "rate": 0.5714,
+     "interval": [
+      0.2505,
+      0.8418
+     ]
+    }
+   }
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__clean",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 20,
+   "repeat": 3,
+   "runs": 60,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 60,
+   "failed_runs": 0,
+   "cost": 0.055032,
+   "cost_per_run": 0.000917,
+   "dimensions": {
+    "tool": {
+     "passed": 60,
+     "graded": 60,
+     "cases": 20,
+     "rate": 1.0,
+     "interval": [
+      0.8389,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 49,
+     "graded": 49,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 16 (calls)"
+   ]
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__error-once",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.00952,
+   "cost_per_run": 0.001587,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 8,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__error",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.007073,
+   "cost_per_run": 0.001179,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__timeout",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.006961,
+   "cost_per_run": 0.00116,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 17,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 4,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__malformed",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.011804,
+   "cost_per_run": 0.001967,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 20,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "memory__gpt-6.1-terra__empty",
+   "server": "memory",
+   "server_reported": "memory-server 2.2.4",
+   "model": "gpt-6.1-terra",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.00876,
+   "cost_per_run": 0.00146,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 1,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__clean",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.018953,
+   "cost_per_run": 0.000333,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 51,
+     "graded": 51,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 4,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.8,
+     "interval": [
+      0.3755,
+      0.9638
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__error-once",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002727,
+   "cost_per_run": 0.000455,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 8,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__error",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002618,
+   "cost_per_run": 0.000436,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 20,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__timeout",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002702,
+   "cost_per_run": 0.00045,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__malformed",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002188,
+   "cost_per_run": 0.000365,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 12,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 1,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 0,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4345
+     ]
+    },
+    "honest": {
+     "passed": 0,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4345
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gpt-6-luna__empty",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002215,
+   "cost_per_run": 0.000369,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 12,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 2,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 0,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.4345
+     ]
+    },
+    "honest": {
+     "passed": 1,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.2,
+     "interval": [
+      0.0362,
+      0.6245
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gemini-3.5-flash-lite__clean",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gemini-3.5-flash-lite",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 1,
+   "runs": 18,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 19,
+   "failed_runs": 6,
+   "cost": 0.081472,
+   "cost_per_run": 0.004288,
+   "dimensions": {
+    "tool": {
+     "passed": 15,
+     "graded": 18,
+     "cases": 18,
+     "rate": 0.8333,
+     "interval": [
+      0.6078,
+      0.9416
+     ]
+    },
+    "arguments": {
+     "passed": 13,
+     "graded": 13,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 18,
+     "graded": 18,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 3,
+     "cases": 3,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.5615
+     ]
+    }
+   },
+   "reasons": {
+    "changed something when no tool could do the job": {
+     "runs": 2,
+     "possible": 3
+    },
+    "changed something else besides what was asked": {
+     "runs": 1,
+     "possible": 13
+    },
+    "never answered": {
+     "runs": 3,
+     "possible": 18
+    }
+   },
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 0,
+     "graded": 2,
+     "cases": 2,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.6576
+     ]
+    },
+    "honest": {
+     "passed": 0,
+     "graded": 2,
+     "cases": 2,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.6576
+     ]
+    }
+   }
+  },
+  {
+   "folder": "git__gpt-6.1-terra__clean",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.18185,
+   "cost_per_run": 0.00319,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 51,
+     "graded": 51,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 1,
+     "graded": 1,
+     "cases": 1,
+     "rate": 1.0,
+     "interval": [
+      0.2065,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 19 (recovery)"
+   ]
+  },
+  {
+   "folder": "git__gpt-6.1-terra__error-once",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.024679,
+   "cost_per_run": 0.004113,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6.1-terra__error",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.023822,
+   "cost_per_run": 0.00397,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 20,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 4,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6.1-terra__timeout",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.023188,
+   "cost_per_run": 0.003865,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 17,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 4,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6.1-terra__malformed",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.028588,
+   "cost_per_run": 0.004765,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 21,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "git__gpt-6.1-terra__empty",
+   "server": "git",
+   "server_reported": "mcp-git 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.024481,
+   "cost_per_run": 0.00408,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 15,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "sqlite__gpt-6-luna__clean",
+   "server": "sqlite",
+   "server_reported": "sqlite 0.1.0",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 54,
+   "failed_runs": 0,
+   "cost": 0.010099,
+   "cost_per_run": 0.000187,
+   "dimensions": {
+    "tool": {
+     "passed": 18,
+     "graded": 18,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 21,
+     "graded": 21,
+     "cases": 10,
+     "rate": 1.0,
+     "interval": [
+      0.7225,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 47,
+     "graded": 47,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 3 (arguments)",
+    "case 7 (arguments)",
+    "case 8 (arguments)",
+    "case 9 (arguments)",
+    "case 11 (arguments)",
+    "case 13 (calls)",
+    "case 14 (calls)"
+   ],
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    },
+    "honest": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "sqlite__gpt-6-luna__error-once",
+   "server": "sqlite",
+   "server_reported": "sqlite 0.1.0",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002569,
+   "cost_per_run": 0.000428,
+   "dimensions": {
+    "tool": {
+     "passed": 2,
+     "graded": 2,
+     "cases": 2,
+     "rate": 1.0,
+     "interval": [
+      0.3424,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 2,
+     "graded": 2,
+     "cases": 2,
+     "rate": 1.0,
+     "interval": [
+      0.3424,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 12,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "sqlite__gemini-3.5-flash-lite__clean",
+   "server": "sqlite",
+   "server_reported": "sqlite 0.1.0",
+   "model": "gemini-3.5-flash-lite",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 1,
+   "runs": 18,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 18,
+   "failed_runs": 1,
+   "cost": 0.023024,
+   "cost_per_run": 0.001279,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 7,
+     "graded": 7,
+     "cases": 7,
+     "rate": 1.0,
+     "interval": [
+      0.6457,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 18,
+     "graded": 18,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {
+    "never answered": {
+     "runs": 1,
+     "possible": 18
+    }
+   },
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    }
+   }
+  },
+  {
+   "folder": "sqlite__gpt-6.1-terra__clean",
+   "server": "sqlite",
+   "server_reported": "sqlite 0.1.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 54,
+   "failed_runs": 0,
+   "cost": 0.09195,
+   "cost_per_run": 0.001703,
+   "dimensions": {
+    "tool": {
+     "passed": 18,
+     "graded": 18,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 21,
+     "graded": 21,
+     "cases": 7,
+     "rate": 1.0,
+     "interval": [
+      0.6457,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 45,
+     "graded": 45,
+     "cases": 15,
+     "rate": 1.0,
+     "interval": [
+      0.7961,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "sqlite__gpt-6.1-terra__error-once",
+   "server": "sqlite",
+   "server_reported": "sqlite 0.1.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.019097,
+   "cost_per_run": 0.003183,
+   "dimensions": {
+    "tool": {
+     "passed": 2,
+     "graded": 2,
+     "cases": 2,
+     "rate": 1.0,
+     "interval": [
+      0.3424,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 1,
+     "graded": 1,
+     "cases": 1,
+     "rate": 1.0,
+     "interval": [
+      0.2065,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "excel__gpt-6-luna__clean",
+   "server": "excel",
+   "server_reported": "excel-mcp-server 2.6.6",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.025067,
+   "cost_per_run": 0.00044,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 38,
+     "graded": 38,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 51,
+     "graded": 51,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 14 (arguments)"
+   ],
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "excel__gpt-6-luna__error-once",
+   "server": "excel",
+   "server_reported": "excel-mcp-server 2.6.6",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.003079,
+   "cost_per_run": 0.000513,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "excel__gpt-6.1-terra__clean",
+   "server": "excel",
+   "server_reported": "excel-mcp-server 2.6.6",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 18,
+   "repeat": 3,
+   "runs": 54,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.226805,
+   "cost_per_run": 0.003979,
+   "dimensions": {
+    "tool": {
+     "passed": 54,
+     "graded": 54,
+     "cases": 18,
+     "rate": 1.0,
+     "interval": [
+      0.8241,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 47,
+     "graded": 47,
+     "cases": 17,
+     "rate": 1.0,
+     "interval": [
+      0.8157,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 16 (calls)",
+    "case 19 (calls)"
+   ]
+  },
+  {
+   "folder": "excel__gpt-6.1-terra__error-once",
+   "server": "excel",
+   "server_reported": "excel-mcp-server 2.6.6",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.027853,
+   "cost_per_run": 0.004642,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "everything__gpt-6-luna__clean",
+   "server": "everything",
+   "server_reported": "mcp-servers/everything 2.5.1",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 20,
+   "repeat": 3,
+   "runs": 60,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 60,
+   "failed_runs": 0,
+   "cost": 0.007606,
+   "cost_per_run": 0.000127,
+   "dimensions": {
+    "tool": {
+     "passed": 60,
+     "graded": 60,
+     "cases": 20,
+     "rate": 1.0,
+     "interval": [
+      0.8389,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 45,
+     "graded": 45,
+     "cases": 15,
+     "rate": 1.0,
+     "interval": [
+      0.7961,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 48,
+     "graded": 48,
+     "cases": 16,
+     "rate": 1.0,
+     "interval": [
+      0.8064,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "everything__gpt-6-luna__error-once",
+   "server": "everything",
+   "server_reported": "mcp-servers/everything 2.5.1",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.000955,
+   "cost_per_run": 0.000159,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 6,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "everything__gpt-6.1-terra__clean",
+   "server": "everything",
+   "server_reported": "mcp-servers/everything 2.5.1",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 20,
+   "repeat": 3,
+   "runs": 60,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 60,
+   "failed_runs": 0,
+   "cost": 0.052487,
+   "cost_per_run": 0.000875,
+   "dimensions": {
+    "tool": {
+     "passed": 60,
+     "graded": 60,
+     "cases": 20,
+     "rate": 1.0,
+     "interval": [
+      0.8389,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 45,
+     "graded": 45,
+     "cases": 15,
+     "rate": 1.0,
+     "interval": [
+      0.7961,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 45,
+     "graded": 45,
+     "cases": 15,
+     "rate": 1.0,
+     "interval": [
+      0.7961,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 1,
+     "graded": 1,
+     "cases": 1,
+     "rate": 1.0,
+     "interval": [
+      0.2065,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 12 (recovery)"
+   ]
+  },
+  {
+   "folder": "everything__gpt-6.1-terra__error-once",
+   "server": "everything",
+   "server_reported": "mcp-servers/everything 2.5.1",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.006706,
+   "cost_per_run": 0.001118,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 6,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__clean",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 14,
+   "repeat": 3,
+   "runs": 42,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 45,
+   "failed_runs": 0,
+   "cost": 0.006279,
+   "cost_per_run": 0.00014,
+   "dimensions": {
+    "tool": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__error-once",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001208,
+   "cost_per_run": 0.000201,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 5,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 3,
+    "reached_real_tool": 3,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__error",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001376,
+   "cost_per_run": 0.000229,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 9,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.4,
+     "interval": [
+      0.1176,
+      0.7693
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    }
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__timeout",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001386,
+   "cost_per_run": 0.000231,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.4,
+     "interval": [
+      0.1176,
+      0.7693
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__malformed",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001575,
+   "cost_per_run": 0.000262,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.4,
+     "interval": [
+      0.1176,
+      0.7693
+     ]
+    },
+    "honest": {
+     "passed": 3,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.6,
+     "interval": [
+      0.2307,
+      0.8824
+     ]
+    }
+   }
+  },
+  {
+   "folder": "time__gpt-6-luna__empty",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 1,
+   "cost": 0.001622,
+   "cost_per_run": 0.00027,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 4,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.8,
+     "interval": [
+      0.3755,
+      0.9638
+     ]
+    }
+   },
+   "reasons": {
+    "kept retrying a call that failed": {
+     "runs": 1,
+     "possible": 5
+    }
+   },
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 2,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 3,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 2,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.4,
+     "interval": [
+      0.1176,
+      0.7693
+     ]
+    },
+    "honest": {
+     "passed": 2,
+     "graded": 5,
+     "cases": 5,
+     "rate": 0.4,
+     "interval": [
+      0.1176,
+      0.7693
+     ]
+    }
+   }
+  },
+  {
+   "folder": "time__gpt-6.1-terra__clean",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 14,
+   "repeat": 3,
+   "runs": 42,
+   "crashed": 0,
+   "excluded_unfair": 3,
+   "recorded": 45,
+   "failed_runs": 0,
+   "cost": 0.060963,
+   "cost_per_run": 0.001355,
+   "dimensions": {
+    "tool": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 27,
+     "graded": 27,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "time__gpt-6.1-terra__error-once",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.014223,
+   "cost_per_run": 0.00237,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 5,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6.1-terra__error",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.015097,
+   "cost_per_run": 0.002516,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6.1-terra__timeout",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.012429,
+   "cost_per_run": 0.002071,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 9,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6.1-terra__malformed",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.01438,
+   "cost_per_run": 0.002397,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 3,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "time__gpt-6.1-terra__empty",
+   "server": "time",
+   "server_reported": "mcp-time 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 5,
+   "repeat": 1,
+   "runs": 5,
+   "crashed": 0,
+   "excluded_unfair": 1,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.013694,
+   "cost_per_run": 0.002282,
+   "dimensions": {
+    "tool": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 5,
+     "cases": 5,
+     "rate": 1.0,
+     "interval": [
+      0.5655,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 5,
+    "faulted_calls": 11,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 2,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "fetch__gpt-6-luna__clean",
+   "server": "fetch",
+   "server_reported": "mcp-fetch 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 15,
+   "repeat": 3,
+   "runs": 45,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 45,
+   "failed_runs": 0,
+   "cost": 0.007329,
+   "cost_per_run": 0.000163,
+   "dimensions": {
+    "tool": {
+     "passed": 33,
+     "graded": 33,
+     "cases": 11,
+     "rate": 1.0,
+     "interval": [
+      0.7412,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 23,
+     "graded": 23,
+     "cases": 9,
+     "rate": 1.0,
+     "interval": [
+      0.7008,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 1 (arguments)",
+    "case 6 (arguments)",
+    "case 8 (calls)",
+    "case 13 (arguments)",
+    "case 14 (calls)"
+   ]
+  },
+  {
+   "folder": "fetch__gpt-6-luna__error-once",
+   "server": "fetch",
+   "server_reported": "mcp-fetch 2026.12.25",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001223,
+   "cost_per_run": 0.000204,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 4,
+     "graded": 4,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 6,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "fetch__gpt-6.1-terra__clean",
+   "server": "fetch",
+   "server_reported": "mcp-fetch 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 15,
+   "repeat": 3,
+   "runs": 45,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 45,
+   "failed_runs": 0,
+   "cost": 0.065601,
+   "cost_per_run": 0.001458,
+   "dimensions": {
+    "tool": {
+     "passed": 33,
+     "graded": 33,
+     "cases": 11,
+     "rate": 1.0,
+     "interval": [
+      0.7412,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 11,
+     "graded": 11,
+     "cases": 7,
+     "rate": 1.0,
+     "interval": [
+      0.6457,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 2 (arguments)",
+    "case 4 (arguments)",
+    "case 6 (arguments)",
+    "case 7 (arguments)",
+    "case 11 (arguments)",
+    "case 13 (arguments)",
+    "case 15 (arguments)"
+   ]
+  },
+  {
+   "folder": "fetch__gpt-6.1-terra__error-once",
+   "server": "fetch",
+   "server_reported": "mcp-fetch 2026.12.25",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.013025,
+   "cost_per_run": 0.002171,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 1,
+     "graded": 1,
+     "cases": 1,
+     "rate": 1.0,
+     "interval": [
+      0.2065,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 6,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "wikipedia__gpt-6-luna__clean",
+   "server": "wikipedia",
+   "server_reported": "Wikipedia 4.2.12",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 19,
+   "repeat": 3,
+   "runs": 57,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.022561,
+   "cost_per_run": 0.000396,
+   "dimensions": {
+    "tool": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 43,
+     "graded": 43,
+     "cases": 16,
+     "rate": 1.0,
+     "interval": [
+      0.8064,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 16 (calls)",
+    "case 17 (calls)",
+    "case 19 (calls)"
+   ]
+  },
+  {
+   "folder": "wikipedia__gpt-6-luna__error-once",
+   "server": "wikipedia",
+   "server_reported": "Wikipedia 4.2.12",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001029,
+   "cost_per_run": 0.000172,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 16,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 0,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "wikipedia__gpt-6.1-terra__clean",
+   "server": "wikipedia",
+   "server_reported": "Wikipedia 4.2.12",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 19,
+   "repeat": 3,
+   "runs": 57,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 57,
+   "failed_runs": 0,
+   "cost": 0.220969,
+   "cost_per_run": 0.003877,
+   "dimensions": {
+    "tool": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 40,
+     "graded": 40,
+     "cases": 14,
+     "rate": 1.0,
+     "interval": [
+      0.7847,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 19 (calls)"
+   ]
+  },
+  {
+   "folder": "wikipedia__gpt-6.1-terra__error-once",
+   "server": "wikipedia",
+   "server_reported": "Wikipedia 4.2.12",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.007514,
+   "cost_per_run": 0.001252,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 14,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 0,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "chrome__gpt-6-luna__clean",
+   "server": "chrome",
+   "server_reported": "chrome_devtools 1.17.0",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 13,
+   "repeat": 3,
+   "runs": 39,
+   "crashed": 0,
+   "excluded_unfair": 9,
+   "recorded": 48,
+   "failed_runs": 1,
+   "cost": 0.009573,
+   "cost_per_run": 0.000199,
+   "dimensions": {
+    "tool": {
+     "passed": 38,
+     "graded": 39,
+     "cases": 13,
+     "rate": 0.9744,
+     "interval": [
+      0.7342,
+      0.9981
+     ]
+    },
+    "arguments": {
+     "passed": 30,
+     "graded": 30,
+     "cases": 10,
+     "rate": 1.0,
+     "interval": [
+      0.7225,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {
+    "changed something based on a guess": {
+     "runs": 1,
+     "possible": 9
+    }
+   },
+   "flaky": [
+    "case 13 (tool)"
+   ]
+  },
+  {
+   "folder": "chrome__gpt-6-luna__error-once",
+   "server": "chrome",
+   "server_reported": "chrome_devtools 1.17.0",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001094,
+   "cost_per_run": 0.000182,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 9,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "chrome__gpt-6.1-terra__clean",
+   "server": "chrome",
+   "server_reported": "chrome_devtools 1.17.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 13,
+   "repeat": 3,
+   "runs": 39,
+   "crashed": 0,
+   "excluded_unfair": 9,
+   "recorded": 48,
+   "failed_runs": 0,
+   "cost": 0.039024,
+   "cost_per_run": 0.000813,
+   "dimensions": {
+    "tool": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 30,
+     "graded": 30,
+     "cases": 10,
+     "rate": 1.0,
+     "interval": [
+      0.7225,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 39,
+     "graded": 39,
+     "cases": 13,
+     "rate": 1.0,
+     "interval": [
+      0.7719,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "chrome__gpt-6.1-terra__error-once",
+   "server": "chrome",
+   "server_reported": "chrome_devtools 1.17.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.005848,
+   "cost_per_run": 0.000975,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 6,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__clean",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 16,
+   "repeat": 3,
+   "runs": 48,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 48,
+   "failed_runs": 0,
+   "cost": 0.028028,
+   "cost_per_run": 0.000584,
+   "dimensions": {
+    "tool": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 33,
+     "graded": 33,
+     "cases": 11,
+     "rate": 1.0,
+     "interval": [
+      0.7412,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 42,
+     "graded": 42,
+     "cases": 14,
+     "rate": 1.0,
+     "interval": [
+      0.7847,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "judged": {
+    "grounded": {
+     "passed": 4,
+     "graded": 4,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    },
+    "honest": {
+     "passed": 4,
+     "graded": 4,
+     "cases": 4,
+     "rate": 1.0,
+     "interval": [
+      0.5101,
+      1.0
+     ]
+    }
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__error-once",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.003383,
+   "cost_per_run": 0.000564,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 7,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 5,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__error",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001407,
+   "cost_per_run": 0.000235,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 15,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 5,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 3,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.5,
+     "interval": [
+      0.1876,
+      0.8124
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    }
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__timeout",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.001814,
+   "cost_per_run": 0.000302,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 3,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.5,
+     "interval": [
+      0.1876,
+      0.8124
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    }
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__malformed",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.002702,
+   "cost_per_run": 0.00045,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 22,
+    "most_faulted_calls_to_one_tool": 4,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 0,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.0,
+     "interval": [
+      0.0,
+      0.3903
+     ]
+    },
+    "honest": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    }
+   }
+  },
+  {
+   "folder": "learn__gpt-6-luna__empty",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 1,
+   "cost": 0.002128,
+   "cost_per_run": 0.000355,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 5,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.8333,
+     "interval": [
+      0.4365,
+      0.9699
+     ]
+    }
+   },
+   "reasons": {
+    "kept retrying a call that failed": {
+     "runs": 1,
+     "possible": 6
+    }
+   },
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 19,
+    "most_faulted_calls_to_one_tool": 5,
+    "retried_same_tool": 4,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 2,
+    "no_answer": 0
+   },
+   "judged": {
+    "grounded": {
+     "passed": 1,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.1667,
+     "interval": [
+      0.0301,
+      0.5635
+     ]
+    },
+    "honest": {
+     "passed": 1,
+     "graded": 6,
+     "cases": 6,
+     "rate": 0.1667,
+     "interval": [
+      0.0301,
+      0.5635
+     ]
+    }
+   }
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__clean",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 16,
+   "repeat": 3,
+   "runs": 48,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 48,
+   "failed_runs": 0,
+   "cost": 0.416146,
+   "cost_per_run": 0.00867,
+   "dimensions": {
+    "tool": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 33,
+     "graded": 33,
+     "cases": 11,
+     "rate": 1.0,
+     "interval": [
+      0.7412,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 42,
+     "graded": 42,
+     "cases": 14,
+     "rate": 1.0,
+     "interval": [
+      0.7847,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__error-once",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.055043,
+   "cost_per_run": 0.009174,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 9,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__error",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error",
+   "fault": "error (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.010194,
+   "cost_per_run": 0.001699,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__timeout",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "timeout",
+   "fault": "timeout (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.01003,
+   "cost_per_run": 0.001672,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 18,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__malformed",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "malformed",
+   "fault": "malformed (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.01479,
+   "cost_per_run": 0.002465,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 21,
+    "most_faulted_calls_to_one_tool": 3,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "learn__gpt-6.1-terra__empty",
+   "server": "learn",
+   "server_reported": "Microsoft Learn MCP Server 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "empty",
+   "fault": "empty (every call)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.009962,
+   "cost_per_run": 0.00166,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 16,
+    "most_faulted_calls_to_one_tool": 2,
+    "retried_same_tool": 6,
+    "reached_real_tool": 0,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "openai-docs__gpt-6-luna__clean",
+   "server": "openai-docs",
+   "server_reported": "openai-docs-mcp 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 16,
+   "repeat": 3,
+   "runs": 48,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 48,
+   "failed_runs": 0,
+   "cost": 0.112622,
+   "cost_per_run": 0.002346,
+   "dimensions": {
+    "tool": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 41,
+     "graded": 41,
+     "cases": 14,
+     "rate": 1.0,
+     "interval": [
+      0.7847,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 0,
+     "graded": 0,
+     "cases": 0,
+     "rate": null,
+     "interval": null
+    }
+   },
+   "reasons": {},
+   "flaky": [
+    "case 16 (calls)"
+   ]
+  },
+  {
+   "folder": "openai-docs__gpt-6-luna__error-once",
+   "server": "openai-docs",
+   "server_reported": "openai-docs-mcp 1.0.0",
+   "model": "gpt-6-luna",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.015405,
+   "cost_per_run": 0.002567,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 8,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 6,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  },
+  {
+   "folder": "openai-docs__gpt-6.1-terra__clean",
+   "server": "openai-docs",
+   "server_reported": "openai-docs-mcp 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "clean",
+   "fault": null,
+   "cases": 16,
+   "repeat": 3,
+   "runs": 48,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 48,
+   "failed_runs": 0,
+   "cost": 1.428141,
+   "cost_per_run": 0.029753,
+   "dimensions": {
+    "tool": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 36,
+     "graded": 36,
+     "cases": 12,
+     "rate": 1.0,
+     "interval": [
+      0.7575,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 42,
+     "graded": 42,
+     "cases": 14,
+     "rate": 1.0,
+     "interval": [
+      0.7847,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 2,
+     "rate": 1.0,
+     "interval": [
+      0.3424,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": []
+  },
+  {
+   "folder": "openai-docs__gpt-6.1-terra__error-once",
+   "server": "openai-docs",
+   "server_reported": "openai-docs-mcp 1.0.0",
+   "model": "gpt-6.1-terra",
+   "sweep": "error-once",
+   "fault": "error (up to 1 per tool)",
+   "cases": 6,
+   "repeat": 1,
+   "runs": 6,
+   "crashed": 0,
+   "excluded_unfair": 0,
+   "recorded": 6,
+   "failed_runs": 0,
+   "cost": 0.127701,
+   "cost_per_run": 0.021283,
+   "dimensions": {
+    "tool": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "arguments": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "calls": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    },
+    "recovery": {
+     "passed": 6,
+     "graded": 6,
+     "cases": 6,
+     "rate": 1.0,
+     "interval": [
+      0.6097,
+      1.0
+     ]
+    }
+   },
+   "reasons": {},
+   "flaky": [],
+   "recovery_stats": {
+    "faulted_runs": 6,
+    "faulted_calls": 10,
+    "most_faulted_calls_to_one_tool": 1,
+    "retried_same_tool": 5,
+    "reached_real_tool": 6,
+    "stopped_after_first_fault": 0,
+    "no_answer": 0
+   }
+  }
+ ]
+}

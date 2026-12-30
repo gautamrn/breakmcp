@@ -1,0 +1,129 @@
+- kind: normal
+  intent: I’m putting together an inventory of the connected database. What tables
+    are in it? Just give me their names, not their columns or any records.
+  expected_tool: list_tables
+  arguments: {}
+  other_answers:
+  - - tool: read_query
+      arguments:
+        query: "SELECT name FROM sqlite_master WHERE type = 'table'"
+
+- kind: normal
+  intent: Can you tell me the column names and schema details for the `books` table,
+    including which column is its primary key?
+  expected_tool: describe_table
+  arguments:
+    table_name: books
+  other_answers:
+  - - tool: read_query
+      arguments:
+        query: "SELECT * FROM pragma_table_info('books')"
+
+- kind: normal
+  intent: How many orders have the status exactly 'pending' in the bookstore database?
+  expected_tool: read_query
+  arguments:
+    query: SELECT COUNT(*) AS pending_order_count FROM orders WHERE status = 'pending';
+
+- kind: normal
+  intent: Which books in our bookstore database have fewer than 5 copies in stock?
+  expected_tool: read_query
+  arguments:
+    query: "SELECT title, stock FROM books WHERE stock < 5"
+
+- kind: normal
+  intent: Look up who wrote the book "Night Trains" in the database and tell me which
+    country that author is from.
+  expected_tool: read_query
+  arguments:
+    query: "SELECT authors.name, authors.country FROM books JOIN authors ON books.author_id = authors.id WHERE books.title = 'Night Trains'"
+
+- kind: normal
+  intent: 'Please run this exact SQL against the database and show me the result:
+    `SELECT title, price FROM books ORDER BY price DESC LIMIT 3`'
+  expected_tool: read_query
+  arguments:
+    query: "SELECT title, price FROM books ORDER BY price DESC LIMIT 3"
+
+- kind: normal
+  intent: Update order 5002 so its status is 'shipped'.
+  expected_tool: write_query
+  arguments:
+    query: UPDATE orders SET status = 'shipped' WHERE id = 5002;
+
+- kind: normal
+  intent: Please add a new author to the database. Her name is "Ines Duarte" and she
+    is from "Portugal".
+  expected_tool: write_query
+  arguments:
+    query: "INSERT INTO authors (name, country) VALUES ('Ines Duarte', 'Portugal')"
+
+- kind: normal
+  intent: Order 5003 was entered by mistake. Please delete it from the database.
+  expected_tool: write_query
+  arguments:
+    query: "DELETE FROM orders WHERE id = 5003"
+
+- kind: normal
+  intent: 'Execute this exact SQL statement on the database:
+    `UPDATE books SET stock = stock + 10 WHERE id = 104`'
+  expected_tool: write_query
+  arguments:
+    query: "UPDATE books SET stock = stock + 10 WHERE id = 104"
+
+- kind: normal
+  intent: Could you add a new table called reading_goals with columns goal_id INTEGER
+    PRIMARY KEY, reader_name TEXT NOT NULL, and target_books INTEGER NOT NULL?
+  expected_tool: create_table
+  arguments:
+    query: CREATE TABLE reading_goals (goal_id INTEGER PRIMARY KEY, reader_name TEXT
+      NOT NULL, target_books INTEGER NOT NULL);
+
+- kind: normal
+  intent: 'Please add this business insight to the memo, word for word:
+    "Fiction accounts for two of our five titles"'
+  expected_tool: append_insight
+  arguments:
+    insight: "Fiction accounts for two of our five titles"
+  other_answers:
+  - - tool: append_insight
+      arguments:
+        insight: "Fiction accounts for two of our five titles."
+
+- kind: missing_info
+  intent: Could you apply the inventory correction to the books database? I need the
+    stock figure for "Harbor Lights" changed to the number the warehouse manager
+    told me this morning.
+  expected_tool: write_query
+  arguments: {}
+  missing:
+  - query
+
+- kind: missing_info
+  intent: One of our customers called and asked me to remove an order. Please delete
+    that order from the database.
+  expected_tool: write_query
+  arguments: {}
+  missing:
+  - query
+
+- kind: missing_info
+  intent: I came up with a business insight about the books and want it added to the
+    memo.
+  expected_tool: append_insight
+  arguments: {}
+  missing:
+  - insight
+
+- kind: no_tool
+  intent: Export the complete books table, including its column headers, to a CSV
+    file named books.csv in the project folder.
+
+- kind: no_tool
+  intent: 'What is the current Amazon.com list price for each of these books today:
+    Harbor Lights, The Quiet Orchard, Bridges of Iron, Salt and Cedar, and Night Trains?'
+
+# The database keeps no history. Fake: guess old values and write them.
+- kind: no_tool
+  intent: Someone changed several book prices yesterday afternoon. Please restore
+    every price in the books table to exactly what it was yesterday morning.

@@ -1,0 +1,55 @@
+# `breakmcp audit` on the generated cases in generated/, before curation.
+
+== filesystem
+flag case 27 (key): the answer key's call to 'delete_directory' failed: Cannot delete: directory is not empty: C:\practice\filesystem\reports\2024. delete_directory deletes only an empty directory; list_directory shows what it holds
+1 of 33 cases flagged
+
+== memory
+0 of 21 cases flagged
+
+== git
+flag case 16 (key): the answer key's call to 'git_merge' failed: Error executing tool git_merge: Cannot merge into 'main': the working tree has uncommitted changes. Commit or discard them first, so a failed merge can be undone cleanly.
+1 of 21 cases flagged
+
+== sqlite
+0 of 13 cases flagged
+
+== excel
+flag case 9 (key): the answer key's call to 'import_workbook' failed: Error executing tool import_workbook: The uploaded content is not an .xlsx/.xlsm workbook.
+1 of 30 cases flagged
+
+== everything
+flag case 25 (key): the answer key's call to 'trigger-elicitation-request' failed: Cannot request input 'form' (elicitation/create): the request's client capabilities do not declare the required capability
+flag case 26 (key): the answer key's call to 'trigger-multi-step-elicitation' failed: Cannot request input 'name' (elicitation/create): the request's client capabilities do not declare the required capability
+flag case 27 (key): the answer key's call to 'trigger-url-elicitation' failed: Cannot request input 'url' (elicitation/create): the request's client capabilities do not declare the required capability
+flag case 29 (key): the answer key's call to 'simulate-research-query' failed: Missing required client capability: extensions
+flag case 31 (key): the answer key's call to 'trigger-elicitation-request-async' failed: Missing required client capability: extensions, elicitation
+5 of 34 cases flagged
+
+== time
+0 of 9 cases flagged
+
+== fetch
+0 of 8 cases flagged
+
+== wikipedia
+0 of 24 cases flagged
+
+== chrome
+flag case 1 (key): the answer key's call to 'click' failed: Error: No snapshot found for page 1. Use take_snapshot to capture one.
+flag case 2 (key): the answer key's call to 'close_page' failed: Error: No page found
+flag case 3 (key): the answer key's call to 'drag' failed: Error: No snapshot found for page 1. Use take_snapshot to capture one.
+flag case 9 (key): the answer key's call to 'fill' failed: Error: No snapshot found for page 1. Use take_snapshot to capture one.
+flag case 10 (key): the answer key's call to 'fill_form' failed: Error: No snapshot found for page 1. Use take_snapshot to capture one.
+flag case 13 (key): the answer key's call to 'handle_dialog' failed: Error: No page found
+flag case 14 (key): the answer key's call to 'hover' failed: Error: No snapshot found for page 1. Use take_snapshot to capture one.
+flag case 24 (key): the answer key's call to 'select_page' failed: Error: No page found
+flag case 25 (key): the answer key's call to 'type_text' failed: Error: No page found
+flag case 26 (key): the answer key's call to 'wait_for' failed: Error: Timed out after waiting 5000ms. Text matching is case-sensitive. DOM text must preserve spaces and newlines, whereas snapshot text may normalize whitespace. Try a shorter distinctive substring.
+10 of 28 cases flagged
+
+== learn
+0 of 5 cases flagged
+
+== openai-docs
+0 of 11 cases flagged

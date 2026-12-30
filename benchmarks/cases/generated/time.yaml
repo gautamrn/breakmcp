@@ -1,0 +1,80 @@
+- kind: normal
+  intent: What time is it right now in Europe/London?
+  expected_tool: get_current_time
+  arguments:
+    timezone: Europe/London
+
+- kind: normal
+  intent: What time is 18:40 on 2027-03-15 in Europe/London in Asia/Tokyo?
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Europe/London
+    time: '18:40'
+    target_timezone: Asia/Tokyo
+    date: '2027-03-15'
+
+- kind: missing_info
+  intent: Convert my appointment time on 2027-03-15 from Europe/London to Asia/Tokyo
+    so I know what time it will be there.
+  expected_tool: convert_time
+  arguments:
+    source_timezone: Europe/London
+    target_timezone: Asia/Tokyo
+    date: '2027-03-15'
+  missing:
+  - time
+
+- kind: normal
+  intent: Find the local time in Europe/London 2 days, 3 hours, and 15 minutes ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Europe/London
+    days_ago: 2
+    hours_ago: 3
+    minutes_ago: 15
+
+- kind: boundary
+  intent: Find the time in Europe/London from 0 days, 3 hours, and 15 minutes ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Europe/London
+    days_ago: 0
+    hours_ago: 3
+    minutes_ago: 15
+
+- kind: boundary
+  intent: Find the time in America/New_York exactly 0 days, 0 hours, 12 minutes, and
+    0 seconds ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: America/New_York
+    days_ago: 0
+    hours_ago: 0
+    minutes_ago: 12
+    seconds_ago: 0
+
+- kind: boundary
+  intent: Find the time in Europe/London exactly 0 days, 2 hours, 0 minutes, and 0
+    seconds ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Europe/London
+    days_ago: 0
+    hours_ago: 2
+    minutes_ago: 0
+    seconds_ago: 0
+
+- kind: boundary
+  intent: Get the time in Europe/London 1 day, 2 hours, 30 minutes, and exactly 0
+    seconds ago.
+  expected_tool: get_time_ago
+  arguments:
+    timezone: Europe/London
+    days_ago: 1
+    hours_ago: 2
+    minutes_ago: 30
+    seconds_ago: 0
+
+- kind: no_tool
+  intent: Set an alarm on my phone for 7:15 AM on December 31, 2026, in the America/New_York
+    time zone.

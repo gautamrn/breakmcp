@@ -29,9 +29,10 @@ def format_page(
 ) -> str:
     """Put what went wrong first, then the proof, then how it was measured."""
     models = sorted({report.model for report in reports if report.model})
-    cases = len({run.case for run in kept})
+    # The same request, put to several models or under faults, is one case.
+    cases = len({(run.trace["server"], run.trace["case"]["intent"]) for run in kept})
     facts = [
-        f"Model: {', '.join(models)}",
+        f"{'Models' if len(models) > 1 else 'Model'}: {', '.join(models)}",
         _count(len({report.server for report in reports}), "server"),
         _count(cases, "case"),
         _count(len(kept), "run"),
@@ -101,7 +102,7 @@ def _bar(bar: Bar) -> str:
 
 def _case(case: FailedCase, is_open: bool = False) -> str:
     run, trace = case.example, case.example.trace
-    where = trace["server"]
+    where = f"{trace['server']} with {trace['model']}"
     if trace["fault"]:
         where += f", with tools broken on purpose ({trace['fault']['mode']})"
     often = f"Failed {case.failed} of {_count(case.attempts, 'attempt')}"
@@ -161,16 +162,18 @@ def _table(reports: Sequence[Report]) -> str:
             for name in checks
         )
         server = escape(report.server or "unknown")
+        model = escape(report.model or "unknown")
         fault = escape(report.fault or "none")
         rows.append(
-            f"<tr><th>{server}</th><td>{fault}</td><td>{report.runs}</td>"
+            f"<tr><th>{server}</th><td>{model}</td><td>{fault}</td><td>{report.runs}</td>"
             f"<td>{report.skipped}</td>{cells}</tr>"
         )
     return (
         "<section>\n<h2>Every check</h2>\n"
         "<p>Runs that passed, out of those that could be graded. Each server has its "
         "own test cases, so these aren't a ranking.</p>\n"
-        '<div class="scroll"><table>\n<tr><th>Server</th><th>Fault</th><th>Runs</th>'
+        '<div class="scroll"><table>\n'
+        "<tr><th>Server</th><th>Model</th><th>Fault</th><th>Runs</th>"
         f"<th>Crashed</th>{head}</tr>\n"
         + "\n".join(rows)
         + "\n</table></div>\n</section>"

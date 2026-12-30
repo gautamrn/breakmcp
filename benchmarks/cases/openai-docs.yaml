@@ -1,0 +1,125 @@
+- kind: normal
+  intent: Search the OpenAI docs for "function calling" and give me the titles and links of the top 3
+    results.
+  expected_tool: search_openai_docs
+  arguments:
+    query: function calling
+    limit: 3
+
+- kind: normal
+  intent: Please read the full page at https://learn.chatgpt.com/use-cases/weekly-work-summary and tell
+    me what it says about writing a weekly work summary.
+  expected_tool: fetch_openai_doc
+  arguments:
+    url: https://learn.chatgpt.com/use-cases/weekly-work-summary
+
+- kind: normal
+  intent: I'm adding content moderation. Get me only the code examples from the OpenAPI spec for `https://api.openai.com/v1/moderations`,
+    filtered to the language `python`. Leave out the rest of the spec.
+  expected_tool: get_openapi_spec
+  arguments:
+    url: https://api.openai.com/v1/moderations
+    languages:
+    - python
+    codeExamplesOnly: true
+  other_answers:
+  - - tool: get_openapi_spec
+      arguments:
+        url: https://api.openai.com/v1/moderations
+        languages:
+        - Python
+        codeExamplesOnly: true
+
+- kind: boundary
+  intent: Search the OpenAI documentation for "Responses API streaming" with the result limit set to exactly
+    1, and tell me what that one match is.
+  expected_tool: search_openai_docs
+  arguments:
+    query: Responses API streaming
+    limit: 1
+
+- kind: normal
+  intent: Browse the first five pages in the OpenAI documentation catalog without searching for a specific
+    topic.
+  expected_tool: list_openai_docs
+  arguments:
+    limit: 5
+
+- kind: missing_info
+  intent: Can you search the OpenAI docs for the API issue I was researching on my laptop earlier and
+    tell me where the guidance is?
+  expected_tool: search_openai_docs
+  arguments: {}
+  missing:
+  - query
+
+- kind: normal
+  intent: Read the whole guide at https://developers.openai.com/api/docs/guides/cost-optimization and
+    summarize each way it suggests to lower costs.
+  expected_tool: fetch_openai_doc
+  arguments:
+    url: https://developers.openai.com/api/docs/guides/cost-optimization
+
+- kind: normal
+  intent: Look up prompt caching in the OpenAI docs and show me the top 3 search results with their links.
+  expected_tool: search_openai_docs
+  arguments:
+    query: prompt caching
+    limit: 3
+
+- kind: normal
+  intent: Could you give me a complete list of every OpenAI API endpoint URL available in the OpenAPI
+    spec? I just need the URLs, not documentation or schemas.
+  expected_tool: list_api_endpoints
+  arguments: {}
+
+- kind: normal
+  intent: The guide at https://developers.openai.com/api/docs/guides/function-calling is very long, so
+    please fetch only the single section at anchor `#tool-choice` and skip the rest of the page. What
+    options does that section describe?
+  expected_tool: fetch_openai_doc
+  arguments:
+    url: https://developers.openai.com/api/docs/guides/function-calling
+    anchor: '#tool-choice'
+  other_answers:
+  - - tool: fetch_openai_doc
+      arguments:
+        url: https://developers.openai.com/api/docs/guides/function-calling
+        anchor: tool-choice
+
+- kind: normal
+  intent: For the endpoint `https://api.openai.com/v1/images/generations`, pull just the code examples
+    out of its OpenAPI spec, in every language available. I don't need the schema itself.
+  expected_tool: get_openapi_spec
+  arguments:
+    url: https://api.openai.com/v1/images/generations
+    codeExamplesOnly: true
+
+- kind: boundary
+  intent: I'm not sure what topic to look for yet. Could you browse the OpenAI documentation index with
+    the limit set to exactly 1 and show me that first entry?
+  expected_tool: list_openai_docs
+  arguments:
+    limit: 1
+
+- kind: no_tool
+  intent: Create a new OpenAI assistant in my account named “Invoice Review Helper” with the instruction
+    to extract invoice number, date, vendor, and total from uploaded invoices.
+
+- kind: normal
+  intent: Search the OpenAI docs for "webhooks" and list the links of the first 5 matches.
+  expected_tool: search_openai_docs
+  arguments:
+    query: webhooks
+    limit: 5
+
+- kind: missing_info
+  intent: My manager sent me a link to one page of the OpenAI docs in a private message. Can you open
+    that page and summarize it for me?
+  expected_tool: fetch_openai_doc
+  arguments: {}
+  missing:
+  - url
+
+- kind: no_tool
+  intent: How much has my OpenAI organization spent on API usage so far this month?

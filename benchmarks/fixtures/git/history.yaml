@@ -1,0 +1,33 @@
+# A scratch repository, built from this file. Authors and dates are fixed.
+author: {name: Dana Reyes, email: dana@example.com}
+remote: {name: origin, url: "https://example.com/acme/weather-station.git"}
+commits:
+  - message: Initial commit
+    date: "2026-03-02T09:00:00+00:00"
+    files:
+      README.txt: "Weather Station\nA small tool that logs daily temperatures.\n"
+      config.ini: "units = celsius\ninterval = 60\n"
+  - message: Add temperature conversion
+    date: "2026-03-09T14:30:00+00:00"
+    files:
+      convert.txt: "celsius to fahrenheit: c * 9 / 5 + 32\n"
+    tag: v1.0
+  - message: Shorten the logging interval
+    date: "2026-04-06T11:15:00+00:00"
+    files:
+      config.ini: "units = celsius\ninterval = 30\n"
+branches:
+  feature/alerts:
+    - message: Add frost alert threshold
+      date: "2026-04-10T16:00:00+00:00"
+      files:
+        alerts.txt: "frost alert below 2 degrees\n"
+  hotfix/units:
+    - message: Switch units to fahrenheit
+      date: "2026-04-12T08:45:00+00:00"
+      files:
+        config.ini: "units = fahrenheit\ninterval = 30\n"
+staged:
+  notes.txt: "Calibrate the sensor in May.\n"
+unstaged:
+  README.txt: "Weather Station\nA small tool that logs daily temperatures and humidity.\n"

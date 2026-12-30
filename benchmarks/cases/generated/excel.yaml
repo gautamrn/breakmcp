@@ -1,0 +1,305 @@
+- kind: normal
+  intent: Could you create a new, blank Excel workbook named launch-plan.xlsx with
+    three sheets called Overview, Milestones, and Risks?
+  expected_tool: create_workbook
+  arguments:
+    path: launch-plan.xlsx
+    sheets:
+    - Overview
+    - Milestones
+    - Risks
+
+- kind: missing_info
+  intent: Could you make me a brand-new empty Excel workbook with tabs named “Overview”
+    and “Notes”?
+  expected_tool: create_workbook
+  arguments:
+    sheets:
+    - Overview
+    - Notes
+  missing:
+  - path
+
+- kind: normal
+  intent: Can you give me a workbook-wide overview of sales.xlsx, including its sheets
+    and used ranges, any defined names, document properties, and calculation settings?
+    I don’t need a cell-by-cell breakdown.
+  expected_tool: describe_workbook
+  arguments:
+    path: sales.xlsx
+
+- kind: normal
+  intent: Update the workbook’s document properties, calculation options, and structure
+    protection.
+  expected_tool: set_workbook_settings
+  arguments:
+    path: sales.xlsx
+    settings:
+      doc_properties:
+        title: Regional Sales Plan
+        author: Morgan Lee
+      calculation:
+        mode: manual
+        iterative: true
+        max_iterations: 25
+        max_change: 0.001
+        full_calc_on_load: true
+      structure_protection:
+        enabled: true
+        password: PlanLock42
+
+- kind: missing_info
+  intent: Please set the workbook to manual calculation, allow circular references,
+    use 100 maximum iterations, stop when results change by less than 0.001, and recalculate
+    fully when opened.
+  expected_tool: set_workbook_settings
+  arguments:
+    settings:
+      calculation:
+        mode: manual
+        iterative: true
+        max_iterations: 100
+        max_change: 0.001
+        full_calc_on_load: true
+  missing:
+  - path
+
+- kind: normal
+  intent: Could you list the Excel files in this folder and tell me how large each
+    one is in bytes? Just the files here—don’t look in any subfolders.
+  expected_tool: list_workbooks
+  arguments:
+    directory: ''
+    recursive: false
+
+- kind: normal
+  intent: Can you send me the actual sales.xlsx workbook file so I can download it,
+    not just a summary or a list of what's inside?
+  expected_tool: export_workbook
+  arguments:
+    path: sales.xlsx
+
+- kind: missing_info
+  intent: Could you send me the actual Excel workbook I keep for my private household
+    budget as a downloadable file? I need the workbook itself, not a summary of its
+    contents.
+  expected_tool: export_workbook
+  arguments: {}
+  missing:
+  - path
+
+- kind: normal
+  intent: Please upload this workbook into the folder as `quarterly-review.xlsx`.
+    Its base64 content is `UEsDBBQAAAAIAAAAIQAAAAAAAAAAAAAAAAAJAAAAd29ya2Jvb2sueGxzeA==`.
+  expected_tool: import_workbook
+  arguments:
+    path: quarterly-review.xlsx
+    content_base64: UEsDBBQAAAAIAAAAIQAAAAAAAAAAAAAAAAAJAAAAd29ya2Jvb2sueGxzeA==
+
+- kind: missing_info
+  intent: Could you upload this Excel workbook to the server? Its base64-encoded contents
+    are `UEsDBAoAAAAAAAB3b3JrYm9vaw==`.
+  expected_tool: import_workbook
+  arguments:
+    content_base64: UEsDBAoAAAAAAAB3b3JrYm9vaw==
+  missing:
+  - path
+
+- kind: normal
+  intent: Give me an overview of the Orders tab in sales.xlsx, including its used
+    range and any tables, charts, pane settings, merged cells, notes, or data validation.
+  expected_tool: describe_sheet
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+
+- kind: normal
+  intent: In sales.xlsx, add a blank worksheet named Returns as the second tab.
+  expected_tool: create_sheet
+  arguments:
+    path: sales.xlsx
+    new_name: Returns
+    position: 2
+
+- kind: normal
+  intent: In sales.xlsx, rename the worksheet called Scratch to Archive.
+  expected_tool: rename_sheet
+  arguments:
+    path: sales.xlsx
+    sheet: Scratch
+    new_name: Archive
+
+- kind: normal
+  intent: In sales.xlsx, make a full copy of the Orders worksheet named Orders Backup,
+    keeping its contents and layout intact.
+  expected_tool: copy_sheet
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    new_name: Orders Backup
+
+- kind: normal
+  intent: Please remove the obsolete Scratch worksheet from sales.xlsx entirely, not
+    just clear its cells.
+  expected_tool: delete_sheet
+  arguments:
+    path: sales.xlsx
+    sheet: Scratch
+
+- kind: normal
+  intent: Could you add two blank rows above row 3 in the Orders sheet of sales.xlsx?
+  expected_tool: insert_rows_or_columns
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    axis: rows
+    start: 3
+    count: 2
+
+- kind: boundary
+  intent: In sales.xlsx, add 100000 blank rows before row 1 of the Scratch sheet so
+    the existing note is pushed down.
+  expected_tool: insert_rows_or_columns
+  arguments:
+    path: sales.xlsx
+    sheet: Scratch
+    axis: rows
+    start: 1
+    count: 100000
+
+- kind: normal
+  intent: In sales.xlsx, delete the entire fifth row of the Orders sheet—the row with
+    West, Blender, 18, and 1440—so the rows below shift up.
+  expected_tool: delete_rows_or_columns
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    axis: rows
+    start: 5
+
+- kind: boundary
+  intent: In sales.xlsx, delete rows 2 through 100001 on the Scratch sheet. That’s
+    exactly 100000 rows, starting at row 2.
+  expected_tool: delete_rows_or_columns
+  arguments:
+    path: sales.xlsx
+    sheet: Scratch
+    axis: rows
+    start: 2
+    count: 100000
+
+- kind: normal
+  intent: Could you show me the formulas or text stored in cells B2:D4 on the Orders
+    sheet in sales.xlsx?
+  expected_tool: read_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    range: B2:D4
+    mode: formulas
+
+- kind: normal
+  intent: 'In sales.xlsx, on the Orders sheet, add a little summary starting at G1:
+    put “Metric” and “Total Revenue” in the first row, then “All regions” and the
+    formula =SUM(D2:D6) underneath.'
+  expected_tool: write_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    at: G1
+    rows:
+    - - Metric
+      - Total Revenue
+    - - All regions
+      - =SUM(D2:D6)
+
+- kind: normal
+  intent: Clear formatting from a range in an existing worksheet while leaving its
+    cell contents in place.
+  expected_tool: clear_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    range: B2:C4
+    clear: formats
+
+- kind: normal
+  intent: In sales.xlsx, copy the entire Orders block A1:D6 to the Scratch sheet starting
+    at A1. Bring over the contents and formatting together, just as an ordinary Excel
+    copy and paste would.
+  expected_tool: copy_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    range: A1:D6
+    at: A1
+    to_sheet: Scratch
+    paste: all
+
+- kind: normal
+  intent: In sales.xlsx, sort the rows in the Orders sheet by Revenue from highest
+    to lowest, keeping the header row at the top.
+  expected_tool: sort_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    range: A1:D6
+    sort_by:
+    - column: Revenue
+      order: descending
+    has_header: true
+
+- kind: normal
+  intent: In sales.xlsx, on the Orders sheet, make A2:A6 a unique list of regions,
+    keeping the first occurrence of each. The cells contain North, South, East, West,
+    South, and there’s no header in that selection.
+  expected_tool: transform_range
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    range: A2:A6
+    transform:
+      operation: remove_duplicates
+      has_header: false
+
+- kind: normal
+  intent: In sales.xlsx, find every cell across all sheets whose value is exactly
+    and case-sensitively “Kettle”.
+  expected_tool: find_cells
+  arguments:
+    path: sales.xlsx
+    query: Kettle
+    exact: true
+    case_sensitive: true
+
+- kind: boundary
+  intent: Find every cell in sales.xlsx whose value contains “South,” searching all
+    worksheets, and return up to 1000 matches.
+  expected_tool: find_cells
+  arguments:
+    path: sales.xlsx
+    query: South
+    max_results: 1000
+
+- kind: normal
+  intent: In sales.xlsx, on the Orders sheet, replace every case-sensitive occurrence
+    of “Kettle” with “Electric kettle,” including when it appears within a cell rather
+    than matching only whole-cell contents.
+  expected_tool: replace_cells
+  arguments:
+    path: sales.xlsx
+    sheet: Orders
+    query: Kettle
+    replacement: Electric kettle
+    exact: false
+    case_sensitive: true
+
+- kind: no_tool
+  intent: In sales.xlsx, add a clustered column chart to the Orders sheet using Region
+    in A2:A6 as the category labels and Revenue in D2:D6 as the values. Title it “Revenue
+    by Order,” label the horizontal axis “Region” and the vertical axis “Revenue,”
+    and place the chart starting at F2.
+
+- kind: no_tool
+  intent: In sales.xlsx, what exact RGB fill color is applied to cell D2 on the Orders
+    sheet?

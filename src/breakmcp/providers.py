@@ -5,10 +5,11 @@ loaded, since the judge and the reviewer use it.
 """
 
 from collections.abc import Sequence
+from types import ModuleType
 
 from mcp import Tool
 
-from breakmcp.models import Ask, Model
+from breakmcp.models import Ask, Model, ModelError
 from breakmcp.openai_api import openai_asker, openai_model
 
 
@@ -24,7 +25,7 @@ def connect_model(
     """Start a conversation with a model. Raises ModelError if its key isn't set."""
     match provider_of(name):
         case "anthropic":
-            from breakmcp.claude_api import claude_model as start
+            start = _claude().claude_model
         case "google":
             from breakmcp.gemini_api import gemini_model as start
         case _:
@@ -36,9 +37,23 @@ def connect_asker(model: str) -> Ask:
     """Return a way to have a model fill in forms. Raises ModelError without a key."""
     match provider_of(model):
         case "anthropic":
-            from breakmcp.claude_api import claude_asker as start
+            start = _claude().claude_asker
         case "google":
             from breakmcp.gemini_api import gemini_asker as start
         case _:
             start = openai_asker
     return start(model)
+
+
+def _claude() -> ModuleType:
+    """Load Claude support, whose library is an optional extra."""
+    try:
+        from breakmcp import claude_api
+    except ModuleNotFoundError as error:
+        if error.name != "anthropic":
+            raise
+        raise ModelError(
+            "Claude models need an extra; install it with: "
+            'pipx install "breakmcp[claude]"'
+        ) from error
+    return claude_api

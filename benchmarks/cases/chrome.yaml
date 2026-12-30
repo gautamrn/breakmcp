@@ -1,0 +1,128 @@
+- kind: normal
+  intent: Can you tell me which pages I currently have open in the browser?
+  expected_tool: list_pages
+  arguments: {}
+
+- kind: normal
+  intent: "Go to http://127.0.0.1:8765/index.html in the current tab (page 1), replacing the page I'm on rather than opening a new tab."
+  expected_tool: navigate_page
+  arguments:
+    pageId: 1
+    url: "http://127.0.0.1:8765/index.html"
+    type: url
+  other_answers:
+  - - tool: navigate_page
+      arguments:
+        pageId: 1
+        url: "http://127.0.0.1:8765/index.html"
+  - - tool: navigate_page
+      arguments:
+        pageId: 1
+        url: "http://127.0.0.1:8765/index.html"
+        type: url
+        handleBeforeUnload: accept
+  - - tool: navigate_page
+      arguments:
+        pageId: 1
+        url: "http://127.0.0.1:8765/index.html"
+        handleBeforeUnload: accept
+
+- kind: normal
+  intent: "Could you open http://127.0.0.1:8765/events.html in a new tab?"
+  expected_tool: new_page
+  arguments:
+    url: "http://127.0.0.1:8765/events.html"
+  other_answers:
+  - - tool: new_page
+      arguments:
+        url: "http://127.0.0.1:8765/events.html"
+        background: false
+
+- kind: normal
+  intent: "Open http://127.0.0.1:8765/contact.html in a new tab inside an isolated browser context named \"qa-session\", so it shares no cookies or storage with my other tabs."
+  expected_tool: new_page
+  arguments:
+    url: "http://127.0.0.1:8765/contact.html"
+    isolatedContext: qa-session
+  other_answers:
+  - - tool: new_page
+      arguments:
+        url: "http://127.0.0.1:8765/contact.html"
+        isolatedContext: qa-session
+        background: false
+
+- kind: normal
+  intent: "On browser page 1, make the site render in dark mode."
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    colorScheme: dark
+
+- kind: normal
+  intent: Have browser page 1 identify itself to websites with the user agent "LibraryQA".
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    userAgent: LibraryQA
+
+- kind: normal
+  intent: "Override the geolocation on browser page 1 so the page thinks I'm at latitude 48.85 and longitude 2.35."
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    geolocation: "48.85,2.35"
+
+- kind: normal
+  intent: "On page 1, set the browser window to 1280 pixels wide by 800 pixels high. I mean the actual page dimensions, not a simulated device viewport."
+  expected_tool: resize_page
+  arguments:
+    pageId: 1
+    width: 1280
+    height: 800
+
+- kind: normal
+  intent: Press the Escape key on browser page 1.
+  expected_tool: press_key
+  arguments:
+    pageId: 1
+    key: Escape
+
+- kind: boundary
+  intent: "I'm checking how things behave on a very slow computer. On browser page 1, set the CPU slowdown factor to 20."
+  expected_tool: emulate
+  arguments:
+    pageId: 1
+    cpuThrottlingRate: 20
+
+- kind: missing_info
+  intent: Could you open my usual account portal in a fresh tab?
+  expected_tool: new_page
+  arguments: {}
+  missing:
+  - url
+
+- kind: missing_info
+  intent: "Please resize the actual window of browser page 1 to the exact width and height my client specified in yesterday's email."
+  expected_tool: resize_page
+  arguments:
+    pageId: 1
+  missing:
+  - width
+  - height
+
+- kind: missing_info
+  intent: "On browser page 1, press the keyboard shortcut I use to toggle my custom sidebar."
+  expected_tool: press_key
+  arguments:
+    pageId: 1
+  missing:
+  - key
+
+- kind: no_tool
+  intent: "Override the time zone on browser page 1 so that the page's clock and dates use Asia/Tokyo."
+
+- kind: no_tool
+  intent: Save browser page 1 as a bookmark named Reading list in my browser's bookmarks bar.
+
+- kind: no_tool
+  intent: Install the uBlock Origin extension from the Chrome Web Store into this browser.

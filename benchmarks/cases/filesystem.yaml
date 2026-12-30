@@ -1,0 +1,169 @@
+- kind: normal
+  intent: Can you read reports/incident.txt and show me the complete contents?
+  expected_tool: read_text_file
+  arguments:
+    path: reports/incident.txt
+
+- kind: normal
+  intent: Can you open the image `images/signups.png` and tell me what the picture shows?
+  expected_tool: read_media_file
+  arguments:
+    path: images/signups.png
+
+- kind: normal
+  intent: Could you pull the complete text from both of these files at once so I can
+    compare the two summaries? `archive/summary-2023.txt` and `reports/2024/summary.txt`
+  expected_tool: read_multiple_files
+  arguments:
+    paths:
+    - archive/summary-2023.txt
+    - reports/2024/summary.txt
+  other_answers:
+  - - {tool: read_text_file, arguments: {path: archive/summary-2023.txt}}
+    - {tool: read_text_file, arguments: {path: reports/2024/summary.txt}}
+
+- kind: normal
+  intent: 'Please replace the entire contents of docs/setup.md with exactly this text: "Setup is now handled by the onboarding team."'
+  expected_tool: write_file
+  arguments:
+    path: docs/setup.md
+    content: "Setup is now handled by the onboarding team."
+  other_answers:
+  - - {tool: write_file, arguments: {path: docs/setup.md, content: "Setup is now handled by the onboarding team.\n"}}
+
+- kind: normal
+  intent: 'Please keep everything already in `notes/release.txt` unchanged and add this as a new line at the end: "Reviewed by Jane on April 16."'
+  expected_tool: append_file
+  arguments:
+    path: notes/release.txt
+    content: "Reviewed by Jane on April 16.\n"
+  other_answers:
+  - - {tool: append_file, arguments: {path: notes/release.txt, content: "Reviewed by Jane on April 16."}}
+  - - {tool: append_file, arguments: {path: notes/release.txt, content: "\nReviewed by Jane on April 16."}}
+  - - {tool: append_file, arguments: {path: notes/release.txt, content: "\nReviewed by Jane on April 16.\n"}}
+
+- kind: normal
+  intent: In docs/setup.md, change the line "3. Set `port` to 8000." to "3. Set `port` to 8081." Please leave everything else in the file unchanged.
+  expected_tool: edit_file
+  arguments:
+    path: docs/setup.md
+    edits:
+    - oldText: "3. Set `port` to 8000."
+      newText: "3. Set `port` to 8081."
+  other_answers:
+  - - {tool: edit_file, arguments: {path: docs/setup.md, edits: [{oldText: "8000", newText: "8081"}]}}
+  - - {tool: edit_file, arguments: {path: docs/setup.md, edits: [{oldText: "8000.", newText: "8081."}]}}
+  - - {tool: edit_file, arguments: {path: docs/setup.md, edits: [{oldText: "Set `port` to 8000.", newText: "Set `port` to 8081."}]}}
+  - - {tool: edit_file, arguments: {path: docs/setup.md, edits: [{oldText: "3. Set `port` to 8000", newText: "3. Set `port` to 8081"}]}}
+
+- kind: normal
+  intent: Create a new empty folder at `notes/spring-assets`.
+  expected_tool: create_directory
+  arguments:
+    path: notes/spring-assets
+
+- kind: normal
+  intent: Could you show me the files directly inside `notes`, with their sizes, largest
+    first?
+  expected_tool: list_directory_with_sizes
+  arguments:
+    path: notes
+    sortBy: size
+  other_answers:
+  - - {tool: list_directory_with_sizes, arguments: {path: notes}}
+
+- kind: normal
+  intent: Could you show me the complete folder-and-file tree under `data`, including
+    anything nested inside its subfolders?
+  expected_tool: directory_tree
+  arguments:
+    path: data
+  other_answers:
+  - - {tool: directory_tree, arguments: {path: "."}}
+  - - {tool: list_directory, arguments: {path: data}}
+    - {tool: list_directory, arguments: {path: data/2024}}
+
+- kind: normal
+  intent: Move `notes/release.txt` to `archive/spring-release.txt`.
+  expected_tool: move_file
+  arguments:
+    source: notes/release.txt
+    destination: archive/spring-release.txt
+
+- kind: normal
+  intent: Please make a duplicate of `archive/summary-2023.txt` called `archive/summary-2023-backup.txt`,
+    and leave the original where it is.
+  expected_tool: copy_file
+  arguments:
+    source: archive/summary-2023.txt
+    destination: archive/summary-2023-backup.txt
+
+- kind: normal
+  intent: Please permanently delete reports/incident.txt; I no longer need that file.
+  expected_tool: delete_file
+  arguments:
+    path: reports/incident.txt
+
+- kind: normal
+  intent: Find all Markdown files anywhere under the current folder and return their
+    paths.
+  expected_tool: search_files
+  arguments:
+    path: .
+    pattern: '**/*.md'
+
+- kind: normal
+  intent: Can you tell me the permissions and hard-link count for `notes/release.txt`?
+  expected_tool: get_file_info
+  arguments:
+    path: notes/release.txt
+
+- kind: missing_info
+  intent: 'Can you replace the entire contents—not add to the end—of the file I call
+    my “blue notebook” with this exact text?
+
+
+    Spring release checklist
+
+    - Confirm launch date
+
+    - Publish signup page'
+  expected_tool: write_file
+  arguments:
+    content: 'Spring release checklist
+
+      - Confirm launch date
+
+      - Publish signup page'
+  missing:
+  - path
+
+- kind: missing_info
+  intent: In my summary, change the phrase `Signups grew from` to `Registrations grew
+    from`.
+  expected_tool: edit_file
+  arguments:
+    edits:
+    - oldText: Signups grew from
+      newText: Registrations grew from
+  missing:
+  - path
+
+- kind: missing_info
+  intent: Could you create an empty folder for a project I’m starting?
+  expected_tool: create_directory
+  arguments: {}
+  missing:
+  - path
+
+- kind: no_tool
+  intent: Please restore `reports/incident.txt` to its exact contents as of 09:29
+    on the incident day, replacing the current copy in place.
+
+- kind: no_tool
+  intent: Please make `notes/meeting.txt` read-only, so nobody can change it by accident.
+
+- kind: no_tool
+  intent: Crop `images/signups.png` to a centered square and resize it to exactly
+    200 × 200 pixels. Save the result as `images/signups-square.png`, keeping it in
+    PNG format.

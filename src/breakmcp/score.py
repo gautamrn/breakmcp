@@ -135,7 +135,8 @@ def made_no_repeat_calls(
     Retrying a failed or faulted call is recovery, not waste. Neither is a repeat that
     a right answer needs, or a second look that shows something new. Repeats with
     another tool's call in between are allowed, since that call may have changed the
-    answer, as when reading a file again after editing it. So some waste is missed.
+    answer, as when reading a file again after editing it, or after an edit failed.
+    So some waste is missed.
     """
     if not calls:
         return None
@@ -150,9 +151,10 @@ def made_no_repeat_calls(
             only_looks = (marks or {}).get(call.name) is True
             if not only_looks or call.result == results[key]:
                 return False
+        # A failed call may have changed something too, so looking again is fair.
+        if any(name != call.name for name, _ in worked):
+            worked = Counter()
         if not call.disrupted:
-            if any(name != call.name for name, _ in worked):
-                worked = Counter()
             worked[key] += 1
             results[key] = call.result
     return True

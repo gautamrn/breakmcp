@@ -1,0 +1,179 @@
+- kind: normal
+  intent: 'Add these two new entries to our knowledge map: Maya Chen, a person, who
+    owns the mobile launch; and Mobile Launch, a project, planned for June 3.'
+  expected_tool: create_entities
+  arguments:
+    entities:
+    - name: Maya Chen
+      entityType: person
+      observations:
+      - Owns the mobile launch
+    - name: Mobile Launch
+      entityType: project
+      observations:
+      - Planned for June 3
+
+- kind: missing_info
+  intent: Could you add the new person I met at the conference to my knowledge graph?
+  expected_tool: create_entities
+  arguments: {}
+  missing:
+  - entities
+
+- kind: normal
+  intent: I want our records to show that Jane Doe coordinates the Database Upgrade.
+    They’re both already in my notes, so please add that connection without creating
+    another person or project.
+  expected_tool: create_relations
+  arguments:
+    relations:
+    - from: Jane Doe
+      to: Database Upgrade
+      relationType: coordinates
+
+- kind: missing_info
+  intent: Could you link Jane Doe and Database Upgrade in the graph?
+  expected_tool: create_relations
+  arguments: {}
+  missing:
+  - relations
+
+- kind: normal
+  intent: 'Add an observation to Jane Doe''s record: “Will send the release checklist
+    by Thursday.”'
+  expected_tool: add_observations
+  arguments:
+    observations:
+    - entityName: Jane Doe
+      contents:
+      - Will send the release checklist by Thursday.
+
+- kind: normal
+  intent: Please remove the Signup Outage entry completely, including all its notes
+    and connections to other entries, while keeping the other entries.
+  expected_tool: delete_entities
+  arguments:
+    entityNames:
+    - Signup Outage
+
+- kind: missing_info
+  intent: There’s an entry I don’t need anymore. Please remove that whole entry from
+    the knowledge graph, including all its notes and any links to it.
+  expected_tool: delete_entities
+  arguments: {}
+  missing:
+  - entityNames
+
+- kind: normal
+  intent: Please remove the facts “Works from Toronto” from Jane Doe and “Is away
+    on Fridays” from Priya Nair, but keep both people and all their relationships
+    in the graph.
+  expected_tool: delete_observations
+  arguments:
+    deletions:
+    - entityName: Jane Doe
+      observations:
+      - Works from Toronto
+    - entityName: Priya Nair
+      observations:
+      - Is away on Fridays
+
+- kind: missing_info
+  intent: Please remove the private phone-number note I added to Jane Doe's profile.
+  expected_tool: delete_observations
+  arguments: {}
+  missing:
+  - deletions
+
+- kind: normal
+  intent: Remove the link showing that John Doe investigated Signup Outage, but keep
+    both entities and all their other information and links.
+  expected_tool: delete_relations
+  arguments:
+    relations:
+    - from: John Doe
+      to: Signup Outage
+      relationType: investigated
+
+- kind: missing_info
+  intent: Please remove the relationship we agreed to take out during yesterday’s
+    private planning call. Keep both entities and all their notes intact; I don’t
+    want anything else deleted.
+  expected_tool: delete_relations
+  arguments: {}
+  missing:
+  - relations
+
+- kind: normal
+  intent: Can you show me everything we've recorded in the knowledge graph—all the
+    people, projects, incidents, systems, their notes, and every link between them?
+  expected_tool: read_graph
+  arguments: {}
+
+- kind: boundary
+  intent: Can you give me a cheap overview of the whole knowledge graph? I only need
+    every entity's name and type, the number of observations each has, and the links
+    between entities—not the observation text. Please show zero observations per entity.
+  expected_tool: read_graph
+  arguments:
+    observationLimit: 0
+
+- kind: normal
+  intent: I’m trying to find the incident in our notes, but I don’t remember its exact
+    name. I only remember it involved the word “full.” Can you search for that?
+  expected_tool: search_nodes
+  arguments:
+    query: full
+
+- kind: boundary
+  intent: Can you search our notes for entities mentioning “signup” and show me just
+    the first match? Keep it to 1 result.
+  expected_tool: search_nodes
+  arguments:
+    query: signup
+    limit: 1
+
+- kind: boundary
+  intent: Find entries related to signup in our notes, but give me just the matching
+    names, types, and observation counts—no observation text. Set the observation
+    limit to 0.
+  expected_tool: search_nodes
+  arguments:
+    query: signup
+    observationLimit: 0
+
+- kind: missing_info
+  intent: Can you search the knowledge graph and show me up to 3 matching entries,
+    with just their names, types, and observation counts?
+  expected_tool: search_nodes
+  arguments:
+    limit: 3
+    observationLimit: 0
+  missing:
+  - query
+
+- kind: normal
+  intent: Can you pull up the notes for Jane Doe and Spring Release, including any
+    links they have to other things?
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Jane Doe
+    - Spring Release
+
+- kind: boundary
+  intent: Get a counts-only overview of two entities whose exact names are known.
+  expected_tool: open_nodes
+  arguments:
+    names:
+    - Jane Doe
+    - Main Database
+    observationLimit: 0
+
+- kind: no_tool
+  intent: Can you pull the change history for the “Signup Outage” entry and tell me
+    who added each observation and when?
+
+- kind: no_tool
+  intent: What exact date and time was the “Jane Doe” → “Spring Release” leads relationship
+    first added to the knowledge graph?

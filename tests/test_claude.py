@@ -2,17 +2,19 @@
 
 import asyncio
 import json
+import sys
 
 import pytest
 from fake_api import fake_api
 from mcp import Tool
 
+import breakmcp
 from breakmcp.budget import Budget
 from breakmcp.generate import case_writer
 from breakmcp.judge import openai_judge
 from breakmcp.models import ModelError, ToolCall, ToolResult
 from breakmcp.plans import CasePlan
-from breakmcp.providers import connect_model, provider_of
+from breakmcp.providers import connect_asker, connect_model, provider_of
 
 LOOK = Tool(name="files.look", description="See it.", input_schema={"type": "object"})
 MODEL = "claude-haiku-5-5"
@@ -158,3 +160,14 @@ def test_the_right_key_is_asked_for(monkeypatch):
         "anthropic",
         "openai",
     ]
+
+
+def test_a_missing_extra_says_how_to_install_it(monkeypatch):
+    monkeypatch.delattr(breakmcp, "claude_api", raising=False)
+    monkeypatch.delitem(sys.modules, "breakmcp.claude_api", raising=False)
+    monkeypatch.setitem(sys.modules, "anthropic", None)
+
+    with pytest.raises(ModelError, match=r"breakmcp\[claude\]"):
+        connect_model(MODEL, [])
+    with pytest.raises(ModelError, match=r"breakmcp\[claude\]"):
+        connect_asker(MODEL)

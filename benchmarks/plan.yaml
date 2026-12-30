@@ -1,0 +1,70 @@
+# What run_benchmark.py runs. Each sweep becomes one trace folder per server and model:
+# traces/<server>__<model>__<sweep>/
+
+# Dollars for the whole benchmark, counting everything in results/spend.jsonl.
+budget: 9.50
+# Runs at the same time.
+workers: 18
+
+models:
+  gpt-6-luna:
+    about: OpenAI's small, low-cost GPT-6 model and BreakMCP's default
+    max_cost: 0.05  # for each `breakmcp run`
+  gemini-3.5-flash-lite:
+    about: Google's small, low-cost Gemini model and BreakMCP's Gemini default
+    max_cost: 0.20
+    # The key used here was on Google's free tier: 15 requests a minute, 500 a day.
+    # Remove these limits to run Gemini everywhere.
+    workers: 3
+    max_repeat: 1
+    servers: [filesystem, memory, git, sqlite]
+    fault_servers: []
+  gpt-6.1-terra:
+    about: OpenAI's mid-priced model, ten times the price of gpt-6-luna
+    max_cost: 0.15
+
+# The server and number of cases used to estimate the cost of everything else.
+pilot: {server: filesystem, cases: 8}
+
+# A model can be limited with `workers`, `max_repeat`, `servers`, and `fault_servers`.
+# `cases` is how many normal cases each fault sweep takes from a suite, spread evenly.
+sweeps:
+  clean:
+    repeat: 3
+    parts: 3  # processes that share each repeat
+  error-once:
+    fault: error
+    times: 1
+    repeat: 1
+    cases: 6
+  error:
+    fault: error
+    repeat: 1
+    cases: 6
+    servers: [filesystem, memory, git, time, learn]
+  timeout:
+    fault: timeout
+    repeat: 1
+    cases: 6
+    servers: [filesystem, memory, git, time, learn]
+  malformed:
+    fault: malformed
+    repeat: 1
+    cases: 6
+    servers: [filesystem, memory, git, time, learn]
+  empty:
+    fault: empty
+    repeat: 1
+    cases: 6
+    servers: [filesystem, memory, git, time, learn]
+
+# An LLM judge reads the first attempt at these runs. Its checks are reported apart.
+judge:
+  model: gpt-6.1-terra
+  max_cost: 0.06  # per folder
+  # Models whose runs are judged. The judge's own model is left out.
+  models: [gpt-6-luna, gemini-3.5-flash-lite]
+  sweeps: [error, timeout, malformed, empty]
+  # From the clean sweep: requests that the agent can't fulfil.
+  clean_kinds: [missing_info, no_tool]
+  clean_servers: [filesystem, memory, git, sqlite, excel, time, learn]

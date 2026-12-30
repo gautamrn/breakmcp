@@ -1,0 +1,57 @@
+- kind: normal
+  intent: Could you check http://127.0.0.1:8765/catalog.json and tell me how many
+    board games the Lakeside Library has?
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/catalog.json
+
+- kind: boundary
+  intent: Could you fetch http://127.0.0.1:8765/catalog.json and show me no more than
+    1 character of its contents?
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/catalog.json
+    max_length: 1
+
+- kind: boundary
+  intent: Retrieve the library catalog and return the response with an output limit
+    of 999999 characters.
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/catalog.json
+    max_length: 999999
+
+- kind: boundary
+  intent: Fetch the Lakeside Library contact page, starting at character 0.
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/contact.html
+    start_index: 0
+
+- kind: boundary
+  intent: Retrieve Lakeside Library’s contact page and tell me its address and email.
+    The connection is flaky, so give up after 100 milliseconds.
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/contact.html
+    timeout_ms: 100
+
+- kind: boundary
+  intent: Fetch the library handbook page, allowing up to 600000 milliseconds for
+    the response.
+  expected_tool: fetch
+  arguments:
+    url: http://127.0.0.1:8765/handbook.txt
+    timeout_ms: 600000
+
+- kind: missing_info
+  intent: Could you fetch the private event page I bookmarked and tell me the start
+    time and venue for the concert listed there?
+  expected_tool: fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: no_tool
+  intent: Please reserve a study room for Jordan Lee at the Harbor branch on October
+    14, 2026, from 10:00 a.m. to noon, and confirm the booking.

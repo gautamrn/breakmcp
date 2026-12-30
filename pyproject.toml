@@ -23,7 +23,6 @@ classifiers = [
     "Topic :: Software Development :: Testing",
 ]
 dependencies = [
-    "anthropic>=2,<3",
     "google-genai>=3.12,<4",
     "httpx2>=2.18,<3",
     "jsonschema>=4,<5",
@@ -36,8 +35,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Optional while Claude support hasn't been run against the real API.
+claude = ["anthropic>=2,<3"]
 # Ruff adds rules in minor versions, so a new one could fail CI on its own.
-dev = ["pytest>=8,<10", "ruff>=0.17,<0.18"]
+dev = ["breakmcp[claude]", "pytest>=8,<10", "ruff>=0.17,<0.18"]
 
 [project.urls]
 Homepage = "https://gautamrn.github.io/breakmcp/"

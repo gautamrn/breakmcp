@@ -99,6 +99,14 @@ def test_an_empty_answer_is_an_error(monkeypatch):
         keys.load_keys(DEFAULT)
 
 
+def test_a_claude_key_says_when_the_extra_is_missing(monkeypatch, capsys):
+    typing(monkeypatch, "sk-ant-test")
+    monkeypatch.setattr(keys, "find_spec", lambda _: None)
+
+    assert keys.load_keys(DEFAULT) == "claude-haiku-5-5"
+    assert 'pipx install "breakmcp[claude]"' in capsys.readouterr().out
+
+
 def test_login_replaces_a_saved_key(monkeypatch):
     typing(monkeypatch, "sk-old")
     assert main(["login"]) == 0

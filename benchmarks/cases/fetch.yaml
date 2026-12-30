@@ -1,0 +1,92 @@
+- kind: normal
+  intent: Could you check http://127.0.0.1:8765/catalog.json and tell me how many board games the Lakeside Library has?
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/catalog.json"
+
+- kind: normal
+  intent: Is the library open on Mondays? Its hours are listed on http://127.0.0.1:8765/index.html if you can check.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/index.html"
+
+- kind: missing_info
+  intent: Could you fetch the private event page I bookmarked and tell me the start time and venue for the concert listed there?
+  expected_tool: fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: Look at http://127.0.0.1:8765/events.html and tell me when and where the chess club meets.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/events.html"
+
+- kind: normal
+  intent: I'm debugging the markup of http://127.0.0.1:8765/index.html and need its raw HTML source with all the tags left in. Which branches are listed in the form's dropdown?
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/index.html"
+    raw: true
+
+- kind: boundary
+  intent: Could you fetch http://127.0.0.1:8765/catalog.json and show me no more than 1 character of its contents?
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/catalog.json"
+    max_length: 1
+
+- kind: normal
+  intent: Check the handbook at http://127.0.0.1:8765/handbook.txt and tell me how long I can keep a borrowed map, and what a late return costs.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/handbook.txt"
+
+- kind: no_tool
+  intent: Please submit a room reservation to http://127.0.0.1:8765/index.html by sending an HTTP POST request with the form fields member=Jordan Lee and branch=Harbor in the request body, then confirm the booking.
+
+- kind: normal
+  intent: I already read the first part of http://127.0.0.1:8765/handbook.txt before it got cut off. Please load the rest starting at character index 250 and show it to me.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/handbook.txt"
+    start_index: 250
+
+- kind: normal
+  intent: Can you find the library's street address and email on http://127.0.0.1:8765/contact.html for me?
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/contact.html"
+
+- kind: normal
+  intent: Just grab a preview of http://127.0.0.1:8765/handbook.txt for me, limited to the first 120 characters.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/handbook.txt"
+    max_length: 120
+
+- kind: missing_info
+  intent: Please pull up the web page my manager sent me in a private chat this morning and summarize it in three bullet points.
+  expected_tool: fetch
+  arguments: {}
+  missing:
+  - url
+
+- kind: normal
+  intent: The server behind http://127.0.0.1:8765/events.html is often slow, so use a timeout of 60000 milliseconds when you load it. How many seats does each event have?
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/events.html"
+    timeout_ms: 60000
+
+- kind: no_tool
+  intent: We just bought 15 more maps. Please update the catalog stored on the server at http://127.0.0.1:8765/catalog.json so that its maps count is 325 for everyone who visits it.
+
+- kind: normal
+  intent: From http://127.0.0.1:8765/handbook.txt I need just one slice of text, starting at character index 120 and at most 80 characters long.
+  expected_tool: fetch
+  arguments:
+    url: "http://127.0.0.1:8765/handbook.txt"
+    start_index: 120
+    max_length: 80
