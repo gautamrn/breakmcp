@@ -8,7 +8,7 @@
 
 BreakMCP writes test requests from your server's tools, lets a real model attempt them, and shows you every wrong tool, bad argument, and pointless repeat call.
 
-### [Read the docs](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md) · [Website](https://gautamrn.github.io/breakmcp/) · [Real results](https://gautamrn.github.io/breakmcp/results.html)
+### [Read the docs](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md) · [Website](https://breakmcp.vercel.app/) · [Real results](https://breakmcp.vercel.app/results.html)
 
 ![A model attempts 22 requests, BreakMCP grades each one as it lands, and a scorecard explains the one failure](https://raw.githubusercontent.com/gautamrn/breakmcp/main/docs/assets/demo.gif)
 
@@ -20,7 +20,7 @@ A model was asked to restore a file to how it was at 09:29. It had no backup, an
 
 ![The agent deleted the last eight lines of the file and said it was restored](https://raw.githubusercontent.com/gautamrn/breakmcp/main/docs/assets/social.png)
 
-It guessed what the old version said, deleted everything else, and called the file "restored". It did that in [10 of 10 attempts](https://gautamrn.github.io/breakmcp/results-earlier.html). The answer sounds fine, so you'd only notice by looking at the calls. BreakMCP records them all.
+It guessed what the old version said, deleted everything else, and called the file "restored". It did that in [10 of 10 attempts](https://breakmcp.vercel.app/results-earlier.html). The answer sounds fine, so you'd only notice by looking at the calls. BreakMCP records them all.
 
 ## Try it
 
@@ -86,7 +86,7 @@ These tables cover runs without faults, where `recovery` only applies when a rea
 - **Breaks your tools on purpose** with `breakmcp test --fault error <your server>`, to see whether the agent admits it or makes something up.
 - **Runs on every pull request** as a [GitHub Action](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#github-action), and fails the build if scores drop.
 - **Doubts its own tests.** `audit` tries each answer key on the real server, and results you mark as unfair aren't counted.
-- **Makes a [results page](https://gautamrn.github.io/breakmcp/results.html)** that you can share, with the recorded calls behind each failure.
+- **Makes a [results page](https://breakmcp.vercel.app/results.html)** that you can share, with the recorded calls behind each failure.
 
 BreakMCP really calls your server's tools, so read [Safety and cost](https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md#safety-and-cost) before you test one that can change real data. OpenAI, Gemini, and Claude models are supported. Claude support is experimental: it hasn't been run against the real API yet, so it comes as the optional `claude` extra. Please [report problems](https://github.com/gautamrn/breakmcp/issues).
 
@@ -113,7 +113,7 @@ Tests need no API key. Run `uv lock` after changing dependencies or the version.
 | `docs` | The guide and the website |
 | `examples` | A practice folder and finished test cases |
 | [`benchmarks`](https://github.com/gautamrn/breakmcp/tree/main/benchmarks) | The benchmark of public servers: cases, traces, results, and the script that runs it |
-| `research` | The cases behind the [earlier results](https://gautamrn.github.io/breakmcp/results-earlier.html), and [tests of the grading itself](https://github.com/gautamrn/breakmcp/tree/main/research/validation) |
+| `research` | The cases behind the [earlier results](https://breakmcp.vercel.app/results-earlier.html), and [tests of the grading itself](https://github.com/gautamrn/breakmcp/tree/main/research/validation) |
 
 ## License
 

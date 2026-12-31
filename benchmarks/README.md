@@ -5,7 +5,7 @@ How well AI agents use public MCP servers, recorded on 2026-12-30 with BreakMCP 
 - [Results tables](results/summary.md), also as [CSV](results/summary.csv) and [JSON](results/summary.json)
 - [Notable failures](results/findings.md) and [every failed run](results/failures.csv)
 - [Draft issues for server maintainers](upstream_issues/), which haven't been posted
-- [Results page](https://gautamrn.github.io/breakmcp/results.html)
+- [Results page](https://breakmcp.vercel.app/results.html)
 
 ## Servers
 

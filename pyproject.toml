@@ -41,7 +41,7 @@ claude = ["anthropic>=2,<3"]
 dev = ["breakmcp[claude]", "pytest>=8,<10", "ruff>=0.17,<0.18"]
 
 [project.urls]
-Homepage = "https://gautamrn.github.io/breakmcp/"
+Homepage = "https://breakmcp.vercel.app/"
 Documentation = "https://github.com/gautamrn/breakmcp/blob/main/docs/guide.md"
 Repository = "https://github.com/gautamrn/breakmcp"
 Issues = "https://github.com/gautamrn/breakmcp/issues"

@@ -219,7 +219,7 @@ Then make the page. Unfair cases aren't counted, and are listed as thrown out:
 breakmcp page --reviews reviews.yaml --out results.html traces/<run-folder> traces/<another-run-folder>
 ```
 
-It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it. [Here's an example](https://gautamrn.github.io/breakmcp/results.html), built from the [benchmark of public servers](../benchmarks). That folder explains each model ID in its tables.
+It's one file with no scripts. Your home folder's path is removed, but everything else that the tools returned is still there, so read it before you publish it. [Here's an example](https://breakmcp.vercel.app/results.html), built from the [benchmark of public servers](../benchmarks). That folder explains each model ID in its tables.
 
 ## GitHub Action
 
