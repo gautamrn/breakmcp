@@ -227,7 +227,7 @@ Save a baseline with `breakmcp report --format json --out baseline.json traces/<
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: gautamrn/breakmcp@v0.15.0
+- uses: gautamrn/breakmcp@v0.15.1
   with:
     cases: cases.yaml
     server: python server.py
