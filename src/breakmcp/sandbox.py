@@ -21,6 +21,7 @@ def fresh_copy(folder: Path) -> Iterator[Path]:
     This keeps cases from affecting each other. It isn't a security boundary: a
     server can still reach the rest of the computer.
     """
+    _check_links(folder)
     # On Windows, a server that is slow to exit can briefly lock its folder.
     with TemporaryDirectory(prefix="breakmcp-", ignore_cleanup_errors=True) as parent:
         copy = Path(parent).resolve() / folder.resolve().name
@@ -38,6 +39,7 @@ def describe_files(folder: Path) -> str:
     """
     if not folder.is_dir():
         raise SandboxError(f"'{folder}' is not a folder")
+    _check_links(folder)
     parts: list[str] = []
     length = 0
     try:
@@ -55,6 +57,33 @@ def describe_files(folder: Path) -> str:
     if not parts:
         raise SandboxError(f"'{folder}' has no files in it")
     return "\n\n".join(parts)
+
+
+def _check_links(folder: Path) -> None:
+    """Refuse links that lead out of the folder, or nowhere.
+
+    Copying and reading follow links, so a link to a file elsewhere would
+    pull its contents into the copy, and into what is sent to a model, even
+    though only the folder was chosen. A link to another file in the same
+    folder is fine.
+    """
+    root = folder.resolve()
+    try:
+        paths = sorted(folder.rglob("*"))
+    except OSError as error:
+        raise SandboxError(f"could not read '{folder}': {error}") from error
+    for path in paths:
+        if not path.is_symlink():
+            continue
+        name = path.relative_to(folder).as_posix()
+        target = path.resolve()
+        if not target.exists():
+            raise SandboxError(f"'{name}' in '{folder}' is a broken link")
+        if not target.is_relative_to(root):
+            raise SandboxError(
+                f"'{name}' in '{folder}' links outside the folder; "
+                "replace it with a copy of the file, or choose a folder that holds it"
+            )
 
 
 def _describe_file(path: Path, name: str) -> str:
